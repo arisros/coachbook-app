@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MockPay: tagihan terbaru</title>
+  <link rel="stylesheet" th:href="@{/mockpay.css}">
+</head>
+<body>
+  <main class="sheet wide">
+    <div class="top"><b>MockPay</b><span>Mode simulasi</span></div>
+    <div class="body">
+      <p class="merchant">Tagihan yang dibuat sejak MockPay terakhir dinyalakan (disimpan di memori).</p>
+      <p th:if="${charges.isEmpty()}">Belum ada tagihan. Buat booking di CoachBook untuk membuat tagihan.</p>
+      <table th:unless="${charges.isEmpty()}">
+        <thead><tr><th>ID tagihan</th><th>Referensi</th><th>Nominal</th><th>Status</th><th>Dibuat</th></tr></thead>
+        <tbody>
+          <tr th:each="c : ${charges}">
+            <td><a th:href="@{/checkout/{ref}(ref=${c.providerRef})}" th:text="${c.providerRef}">mp_7Q2K9X</a></td>
+            <td th:text="${c.reference}">PAY-20261215-0001</td>
+            <td th:text="'Rp' + ${#numbers.formatInteger(c.amount, 1, 'POINT')}">Rp350.000</td>
+            <td th:text="${c.status}">PENDING</td>
+            <td th:text="${#temporals.format(c.createdAt, 'dd-MM HH.mm')}">15-12 14.32</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</body>
+</html>

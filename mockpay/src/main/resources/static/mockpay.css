@@ -1,0 +1,30 @@
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; background: #eef1f6; color: #1a2233; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; display: grid; place-items: center; padding: 2rem 1rem; }
+.sheet { width: min(25rem, 100%); background: #fff; border-radius: 14px; box-shadow: 0 10px 30px -12px rgba(26, 34, 51, .35); overflow: hidden; }
+.sheet.wide { width: min(52rem, 100%); }
+.top { padding: 1rem 1.3rem; border-bottom: 1px solid #e3e8ef; display: flex; justify-content: space-between; align-items: center; }
+.top b { font-size: 1.05rem; letter-spacing: -.01em; }
+.top span { font-size: .78rem; background: #fff4d6; color: #7a5600; padding: .15rem .5rem; border-radius: 999px; font-weight: 600; }
+.body { padding: 1.3rem; }
+.merchant { color: #5b6577; font-size: .88rem; }
+.amount { font-size: 2.1rem; font-weight: 700; margin: .2rem 0 1rem; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.qr { width: 11rem; height: 11rem; margin: 0 auto 1rem; display: block; }
+dl { margin: 0 0 1.2rem; display: grid; grid-template-columns: auto 1fr; gap: .3rem .8rem; font-size: .88rem; }
+dt { color: #5b6577; }
+dd { margin: 0; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+form { margin: 0; }
+.btn { display: block; width: 100%; padding: .8rem; border-radius: 10px; font: 600 1rem system-ui, sans-serif; text-align: center; text-decoration: none; cursor: pointer; border: 0; }
+.pay { background: #2457d6; color: #fff; margin-bottom: .6rem; }
+.fail { background: #fff; color: #b3261e; border: 1px solid #f0c4c1; }
+.quiet { background: #f1f4f9; color: #1a2233; margin-top: .6rem; }
+.result { padding: .9rem 1rem; border-radius: 10px; margin-bottom: 1rem; font-weight: 600; }
+.result.paid { background: #e3f6e8; color: #17602d; }
+.result.failed, .error { background: #fdeceb; color: #8c1d17; }
+.result.expired { background: #f1f4f9; color: #3b4458; }
+.error { padding: .7rem 1rem; border-radius: 10px; margin-bottom: 1rem; }
+table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+th, td { text-align: left; padding: .45rem .5rem; border-bottom: 1px solid #e3e8ef; font-variant-numeric: tabular-nums; }
+th { color: #5b6577; font-weight: 600; }
+h2 { font-size: .95rem; margin: 1.2rem 0 .4rem; }
+.foot { padding: .9rem 1.3rem; background: #f6f8fb; color: #5b6577; font-size: .8rem; }
+:focus-visible { outline: 3px solid #2457d6; outline-offset: 2px; }

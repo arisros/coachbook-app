@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MockPay: tagihan tidak ditemukan</title>
+  <link rel="stylesheet" th:href="@{/mockpay.css}">
+</head>
+<body>
+  <main class="sheet">
+    <div class="top"><b>MockPay</b><span>Mode simulasi</span></div>
+    <div class="body">
+      <p class="error" th:text="${error}">Charge mp_x not found</p>
+      <p>MockPay menyimpan tagihan di memori, jadi tagihan hilang jika MockPay dinyalakan ulang. Buka lagi halaman tagihan di CoachBook untuk membuat tagihan baru.</p>
+      <a class="btn quiet" th:href="@{/}">Lihat tagihan terbaru</a>
+    </div>
+  </main>
+</body>
+</html>

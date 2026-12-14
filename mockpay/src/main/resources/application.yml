@@ -1,0 +1,24 @@
+server:
+  port: 8095
+  shutdown: graceful
+
+spring:
+  application:
+    name: coachbook-mockpay
+  jackson:
+    time-zone: Asia/Jakarta
+    serialization:
+      write-dates-as-timestamps: false
+
+mockpay:
+  server-key: ${MOCKPAY_SERVER_KEY:}
+  webhook-secret: ${WEBHOOK_SECRET:}
+  public-url: ${MOCKPAY_PUBLIC_URL:http://localhost:8095}
+  # Tries after the first webhook attempt fails: three retries, each waiting longer.
+  webhook-retry-delays: 2s, 10s, 30s
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

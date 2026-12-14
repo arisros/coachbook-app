@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MockPay: bayar CoachBook</title>
+  <link rel="stylesheet" th:href="@{/mockpay.css}">
+</head>
+<body>
+  <main class="sheet">
+    <div class="top"><b>MockPay</b><span>Mode simulasi</span></div>
+    <div class="body">
+      <div class="merchant" th:text="${charge.description != null ? charge.description : 'Pembayaran untuk CoachBook'}">Pembayaran untuk CoachBook</div>
+      <div class="amount" th:text="'Rp' + ${#numbers.formatInteger(charge.amount, 1, 'POINT')}">Rp350.000</div>
+
+      <p class="error" th:if="${error}" th:text="${error}">Pesan kesalahan</p>
+
+      <div th:switch="${charge.status.name()}">
+        <p class="result paid" th:case="'PAID'">Pembayaran berhasil. CoachBook sudah dikabari lewat webhook.</p>
+        <p class="result failed" th:case="'FAILED'">Pembayaran digagalkan. CoachBook sudah dikabari lewat webhook.</p>
+        <p class="result expired" th:case="*" th:if="${expired}">Tagihan ini sudah lewat batas waktu dan tidak bisa dibayar.</p>
+      </div>
+
+      <svg th:if="${charge.status.name() == 'PENDING' and !expired}" class="qr" viewBox="0 0 21 21" role="img" aria-label="Kode QRIS simulasi" shape-rendering="crispEdges">
+        <rect width="21" height="21" fill="#fff"/>
+        <path fill="#1a2233" d="M0 0h7v7H0zM14 0h7v7h-7zM0 14h7v7H0z"/>
+        <path fill="#fff" d="M1 1h5v5H1zM15 1h5v5h-5zM1 15h5v5H1z"/>
+        <path fill="#1a2233" d="M2 2h3v3H2zM16 2h3v3h-3zM2 16h3v3H2zM8 1h1v2H8zM10 0h2v1h-2zM9 4h2v2H9zM12 3h1v3h-1zM8 8h3v1H8zM13 8h2v2h-2zM16 9h3v1h-3zM0 9h2v2H0zM3 8h2v2H3zM9 10h1v3H9zM11 11h3v1h-3zM15 12h2v3h-2zM18 11h3v2h-3zM8 14h2v2H8zM11 14h1v4h-1zM13 16h3v1h-3zM17 17h2v2h-2zM14 19h2v2h-2zM8 18h2v3H8zM19 14h2v2h-2z"/>
+      </svg>
+
+      <dl>
+        <dt>Metode</dt><dd th:text="${charge.method}">QRIS</dd>
+        <dt>ID tagihan</dt><dd th:text="${charge.providerRef}">mp_7Q2K9X</dd>
+        <dt>Referensi</dt><dd th:text="${charge.reference}">PAY-20261215-0001</dd>
+        <dt>Berlaku sampai</dt><dd th:text="${#temporals.format(charge.expiresAt, 'dd-MM-yyyy HH.mm')}">15-12-2026 14.47</dd>
+        <th:block th:if="${charge.paidAt != null}">
+          <dt>Dibayar</dt><dd th:text="${#temporals.format(charge.paidAt, 'dd-MM-yyyy HH.mm.ss')}">15-12-2026 14.35.10</dd>
+        </th:block>
+      </dl>
+
+      <th:block th:if="${charge.status.name() == 'PENDING' and !expired}">
+        <form th:action="@{/checkout/{ref}/pay(ref=${charge.providerRef})}" method="post">
+          <button class="btn pay" type="submit">Bayar sekarang</button>
+        </form>
+        <form th:action="@{/checkout/{ref}/fail(ref=${charge.providerRef})}" method="post">
+          <button class="btn fail" type="submit">Gagalkan pembayaran</button>
+        </form>
+      </th:block>
+
+      <a th:if="${charge.returnUrl != null and charge.status.name() != 'PENDING'}" class="btn pay" th:href="${charge.returnUrl}">Kembali ke CoachBook</a>
+
+      <th:block th:if="${!charge.deliveries.isEmpty()}">
+        <h2>Pengiriman webhook</h2>
+        <table>
+          <thead><tr><th>Ke</th><th>Waktu</th><th>Event</th><th>Jawaban</th></tr></thead>
+          <tbody>
+            <tr th:each="d : ${charge.deliveries}">
+              <td th:text="${d.attempt}">1</td>
+              <td th:text="${#temporals.format(d.at, 'HH.mm.ss')}">14.35.10</td>
+              <td th:text="${#strings.abbreviate(d.eventId, 14)}">evt_...</td>
+              <td th:text="${d.result}">200</td>
+            </tr>
+          </tbody>
+        </table>
+        <form th:action="@{/checkout/{ref}/resend(ref=${charge.providerRef})}" method="post">
+          <button class="btn quiet" type="submit">Kirim ulang webhook (event yang sama)</button>
+        </form>
+      </th:block>
+    </div>
+    <div class="foot">Simulasi, tidak ada uang yang berpindah. Hasilnya dikirim ke CoachBook lewat webhook bertanda tangan HMAC.</div>
+  </main>
+</body>
+</html>

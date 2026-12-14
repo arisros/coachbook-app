@@ -11,5 +11,6 @@
 
   <modules>
     <module>backend</module>
+    <module>mockpay</module>
   </modules>
 </project>
