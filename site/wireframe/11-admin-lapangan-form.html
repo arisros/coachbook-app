@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin CoachBook: form lapangan</title>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/coachbook.css">
+  <style>
+    .cols { display: grid; grid-template-columns: 1fr 24rem; gap: 1.2rem; align-items: start; }
+    h2.display { font-size: 1.1rem; margin: 0 0 .9rem; }
+    .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+    .or { display: flex; align-items: center; gap: .6rem; color: var(--muted); font-size: .85rem; margin: .2rem 0 1rem; }
+    .or::before, .or::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+    .map { position: relative; height: 16rem; background: #e3e2dc; overflow: hidden; }
+    .map svg.streets { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .map .pin { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -100%); }
+    .map .pin svg { width: 46px; height: 46px; color: var(--accent); filter: drop-shadow(2px 2px 0 var(--ink)); }
+    .map .hint { position: absolute; left: .7rem; bottom: .7rem; background: var(--paper); border: 2px solid var(--ink); padding: .2rem .5rem; font-size: .8rem; font-weight: 700; }
+    .error-box { border: 2px solid var(--ink); border-left-width: 8px; padding: .6rem .8rem; background: #fff; font-size: .88rem; margin-top: -.4rem; margin-bottom: 1rem; }
+    .form-foot { display: flex; justify-content: flex-end; gap: .7rem; margin-top: 1rem; }
+    @media (max-width: 1100px) { .cols, .row-3 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body data-role="admin" data-page="lapangan" data-sport="soccer">
+  <script src="../assets/icons.js"></script>
+  <div class="shell">
+    <div class="main">
+      <header class="band on-dark"><div class="row"><div><h1 class="display">Edit lapangan</h1><p>Arena Kemang</p></div></div></header>
+      <form class="content" onsubmit="return false">
+        <div class="cols">
+          <div>
+            <section class="card card-pad" style="margin-bottom:1.2rem">
+              <h2 class="display">Data lapangan</h2>
+              <div class="field"><label for="name">Nama</label><input id="name" class="input" value="Arena Kemang"></div>
+              <div class="field"><label for="addr">Alamat</label><input id="addr" class="input" value="Jl. Kemang Raya 10"></div>
+              <div class="row-2">
+                <div class="field"><label for="city">Kota</label><input id="city" class="input" value="Jakarta Selatan"></div>
+                <div class="field"><label for="phone">Telepon</label><input id="phone" class="input" value="0217199001" inputmode="numeric"></div>
+              </div>
+            </section>
+
+            <section class="card card-pad">
+              <h2 class="display">Kapasitas dan jam buka</h2>
+              <div class="row-3">
+                <div class="field"><label for="courts">Jumlah lapangan</label><input id="courts" class="input" type="number" min="1" value="3"><span class="hint">Sesi yang boleh berjalan bersamaan</span></div>
+                <div class="field"><label for="open">Buka</label><input id="open" class="input" type="time" value="06:00"></div>
+                <div class="field"><label for="close">Tutup</label><input id="close" class="input" type="time" value="23:00"></div>
+              </div>
+              <p class="muted" style="margin:0;font-size:.88rem">Contoh: 3 lapangan berarti 3 tim bisa latihan di jam yang sama. Booking keempat di jam itu ditolak.</p>
+            </section>
+          </div>
+
+          <section class="card card-pad">
+            <h2 class="display">Titik peta</h2>
+            <div class="field"><label for="gmaps">Link Google Maps</label><input id="gmaps" class="input" value="https://maps.app.goo.gl/x7Yk2"></div>
+            <div class="error-box">Link pendek Google Maps belum didukung. Buka link di browser, lalu salin alamat lengkapnya dari address bar.</div>
+            <div class="or">atau isi manual</div>
+            <div class="row-2">
+              <div class="field"><label for="lat">Latitude</label><input id="lat" class="input" value="-6.2615"></div>
+              <div class="field"><label for="lng">Longitude</label><input id="lng" class="input" value="106.8131"></div>
+            </div>
+            <div class="map card">
+              <svg class="streets" viewBox="0 0 400 260" preserveAspectRatio="none" aria-hidden="true"><g stroke="#f4f4f1" stroke-width="9" fill="none"><path d="M0 80h400M0 190h400M120 0v260M300 0v260"/></g><g stroke="#c4c4be" stroke-width="3" fill="none"><path d="M0 140h400M50 0v260M210 0v260"/></g></svg>
+              <div class="pin"><svg aria-hidden="true"><use href="#i-pin"/></svg></div>
+              <span class="hint">Geser pin untuk membetulkan posisi</span>
+            </div>
+          </section>
+        </div>
+        <div class="form-foot"><a class="btn btn-secondary" href="10-admin-lapangan.html">Batal</a><a class="btn btn-primary" href="10-admin-lapangan.html">Simpan lapangan</a></div>
+      </form>
+    </div>
+  </div>
+  <script src="../assets/admin-nav.js"></script>
+
+  <aside class="wf-note">
+    <b>Wireframe 11: form lapangan</b>
+    Koordinat bisa dari link Google Maps (parser dari UTS) atau diisi manual; contoh error link pendek diambil dari validasi UTS. Koordinat dipakai untuk coach terdekat.
+    <br><a href="10-admin-lapangan.html">Sebelumnya</a> | <a href="12-admin-coach.html">Berikutnya: coach</a>
+  </aside>
+</body>
+</html>

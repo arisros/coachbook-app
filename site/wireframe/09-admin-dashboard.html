@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin CoachBook: dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/coachbook.css">
+  <style>
+    .today { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1.4rem; }
+    .today .card { padding: 1rem 1.1rem; }
+    .today b { display: block; font-weight: 900; font-stretch: 125%; font-size: 1.9rem; line-height: 1.05; }
+    .today span { color: var(--muted); font-size: .9rem; }
+    .cols { display: grid; grid-template-columns: 1fr 22rem; gap: 1.2rem; align-items: start; }
+    h2.display { font-size: 1.15rem; margin: 0 0 .7rem; }
+    .todo { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+    .todo li { padding: .8rem .9rem; }
+    .todo li b { display: block; }
+    .todo li span { font-size: .88rem; color: var(--muted); }
+    .todo li a { font-weight: 700; font-size: .88rem; }
+    @media (max-width: 1100px) { .cols, .today { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body data-role="admin" data-page="dashboard" data-sport="skate">
+  <script src="../assets/icons.js"></script>
+  <div class="shell">
+    <div class="main">
+      <header class="band on-dark"><div class="row"><div><h1 class="display">Dashboard</h1><p>Sabtu, 10 Januari 2027</p></div><a class="btn btn-primary" href="16-admin-booking.html">Tambah booking</a></div></header>
+      <div class="content">
+        <div class="today">
+          <div class="card"><b>6 sesi</b><span>hari ini, 2 masih menunggu bayar</span></div>
+          <div class="card"><b>Rp4.250.000</b><span>pembayaran masuk minggu ini</span></div>
+          <div class="card"><b>5 dari 9</b><span>lapangan terpakai sekarang</span></div>
+        </div>
+
+        <div class="cols">
+          <section>
+            <h2 class="display">Sesi hari ini</h2>
+            <table class="table">
+              <thead><tr><th>Jam</th><th>Pelanggan</th><th>Paket dan coach</th><th>Olahraga</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td>06.30 sampai 07.30</td><td>Salsa Ramadhani</td><td>Renang gaya bebas<small>Coach Lestari, Kolam Senayan</small></td><td><span class="sticker swim"><svg class="icon"><use href="#i-swim"/></svg>Swim</span></td><td><span class="status st-cancelled">Dibatalkan</span></td></tr>
+                <tr><td>07.00 sampai 08.30</td><td>Raka Pratama</td><td>Surfing pemula<small>Coach Made, Pantai Batu Bolong</small></td><td><span class="sticker surf tilt"><svg class="icon"><use href="#i-surf"/></svg>Surf</span></td><td><span class="status st-confirmed">Terkonfirmasi</span></td></tr>
+                <tr><td>15.00 sampai 16.00</td><td>Nadia Putri</td><td>Skateboard dasar<small>Coach Dimas, Skatepark Kuningan</small></td><td><span class="sticker skate"><svg class="icon"><use href="#i-skate"/></svg>Skate</span></td><td><span class="status st-pending">Menunggu bayar</span></td></tr>
+                <tr><td>19.00 sampai 20.30</td><td>Garuda FC</td><td>Minisoccer taktik<small>Coach Bayu, Arena Kemang lapangan 2</small></td><td><span class="sticker soccer tilt"><svg class="icon"><use href="#i-soccer"/></svg>Soccer</span></td><td><span class="status st-confirmed">Terkonfirmasi</span></td></tr>
+              </tbody>
+            </table>
+          </section>
+
+          <section>
+            <h2 class="display">Perlu dicek</h2>
+            <ul class="todo">
+              <li class="card"><b>2 booking kedaluwarsa dalam 10 menit</b><span>Belum dibayar. Slotnya terbuka lagi otomatis.</span><br><a href="16-admin-booking.html">Lihat booking</a></li>
+              <li class="card"><b>Coach Rendy belum punya jadwal</b><span>Paket Kiper muda tidak bisa dibooking sebelum jadwalnya diisi.</span><br><a href="13-admin-coach-form.html">Atur jadwal coach</a></li>
+              <li class="card"><b>Arena Cibubur belum punya koordinat</b><span>Tidak muncul di pencarian coach terdekat.</span><br><a href="11-admin-lapangan-form.html">Lengkapi lapangan</a></li>
+            </ul>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="../assets/admin-nav.js"></script>
+
+  <aside class="wf-note">
+    <b>Wireframe 9: dashboard admin</b>
+    Menu samping mengikuti layout dosen P14 (Master, Transaksi) dengan gaya B+. Kotak "Perlu dicek" menunjukkan data yang membuat fitur lain tidak jalan: coach tanpa jadwal dan lapangan tanpa koordinat.
+    <br><a href="index.html">Semua layar</a> | <a href="10-admin-lapangan.html">Berikutnya: lapangan</a>
+  </aside>
+</body>
+</html>

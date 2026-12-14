@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin CoachBook: jadwal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/coachbook.css">
+  <style>
+    .datenav { display: flex; align-items: center; gap: .5rem; }
+    .datenav b { font-weight: 900; font-stretch: 112%; font-size: 1.05rem; padding: 0 .4rem; }
+    .board { overflow-x: auto; background: var(--paper); border: 2px solid var(--ink); }
+    .grid { display: grid; grid-template-columns: 11rem repeat(17, 4.2rem); min-width: max-content; }
+    .grid .h { font-size: .75rem; color: var(--muted); padding: .45rem .3rem; border-bottom: 2px solid var(--ink); border-left: 1px solid var(--line); }
+    .grid .h:first-child { border-left: 0; }
+    .lane { display: contents; }
+    .who { padding: .7rem .8rem; border-bottom: 1px solid var(--line); font-weight: 700; display: flex; flex-direction: column; justify-content: center; }
+    .who small { font-weight: 500; color: var(--muted); font-size: .78rem; }
+    .track { grid-column: 2 / -1; position: relative; border-bottom: 1px solid var(--line); height: 4.2rem; background: repeating-linear-gradient(90deg, transparent 0 calc(4.2rem - 1px), var(--line) calc(4.2rem - 1px) 4.2rem); }
+    .avail { position: absolute; top: 0; bottom: 0; background: rgba(30, 30, 36, .06); border-left: 2px solid rgba(30, 30, 36, .18); border-right: 2px solid rgba(30, 30, 36, .18); }
+    .bk { position: absolute; top: .45rem; bottom: .45rem; background: var(--c); border: 2px solid var(--ink); border-radius: 3px; padding: .2rem .4rem; font-size: .74rem; line-height: 1.2; overflow: hidden; box-shadow: 2px 2px 0 var(--ink); }
+    .bk b { display: block; font-size: .78rem; }
+    .bk.pending { border-style: dashed; box-shadow: none; }
+    .bk.cancelled { background: transparent; border-color: var(--muted); color: var(--muted); text-decoration: line-through; box-shadow: none; }
+    .legend { display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; margin-top: .9rem; font-size: .85rem; }
+    .legend i { display: inline-block; width: 1.6rem; height: .9rem; border: 2px solid var(--ink); vertical-align: -.15rem; margin-right: .3rem; }
+  </style>
+</head>
+<body data-role="admin" data-page="jadwal" data-sport="skate">
+  <script src="../assets/icons.js"></script>
+  <div class="shell">
+    <div class="main">
+      <header class="band on-dark"><div class="row"><div><h1 class="display">Jadwal</h1><p>Semua sesi per coach dalam satu hari.</p></div><a class="btn btn-primary" href="16-admin-booking.html">Tambah booking</a></div></header>
+      <div class="content">
+        <div class="toolbar">
+          <div class="datenav"><button class="btn btn-secondary" type="button" aria-label="Hari sebelumnya">&lsaquo;</button><b>Sabtu, 10 Januari 2027</b><button class="btn btn-secondary" type="button" aria-label="Hari berikutnya">&rsaquo;</button></div>
+          <div class="field"><label for="v">Lapangan</label><select id="v" class="input"><option>Semua lapangan</option><option>Arena Kemang</option><option>Skatepark Kuningan</option></select></div>
+          <div class="field"><label for="s">Olahraga</label><select id="s" class="input"><option>Semua</option><option>Surfing</option><option>Skateboard</option><option>Minisoccer</option><option>Renang</option></select></div>
+        </div>
+
+        <div class="board">
+          <div class="grid">
+            <div class="h">Coach</div>
+            <div class="h">05.00</div><div class="h">06.00</div><div class="h">07.00</div><div class="h">08.00</div><div class="h">09.00</div><div class="h">10.00</div><div class="h">11.00</div><div class="h">12.00</div><div class="h">13.00</div><div class="h">14.00</div><div class="h">15.00</div><div class="h">16.00</div><div class="h">17.00</div><div class="h">18.00</div><div class="h">19.00</div><div class="h">20.00</div><div class="h">21.00</div>
+
+            <div class="who">Coach Made<small>Pantai Batu Bolong</small></div>
+            <div class="track">
+              <div class="avail" style="left:calc(4.2rem*.5);width:calc(4.2rem*6.5)"></div>
+              <div class="bk" style="--c:var(--surf);left:calc(4.2rem*2);width:calc(4.2rem*1.5)"><b>Raka Pratama</b>Surfing pemula</div>
+              <div class="bk pending" style="--c:var(--surf);left:calc(4.2rem*4);width:calc(4.2rem*2)"><b>Dewi A.</b>Surfing menengah</div>
+            </div>
+
+            <div class="who">Coach Lestari<small>Kolam Senayan</small></div>
+            <div class="track">
+              <div class="avail" style="left:calc(4.2rem*.5);width:calc(4.2rem*5.5)"></div>
+              <div class="bk cancelled" style="--c:var(--swim);left:calc(4.2rem*1.5);width:calc(4.2rem*1)"><b>Salsa R.</b>Gaya bebas</div>
+              <div class="bk" style="--c:var(--swim);left:calc(4.2rem*3);width:calc(4.2rem*.75)"><b>Kevin</b>Anak</div>
+            </div>
+
+            <div class="who">Coach Dimas<small>Skatepark Kuningan</small></div>
+            <div class="track">
+              <div class="avail" style="left:calc(4.2rem*9);width:calc(4.2rem*6)"></div>
+              <div class="bk pending" style="--c:var(--skate);left:calc(4.2rem*10);width:calc(4.2rem*1)"><b>Nadia Putri</b>Dasar</div>
+              <div class="bk" style="--c:var(--skate);left:calc(4.2rem*11.5);width:calc(4.2rem*1.5)"><b>Bima</b>Kickflip</div>
+            </div>
+
+            <div class="who">Coach Bayu<small>Arena Kemang</small></div>
+            <div class="track">
+              <div class="avail" style="left:calc(4.2rem*11);width:calc(4.2rem*6)"></div>
+              <div class="bk" style="--c:var(--soccer);left:calc(4.2rem*14);width:calc(4.2rem*1.5)"><b>Garuda FC</b>Lapangan 2</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="legend">
+          <span><i style="background:rgba(30,30,36,.08)"></i>jam ketersediaan coach</span>
+          <span><i style="background:var(--surf);box-shadow:2px 2px 0 var(--ink)"></i>terkonfirmasi</span>
+          <span><i style="background:var(--surf);border-style:dashed"></i>menunggu bayar</span>
+          <span><i style="border-color:var(--muted)"></i>dibatalkan</span>
+          <span>Warna blok mengikuti olahraga</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="../assets/admin-nav.js"></script>
+
+  <aside class="wf-note">
+    <b>Wireframe 14: jadwal harian</b>
+    Satu baris per coach. Area abu adalah jam ketersediaan dari form coach, blok berwarna adalah booking. Klik blok membuka detail booking. Data dari <code>GET /booking/getAll?date=</code> dan <code>GET /coach/availability?date=</code>.
+    <br><a href="13-admin-coach-form.html">Sebelumnya</a> | <a href="15-admin-paket.html">Berikutnya: paket</a>
+  </aside>
+</body>
+</html>

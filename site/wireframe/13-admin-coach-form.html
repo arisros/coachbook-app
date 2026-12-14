@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin CoachBook: form coach</title>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/coachbook.css">
+  <style>
+    .cols { display: grid; grid-template-columns: 24rem 1fr; gap: 1.2rem; align-items: start; }
+    h2.display { font-size: 1.1rem; margin: 0 0 .9rem; }
+    .toggle { display: flex; align-items: center; gap: .6rem; font-weight: 700; }
+    .toggle input { width: 1.2rem; height: 1.2rem; accent-color: var(--ink); }
+    .days { display: grid; gap: .5rem; }
+    .day { display: grid; grid-template-columns: 6.5rem 1fr auto; gap: .8rem; align-items: center; padding: .55rem .2rem; border-bottom: 1px solid var(--line); }
+    .day:last-child { border-bottom: 0; }
+    .day > b { font-weight: 800; }
+    .ranges { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
+    .range { display: inline-flex; align-items: center; gap: .3rem; border: 2px solid var(--ink); background: #fff; border-radius: 3px; padding: .15rem .2rem .15rem .4rem; }
+    .range input { border: 0; font: 600 .9rem var(--font); width: 5.6rem; background: transparent; }
+    .range button { border: 0; background: transparent; font-weight: 900; cursor: pointer; padding: 0 .3rem; }
+    .range.bad { border-style: dashed; box-shadow: 3px 3px 0 var(--skate); }
+    .off { color: var(--muted); font-style: italic; }
+    .add { font: 700 .82rem var(--font); background: transparent; border: 2px dashed var(--ink); border-radius: 3px; padding: .25rem .6rem; cursor: pointer; }
+    .err { grid-column: 2 / -1; font-size: .85rem; font-weight: 700; }
+    .err::before { content: "! "; }
+    .form-foot { display: flex; justify-content: flex-end; gap: .7rem; margin-top: 1rem; }
+    @media (max-width: 1100px) { .cols { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body data-role="admin" data-page="coach" data-sport="surf">
+  <script src="../assets/icons.js"></script>
+  <div class="shell">
+    <div class="main">
+      <header class="band on-dark"><div class="row"><div><h1 class="display">Edit coach</h1><p>Coach Made</p></div></div></header>
+      <form class="content" onsubmit="return false">
+        <div class="cols">
+          <section class="card card-pad">
+            <h2 class="display">Data coach</h2>
+            <div class="field"><label for="n">Nama</label><input id="n" class="input" value="Coach Made"></div>
+            <div class="field"><label for="e">Email Google untuk masuk</label><input id="e" class="input" type="email" value="made.surf@gmail.com"><span class="hint">Coach masuk dengan mode Coach memakai email ini.</span></div>
+            <div class="field"><label for="p">Nomor HP</label><input id="p" class="input" value="081234567001" inputmode="numeric"></div>
+            <div class="row-2">
+              <div class="field"><label for="x">Pengalaman (tahun)</label><input id="x" class="input" type="number" min="0" value="8"></div>
+              <div class="field"><label for="r">Rating</label><input id="r" class="input" type="number" min="0" max="5" step="0.1" value="4.9"></div>
+            </div>
+            <div class="field"><label for="b">Bio</label><textarea id="b" class="input" rows="3">Surfer lokal Canggu, spesialis pemula dan anak.</textarea></div>
+            <label class="toggle"><input type="checkbox" checked> Aktif menerima booking</label>
+          </section>
+
+          <section class="card card-pad">
+            <h2 class="display">Jadwal ketersediaan mingguan</h2>
+            <p class="muted" style="margin:-.4rem 0 1rem">Jam di sini menjadi slot yang bisa dipilih pelanggan, dipotong jam buka lapangan dan booking yang sudah ada.</p>
+            <div class="days">
+              <div class="day"><b>Senin</b><div class="ranges"><span class="range"><input value="06.00 - 11.00" aria-label="Senin jam 1"><button type="button" aria-label="Hapus">x</button></span><span class="range"><input value="15.00 - 18.00" aria-label="Senin jam 2"><button type="button" aria-label="Hapus">x</button></span></div><button class="add" type="button">Tambah jam</button></div>
+              <div class="day"><b>Selasa</b><div class="ranges"><span class="range"><input value="06.00 - 11.00" aria-label="Selasa"><button type="button" aria-label="Hapus">x</button></span></div><button class="add" type="button">Tambah jam</button></div>
+              <div class="day"><b>Rabu</b><div class="ranges"><span class="range"><input value="06.00 - 11.00" aria-label="Rabu jam 1"><button type="button" aria-label="Hapus">x</button></span><span class="range bad"><input value="10.00 - 12.00" aria-label="Rabu jam 2"><button type="button" aria-label="Hapus">x</button></span></div><button class="add" type="button">Tambah jam</button><span class="err">Jam 10.00 sampai 12.00 bertumpuk dengan 06.00 sampai 11.00.</span></div>
+              <div class="day"><b>Kamis</b><div class="ranges"><span class="range"><input value="06.00 - 11.00" aria-label="Kamis"><button type="button" aria-label="Hapus">x</button></span></div><button class="add" type="button">Tambah jam</button></div>
+              <div class="day"><b>Jumat</b><div class="ranges"><span class="range"><input value="06.00 - 11.00" aria-label="Jumat"><button type="button" aria-label="Hapus">x</button></span></div><button class="add" type="button">Tambah jam</button></div>
+              <div class="day"><b>Sabtu</b><div class="ranges"><span class="range"><input value="05.30 - 12.00" aria-label="Sabtu"><button type="button" aria-label="Hapus">x</button></span></div><button class="add" type="button">Tambah jam</button></div>
+              <div class="day"><b>Minggu</b><div class="ranges"><span class="off">Libur</span></div><button class="add" type="button">Tambah jam</button></div>
+            </div>
+          </section>
+        </div>
+        <div class="form-foot"><a class="btn btn-secondary" href="12-admin-coach.html">Batal</a><a class="btn btn-primary" href="12-admin-coach.html">Simpan coach</a></div>
+      </form>
+    </div>
+  </div>
+  <script src="../assets/admin-nav.js"></script>
+
+  <aside class="wf-note">
+    <b>Wireframe 13: form coach dan jadwal</b>
+    Kiri: master Coach dari UTS. Kanan: tabel baru <code>coach_availability</code> (coach, hari, jam mulai, jam selesai). Jam yang bertumpuk di hari yang sama ditolak. Booking yang sudah ada tidak berubah jika jadwal diubah.
+    <br><a href="12-admin-coach.html">Sebelumnya</a> | <a href="14-admin-jadwal.html">Berikutnya: jadwal</a>
+  </aside>
+</body>
+</html>

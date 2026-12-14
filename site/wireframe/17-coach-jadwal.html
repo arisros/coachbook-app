@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Coach CoachBook: jadwal saya</title>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/coachbook.css">
+  <style>
+    .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: .4rem; margin-bottom: 1.2rem; }
+    .days a { display: grid; justify-items: center; padding: .55rem .3rem; border: 2px solid var(--ink); border-radius: 3px; background: var(--paper); text-decoration: none; }
+    .days a b { font-weight: 900; font-stretch: 125%; font-size: 1.3rem; line-height: 1.1; }
+    .days a small { font-size: .75rem; color: var(--muted); }
+    .days a[aria-current="date"] { background: var(--accent); box-shadow: 3px 3px 0 var(--ink); }
+    .days a[aria-current="date"] small { color: var(--ink); }
+    .days a.off { opacity: .5; }
+    .cols { display: grid; grid-template-columns: 1fr 18rem; gap: 1.2rem; align-items: start; }
+    .session { display: grid; grid-template-columns: 6.5rem 1fr auto; gap: 1rem; align-items: center; padding: 1rem 1.1rem; margin-bottom: .8rem; }
+    .session .time b { display: block; font-weight: 900; font-stretch: 125%; font-size: 1.35rem; line-height: 1; }
+    .session .time small { color: var(--muted); }
+    .session h2 { margin: 0 0 .15rem; font-size: 1.1rem; }
+    .session p { margin: 0; color: var(--muted); font-size: .9rem; }
+    .session .note-c { margin-top: .4rem; font-size: .88rem; border-left: 4px solid var(--accent); padding-left: .5rem; color: var(--ink); }
+    .session .end { display: grid; gap: .5rem; justify-items: end; }
+    .free { border: 2px dashed var(--muted); color: var(--muted); padding: .7rem 1rem; margin-bottom: .8rem; border-radius: 4px; font-size: .9rem; }
+    h2.display { font-size: 1.05rem; margin: 0 0 .7rem; }
+    .avail { list-style: none; margin: 0; padding: 0; font-size: .9rem; }
+    .avail li { display: grid; gap: .1rem; padding: .45rem 0; border-bottom: 1px solid var(--line); }
+    .avail li span:first-child { font-weight: 800; }
+    .avail li:last-child { border: 0; }
+    @media (max-width: 1100px) { .cols { grid-template-columns: 1fr; } .days { grid-template-columns: repeat(4, 1fr); } }
+  </style>
+</head>
+<body data-role="coach" data-page="jadwal-saya" data-sport="surf">
+  <script src="../assets/icons.js"></script>
+  <div class="toast-top" role="status">Sesi Raka Pratama ditandai selesai</div>
+  <div class="shell">
+    <div class="main">
+      <header class="band on-dark"><div class="row"><div><h1 class="display">Jadwal saya</h1><p>Coach Made, Pantai Batu Bolong</p></div></div></header>
+      <div class="content">
+        <nav class="days" aria-label="Pilih hari">
+          <a href="#"><small>Sen</small><b>5</b><small>2 sesi</small></a>
+          <a href="#"><small>Sel</small><b>6</b><small>1 sesi</small></a>
+          <a href="#"><small>Rab</small><b>7</b><small>3 sesi</small></a>
+          <a href="#"><small>Kam</small><b>8</b><small>kosong</small></a>
+          <a href="#"><small>Jum</small><b>9</b><small>1 sesi</small></a>
+          <a href="#" aria-current="date"><small>Sab</small><b>10</b><small>2 sesi</small></a>
+          <a class="off" href="#"><small>Min</small><b>11</b><small>libur</small></a>
+        </nav>
+
+        <div class="cols">
+          <section>
+            <article class="session card">
+              <div class="time"><b>07.00</b><small>sampai 08.30</small></div>
+              <div><h2>Raka Pratama</h2><p>Surfing pemula, 1 peserta, BKG-20270110-001</p><div class="note-c">Belum pernah surfing, butuh papan sewaan.</div></div>
+              <div class="end"><span class="status st-done">Selesai</span></div>
+            </article>
+            <div class="free">08.30 sampai 10.00 kosong</div>
+            <article class="session card">
+              <div class="time"><b>10.00</b><small>sampai 12.00</small></div>
+              <div><h2>Dewi Anggraini</h2><p>Surfing menengah, 2 peserta, BKG-20270110-006</p></div>
+              <div class="end"><span class="status st-confirmed">Terkonfirmasi</span><button class="btn btn-primary" type="button">Tandai selesai</button></div>
+            </article>
+          </section>
+
+          <aside class="card card-pad">
+            <h2 class="display">Jam kerja saya</h2>
+            <ul class="avail">
+              <li><span>Senin</span><span>06.00 sampai 11.00, 15.00 sampai 18.00</span></li>
+              <li><span>Selasa sampai Jumat</span><span>06.00 sampai 11.00</span></li>
+              <li><span>Sabtu</span><span>05.30 sampai 12.00</span></li>
+              <li><span>Minggu</span><span>libur</span></li>
+            </ul>
+            <p class="muted" style="font-size:.85rem;margin:.8rem 0 0">Jam kerja diatur admin. Hubungi admin jika ingin mengubahnya.</p>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="../assets/admin-nav.js"></script>
+
+  <aside class="wf-note">
+    <b>Wireframe 17: jadwal coach</b>
+    Area coach setelah masuk dengan mode Coach. Coach hanya melihat sesinya sendiri. Tombol "Tandai selesai" muncul untuk sesi terkonfirmasi yang jamnya sudah dimulai, dan mengirim event <code>booking.completed</code>.
+    <br><a href="16-admin-booking.html">Sebelumnya</a> | <a href="index.html">Semua layar</a>
+  </aside>
+</body>
+</html>

@@ -50,6 +50,7 @@ erDiagram
   VENUE ||--o{ TRAINING_PACKAGE : bertempat
   CUSTOMER ||--o{ BOOKING : memesan
   TRAINING_PACKAGE ||--o{ BOOKING : dipesan
+  COACH ||--o{ COACH_AVAILABILITY : "bisa mengajar"
 
   SPORT {
     Long sportId PK
@@ -71,6 +72,16 @@ erDiagram
     Double longitude
     String gmapsUrl
     String phoneNumber
+    Integer courtCount "jumlah lapangan, sesi bersamaan"
+    LocalTime openTime
+    LocalTime closeTime
+  }
+  COACH_AVAILABILITY {
+    Long availabilityId PK
+    Long coachId FK
+    Integer dayOfWeek "1 Senin sampai 7 Minggu"
+    LocalTime startTime
+    LocalTime endTime
   }
   COACH {
     Long coachId PK
@@ -130,7 +141,9 @@ erDiagram
 | Booking | customer dan paket wajib ada, paket harus aktif | |
 | Booking | `bookingDate` tidak boleh di masa lalu | |
 | Booking | `endTime` dihitung dari durasi paket | |
-| Booking | **bentrok jadwal**: coach yang sama atau venue yang sama tidak boleh punya booking lain (selain CANCELLED) di tanggal yang sama dengan jam yang tumpang tindih | `Coach Andi already has a booking on 2027-01-10 08:00-09:30` |
+| Booking | jam booking harus berada di dalam jadwal ketersediaan coach hari itu dan di dalam jam buka lapangan | `Coach Made is not available on Sunday 07:00-08:30` |
+| Booking | **bentrok jadwal**: coach yang sama tidak boleh punya booking lain yang jamnya tumpang tindih; lapangan menolak jika booking yang tumpang tindih sudah sebanyak `courtCount`. Booking CANCELLED dan EXPIRED tidak dihitung | `Coach Made already has a booking on 2027-01-10 07:00-08:30`, `Arena Kemang is full at 19:00-20:30 (3 of 3 courts)` |
+| CoachAvailability | `startTime` sebelum `endTime`; rentang di hari yang sama untuk coach yang sama tidak boleh bertumpuk; mengubah jadwal tidak mengubah booking yang sudah ada | `10:00-12:00 overlaps 06:00-11:00 on Wednesday` |
 | Booking | `participants` 1 sampai `package.maxParticipants` | |
 | Booking | `totalPrice` = harga paket (per sesi) | |
 | Booking | status hanya maju: PENDING_PAYMENT ke CONFIRMED (setelah bayar), EXPIRED, atau CANCELLED; CONFIRMED ke COMPLETED atau CANCELLED (diagram di `ARCHITECTURE.md`) | |
@@ -156,6 +169,8 @@ Tambahan:
 | Method | URL | Untuk |
 |---|---|---|
 | PUT | `/booking/updateStatus/{id}?status=CONFIRMED` | tombol konfirmasi, batal, selesai di daftar booking |
+| GET | `/booking/slots?packageId=1&date=2027-01-10` | slot jam mulai untuk form booking: jadwal coach di hari itu dipotong jam buka lapangan, ditandai terisi jika bentrok coach atau lapangan penuh; langkah 30 menit |
+| GET, PUT | `/coach/{id}/availability` | baca dan ganti seluruh jadwal mingguan seorang coach sekaligus (dari form coach) |
 | GET | `/coach/nearest?venueId=1&sportId=2&limit=5` | bonus coach terdekat: coach yang punya paket aktif, diurutkan jarak venue paketnya dari venue acuan (rumus haversine, km) |
 | GET | `/auth/resolve?email=...` | frontend menanyakan peran pengguna yang baru login; customer baru dibuat otomatis |
 | CRUD | `/payment/...` | pola yang sama dengan entitas lain, untuk admin |

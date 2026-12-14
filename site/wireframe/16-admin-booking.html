@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin CoachBook: booking</title>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/coachbook.css">
+</head>
+<body data-role="admin" data-page="booking" data-sport="skate">
+  <script src="../assets/icons.js"></script>
+  <div class="shell">
+    <div class="main">
+      <header class="band on-dark"><div class="row"><div><h1 class="display">Booking</h1><p>Transaksi 2: pelanggan dan paket, dengan jadwal dan status bayar.</p></div><a class="btn btn-primary" href="05-buat-booking.html">Tambah booking</a></div></header>
+      <div class="content">
+        <div class="toolbar">
+          <div class="field"><label for="d">Tanggal</label><input id="d" class="input" type="date" value="2027-01-10"></div>
+          <div class="field"><label for="st">Status</label><select id="st" class="input"><option>Semua status</option><option>Menunggu bayar</option><option>Terkonfirmasi</option><option>Selesai</option><option>Dibatalkan</option><option>Kedaluwarsa</option></select></div>
+          <div class="field"><label for="q">Pelanggan</label><input id="q" class="input" placeholder="Nama atau nomor booking"></div>
+        </div>
+        <table class="table">
+          <thead><tr><th>Nomor</th><th>Pelanggan</th><th>Paket dan coach</th><th>Jadwal</th><th>Olahraga</th><th>Status</th><th>Aksi</th></tr></thead>
+          <tbody>
+            <tr><td>BKG-20270110-001</td><td>Raka Pratama</td><td>Surfing pemula<small>Coach Made</small></td><td>07.00 sampai 08.30</td><td><span class="sticker surf"><svg class="icon"><use href="#i-surf"/></svg>Surf</span></td><td><span class="status st-confirmed">Terkonfirmasi</span></td><td class="actions"><a class="btn btn-secondary" href="#">Detail</a><button class="btn btn-secondary" type="button">Tandai selesai</button><button class="btn btn-secondary" type="button">Hapus</button></td></tr>
+            <tr><td>BKG-20270110-002</td><td>Nadia Putri</td><td>Skateboard dasar<small>Coach Dimas</small></td><td>15.00 sampai 16.00</td><td><span class="sticker skate tilt"><svg class="icon"><use href="#i-skate"/></svg>Skate</span></td><td><span class="status st-pending">Menunggu bayar</span></td><td class="actions"><a class="btn btn-secondary" href="#">Detail</a><button class="btn btn-secondary" type="button">Batalkan</button><button class="btn btn-secondary" type="button">Hapus</button></td></tr>
+            <tr><td>BKG-20270110-003</td><td>Garuda FC</td><td>Minisoccer taktik<small>Coach Bayu</small></td><td>19.00 sampai 20.30</td><td><span class="sticker soccer"><svg class="icon"><use href="#i-soccer"/></svg>Soccer</span></td><td><span class="status st-confirmed">Terkonfirmasi</span></td><td class="actions"><a class="btn btn-secondary" href="#">Detail</a><button class="btn btn-secondary" type="button">Tandai selesai</button><button class="btn btn-secondary" type="button">Hapus</button></td></tr>
+            <tr><td>BKG-20270110-004</td><td>Salsa Ramadhani</td><td>Renang gaya bebas<small>Coach Lestari</small></td><td>06.30 sampai 07.30</td><td><span class="sticker swim tilt"><svg class="icon"><use href="#i-swim"/></svg>Swim</span></td><td><span class="status st-cancelled">Dibatalkan</span></td><td class="actions"><a class="btn btn-secondary" href="#">Detail</a><button class="btn btn-secondary" type="button">Hapus</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop">
+    <div class="modal card" role="dialog" aria-modal="true" aria-labelledby="mt">
+      <header id="mt">Hapus booking</header>
+      <div class="body">
+        <p style="margin:0 0 .8rem">Booking ini akan dihapus beserta riwayat pembayarannya.</p>
+        <input class="input" readonly value="BKG-20270110-004, Salsa Ramadhani">
+      </div>
+      <footer><button class="btn btn-secondary" type="button">Batal</button><button class="btn btn-primary" type="button">Hapus booking</button></footer>
+    </div>
+  </div>
+  <script src="../assets/admin-nav.js"></script>
+
+  <aside class="wf-note">
+    <b>Wireframe 16: daftar booking</b>
+    Bagian rubrik: tabel data relasi dan modal konfirmasi hapus. Tombol aksi menyesuaikan status: menunggu bayar bisa dibatalkan, terkonfirmasi bisa ditandai selesai. Booking yang sudah dibayar tidak bisa dihapus, hanya dibatalkan.
+    <br><a href="15-admin-paket.html">Sebelumnya</a> | <a href="17-coach-jadwal.html">Berikutnya: jadwal coach</a>
+  </aside>
+</body>
+</html>

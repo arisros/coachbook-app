@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin CoachBook: lapangan</title>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/coachbook.css">
+  <style>
+    .sports { display: flex; gap: .35rem; flex-wrap: wrap; }
+    .coord-ok { font-weight: 700; }
+    .coord-missing { font-weight: 700; text-decoration: underline wavy; text-decoration-color: var(--skate); }
+  </style>
+</head>
+<body data-role="admin" data-page="lapangan" data-sport="soccer">
+  <script src="../assets/icons.js"></script>
+  <div class="toast-top" role="status">Lapangan Arena Kemang berhasil disimpan</div>
+  <div class="shell">
+    <div class="main">
+      <header class="band on-dark"><div class="row"><div><h1 class="display">Lapangan</h1><p>Tempat latihan, jumlah lapangan, jam buka, dan titik peta.</p></div><a class="btn btn-primary" href="11-admin-lapangan-form.html">Tambah lapangan</a></div></header>
+      <div class="content">
+        <div class="toolbar">
+          <div class="field"><label for="q">Cari</label><input id="q" class="input" placeholder="Nama lapangan"></div>
+          <div class="field"><label for="city">Kota</label><select id="city" class="input"><option>Semua kota</option><option>Badung</option><option>Jakarta Selatan</option><option>Jakarta Pusat</option><option>Jakarta Timur</option></select></div>
+        </div>
+        <table class="table">
+          <thead><tr><th>Nama</th><th>Kota</th><th>Lapangan</th><th>Jam buka</th><th>Titik peta</th><th>Olahraga</th><th>Aksi</th></tr></thead>
+          <tbody>
+            <tr><td>Arena Kemang<small>Jl. Kemang Raya 10</small></td><td>Jakarta Selatan</td><td>3</td><td>06.00 sampai 23.00</td><td class="coord-ok">-6.2615, 106.8131</td><td><div class="sports"><span class="sticker soccer"><svg class="icon"><use href="#i-soccer"/></svg>Soccer</span></div></td><td class="actions"><a class="btn btn-secondary" href="11-admin-lapangan-form.html">Edit</a><button class="btn btn-secondary" type="button">Hapus</button></td></tr>
+            <tr><td>Arena Cibubur<small>Jl. Alternatif Cibubur 5</small></td><td>Jakarta Timur</td><td>2</td><td>07.00 sampai 22.00</td><td class="coord-missing">belum diisi</td><td><div class="sports"><span class="sticker soccer tilt"><svg class="icon"><use href="#i-soccer"/></svg>Soccer</span></div></td><td class="actions"><a class="btn btn-secondary" href="11-admin-lapangan-form.html">Edit</a><button class="btn btn-secondary" type="button">Hapus</button></td></tr>
+            <tr><td>Skatepark Kuningan<small>Jl. HR Rasuna Said</small></td><td>Jakarta Selatan</td><td>1</td><td>08.00 sampai 21.00</td><td class="coord-ok">-6.2211, 106.8320</td><td><div class="sports"><span class="sticker skate"><svg class="icon"><use href="#i-skate"/></svg>Skate</span></div></td><td class="actions"><a class="btn btn-secondary" href="11-admin-lapangan-form.html">Edit</a><button class="btn btn-secondary" type="button">Hapus</button></td></tr>
+            <tr><td>Kolam Senayan<small>Kompleks GBK</small></td><td>Jakarta Pusat</td><td>8</td><td>05.30 sampai 20.00</td><td class="coord-ok">-6.2186, 106.8023</td><td><div class="sports"><span class="sticker swim"><svg class="icon"><use href="#i-swim"/></svg>Swim</span></div></td><td class="actions"><a class="btn btn-secondary" href="11-admin-lapangan-form.html">Edit</a><button class="btn btn-secondary" type="button">Hapus</button></td></tr>
+            <tr><td>Pantai Batu Bolong<small>Canggu</small></td><td>Badung</td><td>1</td><td>05.30 sampai 18.00</td><td class="coord-ok">-8.6590, 115.1302</td><td><div class="sports"><span class="sticker surf tilt"><svg class="icon"><use href="#i-surf"/></svg>Surf</span></div></td><td class="actions"><a class="btn btn-secondary" href="11-admin-lapangan-form.html">Edit</a><button class="btn btn-secondary" type="button">Hapus</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <script src="../assets/admin-nav.js"></script>
+
+  <aside class="wf-note">
+    <b>Wireframe 10: daftar lapangan</b>
+    Master Venue dari UTS, ditambah jumlah lapangan dan jam buka. Kolom olahraga diambil dari paket yang memakai lapangan ini. Hapus ditolak jika lapangan masih dipakai paket.
+    <br><a href="09-admin-dashboard.html">Sebelumnya</a> | <a href="11-admin-lapangan-form.html">Berikutnya: form lapangan</a>
+  </aside>
+</body>
+</html>

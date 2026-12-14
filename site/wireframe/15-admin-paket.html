@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin CoachBook: paket latihan</title>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/coachbook.css">
+  <style>
+    .split { display: grid; grid-template-columns: 1fr 22rem; gap: 1.2rem; align-items: start; }
+    h2.display { font-size: 1.1rem; margin: 0 0 .9rem; }
+    .main .band .modes { margin-top: .9rem; }
+    @media (max-width: 1500px) { .split { grid-template-columns: 1fr; } .split form { max-width: 34rem; } }
+  </style>
+</head>
+<body data-role="admin" data-page="paket" data-sport="surf">
+  <script src="../assets/icons.js"></script>
+  <div class="shell">
+    <div class="main">
+      <header class="band on-dark">
+        <div class="row"><div><h1 class="display">Paket latihan</h1><p>Transaksi 1: coach, olahraga, dan lapangan dalam satu paket.</p></div></div>
+        <div class="modes" role="group" aria-label="Saring olahraga">
+          <button type="button" aria-pressed="true"><svg class="icon"><use href="#i-surf"/></svg>Surfing</button>
+          <button type="button" aria-pressed="false"><svg class="icon"><use href="#i-skate"/></svg>Skateboard</button>
+          <button type="button" aria-pressed="false"><svg class="icon"><use href="#i-soccer"/></svg>Minisoccer</button>
+          <button type="button" aria-pressed="false"><svg class="icon"><use href="#i-swim"/></svg>Renang</button>
+        </div>
+      </header>
+      <div class="content split">
+        <table class="table">
+          <thead><tr><th>Nomor</th><th>Paket</th><th>Coach dan lapangan</th><th>Durasi</th><th>Harga</th><th>Status</th><th>Aksi</th></tr></thead>
+          <tbody>
+            <tr><td>PKT-20261201-001</td><td>Surfing pemula</td><td>Coach Made<small>Pantai Batu Bolong</small></td><td>90 menit</td><td class="price">Rp350.000</td><td><span class="status st-confirmed">Aktif</span></td><td class="actions"><a class="btn btn-secondary" href="#">Edit</a><button class="btn btn-secondary" type="button">Hapus</button></td></tr>
+            <tr><td>PKT-20261201-002</td><td>Surfing menengah</td><td>Coach Made<small>Pantai Batu Bolong</small></td><td>120 menit</td><td class="price">Rp450.000</td><td><span class="status st-confirmed">Aktif</span></td><td class="actions"><a class="btn btn-secondary" href="#">Edit</a><button class="btn btn-secondary" type="button">Hapus</button></td></tr>
+            <tr><td>PKT-20261203-001</td><td>Surf skate drill</td><td>Coach Wayan<small>Pantai Kuta</small></td><td>60 menit</td><td class="price">Rp250.000</td><td><span class="status st-cancelled">Nonaktif</span></td><td class="actions"><a class="btn btn-secondary" href="#">Edit</a><button class="btn btn-secondary" type="button">Hapus</button></td></tr>
+          </tbody>
+        </table>
+
+        <form class="card card-pad" onsubmit="return false">
+          <h2 class="display">Tambah paket</h2>
+          <div class="field"><label for="coach">Coach</label><input id="coach" class="input" list="coaches" value="Coach Made"><datalist id="coaches"><option value="Coach Made"><option value="Coach Wayan"><option value="Coach Dimas"></datalist></div>
+          <div class="field"><label for="sport">Olahraga</label><input id="sport" class="input" list="sports" value="Surfing"><datalist id="sports"><option value="Surfing"><option value="Skateboard"><option value="Minisoccer"><option value="Renang"></datalist></div>
+          <div class="field"><label for="venue">Lapangan</label><input id="venue" class="input" list="venues" value="Pantai Batu Bolong"><datalist id="venues"><option value="Pantai Batu Bolong"><option value="Pantai Kuta"></datalist></div>
+          <div class="field"><label for="name">Nama paket</label><input id="name" class="input" placeholder="Contoh: Surfing anak"></div>
+          <div class="row-2">
+            <div class="field"><label for="dur">Durasi (menit)</label><input id="dur" class="input" type="number" min="30" max="240" step="15" value="90"></div>
+            <div class="field"><label for="max">Maks peserta</label><input id="max" class="input" type="number" min="1" value="2"></div>
+          </div>
+          <div class="field"><label for="price">Harga per sesi</label><input id="price" class="input" inputmode="numeric" value="350000"></div>
+          <button class="btn btn-primary btn-block" type="submit">Simpan paket</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <script src="../assets/admin-nav.js"></script>
+
+  <aside class="wf-note">
+    <b>Wireframe 15: paket latihan</b>
+    Bagian rubrik: pilihan relasi coach, olahraga, dan lapangan memakai datalist, seperti tugas P14. Paket yang masih dipakai booking tidak bisa dihapus, hanya dinonaktifkan.
+    <br><a href="14-admin-jadwal.html">Sebelumnya</a> | <a href="16-admin-booking.html">Berikutnya: booking</a>
+  </aside>
+</body>
+</html>
