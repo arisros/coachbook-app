@@ -44,6 +44,14 @@ h2.display { font-size: 1.6rem; margin: 2.5rem 0 .3rem; }
 .coach-preview { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 1rem 0; }
 @media (max-width: 860px) { .hero .inner, .steps, .coach-preview { grid-template-columns: 1fr; } }
 
+/* icons on the buttons that repeat on every list page */
+.topbar nav a:not(.avatar) { display: inline-flex; align-items: center; gap: .4rem; }
+.toolbar button[type="submit"], .search button[type="submit"] { --button-icon: url("../icons/search.svg"); }
+.band a.btn[href$="/baru"] { --button-icon: url("../icons/add.svg"); }
+.actions a[href$="/ubah"] { --button-icon: url("../icons/edit.svg"); }
+.btn-danger-fill { --button-icon: url("../icons/delete.svg"); }
+:is(.toolbar, .search) button[type="submit"]::before, .band a.btn[href$="/baru"]::before, .actions a[href$="/ubah"]::before, .btn-danger-fill::before { content: ""; width: 1.2em; height: 1.2em; background: currentColor; -webkit-mask: var(--button-icon) center / contain no-repeat; mask: var(--button-icon) center / contain no-repeat; }
+
 /* login */
 body.login { min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; }
 .login .left { padding: 2.5rem; display: flex; flex-direction: column; justify-content: space-between; }

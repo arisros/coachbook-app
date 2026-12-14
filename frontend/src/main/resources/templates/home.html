@@ -11,8 +11,8 @@
         <h1 class="display">Latihan bareng coach, dari ombak sampai lapangan</h1>
         <p>Pilih olahraga, lihat paket dan coach terdekat, booking jadwal, lalu bayar di tempat yang sama.</p>
         <div class="cta">
-          <a th:if="${me == null}" class="btn btn-primary" th:href="@{/login}">Masuk dan mulai</a>
-          <a th:if="${me != null and me.role == 'CUSTOMER'}" class="btn btn-primary" th:href="@{/me/booking}">Booking saya</a>
+          <a th:if="${me == null}" class="btn btn-primary" th:href="@{/login}"><svg class="icon" aria-hidden="true"><use href="#i-login"/></svg>Masuk dan mulai</a>
+          <a th:if="${me != null and me.role == 'CUSTOMER'}" class="btn btn-primary" th:href="@{/me/booking}"><svg class="icon" aria-hidden="true"><use href="#i-ticket"/></svg>Booking saya</a>
         </div>
       </div>
       <div class="pick" role="group" aria-label="Pilih olahraga">
@@ -37,9 +37,9 @@
     </section>
     <h2 class="display">Cara booking</h2>
     <ol class="steps">
-      <li class="card"><div class="step-icon"><svg aria-hidden="true"><use href="#i-step-package"/></svg></div><h3>Pilih paket</h3><p>Setiap paket sudah berisi coach, tempat latihan, durasi, dan harga.</p></li>
-      <li class="card"><div class="step-icon"><svg aria-hidden="true"><use href="#i-step-schedule"/></svg></div><h3>Pilih jadwal</h3><p>Jam yang sudah terisi tidak bisa dipilih, jadi tidak ada jadwal bentrok.</p></li>
-      <li class="card"><div class="step-icon"><svg aria-hidden="true"><use href="#i-step-pay"/></svg></div><h3>Bayar</h3><p>Booking terkonfirmasi begitu pembayaran diterima. Belum dibayar dalam 15 menit, slotnya dibuka lagi.</p></li>
+      <li class="card"><div class="step-icon"><svg aria-hidden="true"><use href="#i-box"/></svg></div><h3>Pilih paket</h3><p>Setiap paket sudah berisi coach, tempat latihan, durasi, dan harga.</p></li>
+      <li class="card"><div class="step-icon"><svg aria-hidden="true"><use href="#i-calendar"/></svg></div><h3>Pilih jadwal</h3><p>Jam yang sudah terisi tidak bisa dipilih, jadi tidak ada jadwal bentrok.</p></li>
+      <li class="card"><div class="step-icon"><svg aria-hidden="true"><use href="#i-pay"/></svg></div><h3>Bayar</h3><p>Booking terkonfirmasi begitu pembayaran diterima. Belum dibayar dalam 15 menit, slotnya dibuka lagi.</p></li>
     </ol>
   </main>
   <script th:src="@{/js/visitor-location.js}"></script>

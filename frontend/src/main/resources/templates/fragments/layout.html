@@ -18,7 +18,7 @@
     <nav aria-label="Menu utama">
       <th:block th:each="item : ${topMenu}">
         <th:block th:if="${item.id != 'bookings' or (me != null and me.role == 'CUSTOMER')}">
-          <a th:if="${item.ready}" th:href="@{${item.href}}" th:text="${item.label}" th:classappend="${page == item.id} ? 'on'">Menu</a>
+          <a th:if="${item.ready}" th:href="@{${item.href}}" th:classappend="${page == item.id} ? 'on'"><svg class="icon" aria-hidden="true"><use th:href="'#' + ${item.icon}"/></svg><span th:text="${item.label}">Menu</span></a>
           <span th:unless="${item.ready}" class="soon" title="Segera hadir" th:text="${item.label}">Menu</span>
         </th:block>
       </th:block>
@@ -29,7 +29,7 @@
         <span th:unless="${me.role == 'CUSTOMER'}" class="avatar" th:text="${me.initials}" th:title="${me.displayName}">RP</span>
         <form class="inline" th:action="@{/logout}" method="post"><button class="btn btn-ghost on-dark-link" type="submit">Keluar</button></form>
       </th:block>
-      <a th:if="${me == null}" class="btn btn-primary" style="margin-left:.5rem" th:href="@{/login}">Masuk</a>
+      <a th:if="${me == null}" class="btn btn-primary" style="margin-left:.5rem" th:href="@{/login}"><svg class="icon" aria-hidden="true"><use href="#i-login"/></svg>Masuk</a>
     </nav>
   </div>
 </header>
