@@ -21,7 +21,8 @@ Aplikasi web pemesanan pelatih olahraga berbasis Spring Boot dan Thymeleaf. Proy
 | mockpay (gateway tiruan) | selesai |
 | Coach terdekat (backend) | selesai |
 | Frontend: layout, login Google, peran, mode demo | selesai |
-| Frontend: halaman master, transaksi, customer, coach, peta | berikutnya |
+| Frontend admin: 4 master (olahraga, lapangan, coach dengan jadwal mingguan, pelanggan) | selesai |
+| Frontend admin: paket, booking, pembayaran; area customer dan coach; peta | berikutnya |
 
 ## Menjalankan
 
@@ -93,6 +94,15 @@ Frontend (`frontend/`, port 8080) memakai sesi untuk browser dan JWT HS256 5 men
 | tanpa `demo` | login Google. Isi `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, dan `COACHBOOK_ADMIN_EMAILS` (email admin, pisahkan dengan koma) di `.env`, lalu kosongkan `FRONTEND_PROFILES`. Redirect URI di Google Console: `http://localhost:8080/login/oauth2/code/google` |
 
 Pengguna memilih mode Pelanggan atau Coach dulu, lalu Google. Email admin selalu masuk sebagai admin. Mode Coach hanya diterima jika emailnya ada di data coach dan coach itu aktif; kalau tidak, halaman masuk menjelaskan alasannya dan menawarkan masuk sebagai pelanggan.
+
+### Halaman admin master
+
+| URL | Isi |
+|---|---|
+| `/admin/sport`, `/admin/venue`, `/admin/coach`, `/admin/customer` | tabel dengan pencarian (lapangan: filter kota, coach: filter olahraga), tombol Ubah, dan Hapus dengan dialog konfirmasi |
+| `.../baru`, `.../{id}/ubah` | form; isian wajib ditandai di HTML, aturan lainnya diperiksa backend dan pesannya tampil di atas form dengan isian yang tetap terisi |
+
+Jadwal mingguan coach diisi satu baris per hari, misalnya `06:00-11:00, 15:00-18:00`, dan dikosongkan untuk hari libur. Coach disimpan lebih dulu, lalu jadwalnya; jika jadwal ditolak (misalnya bentrok) form dibuka lagi pada coach yang sudah tersimpan dengan pesan dan jam yang tadi diketik. Hapus data yang masih dipakai (olahraga, lapangan, coach, atau pelanggan dengan booking) ditolak backend dan alasannya tampil sebagai pesan.
 
 ## Token dan pengujian endpoint
 

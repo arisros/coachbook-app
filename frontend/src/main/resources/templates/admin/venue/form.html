@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin CoachBook: form lapangan')}"></head>
+<body data-sport="soccer">
+  <th:block th:replace="~{fragments/icons :: icons}"></th:block>
+  <div class="shell">
+    <aside th:replace="~{fragments/layout :: sidebar(${menu}, ${page})}"></aside>
+    <div class="main">
+      <header class="band on-dark"><div class="row"><div><h1 class="display" th:text="${venue.venueId == null} ? 'Tambah lapangan' : 'Edit lapangan'">Edit lapangan</h1><p th:text="${venue.venueName}">Arena Kemang</p></div></div></header>
+      <form class="content" th:action="@{/admin/venue/simpan}" method="post">
+        <th:block th:replace="~{fragments/admin :: messages}"></th:block>
+        <input type="hidden" name="venueId" th:value="${venue.venueId}">
+        <div class="cols">
+          <div>
+            <section class="card card-pad" style="margin-bottom:1.2rem">
+              <h2 class="display">Data lapangan</h2>
+              <div class="field"><label for="venueName">Nama</label><input id="venueName" name="venueName" class="input" required maxlength="100" th:value="${venue.venueName}"></div>
+              <div class="field"><label for="address">Alamat</label><input id="address" name="address" class="input" required th:value="${venue.address}"></div>
+              <div class="row-2">
+                <div class="field"><label for="city">Kota</label><input id="city" name="city" class="input" required th:value="${venue.city}"></div>
+                <div class="field"><label for="phoneNumber">Telepon</label><input id="phoneNumber" name="phoneNumber" class="input" required inputmode="numeric" th:value="${venue.phoneNumber}"></div>
+              </div>
+            </section>
+            <section class="card card-pad">
+              <h2 class="display">Kapasitas dan jam buka</h2>
+              <div class="row-3">
+                <div class="field"><label for="courtCount">Jumlah lapangan</label><input id="courtCount" name="courtCount" class="input" type="number" min="1" required th:value="${venue.courtCount}"><span class="hint">Sesi yang boleh berjalan bersamaan</span></div>
+                <div class="field"><label for="openTime">Buka</label><input id="openTime" name="openTime" class="input" type="time" required th:value="${venue.openTime}"></div>
+                <div class="field"><label for="closeTime">Tutup</label><input id="closeTime" name="closeTime" class="input" type="time" required th:value="${venue.closeTime}"></div>
+              </div>
+              <p class="muted" style="margin:0;font-size:.88rem">Contoh: 3 lapangan berarti 3 tim bisa latihan di jam yang sama. Booking keempat di jam itu ditolak.</p>
+            </section>
+          </div>
+          <section class="card card-pad">
+            <h2 class="display">Titik peta</h2>
+            <div class="field"><label for="gmapsUrl">Link Google Maps</label><input id="gmapsUrl" name="gmapsUrl" class="input" th:value="${venue.gmapsUrl}"><span class="hint">Pakai alamat lengkap dari address bar browser, bukan link pendek. Koordinat dibaca dari sini jika kolom di bawah kosong.</span></div>
+            <p class="muted" style="margin:0 0 1rem;font-size:.85rem">atau isi manual</p>
+            <div class="row-2">
+              <div class="field"><label for="latitude">Latitude</label><input id="latitude" name="latitude" class="input" type="number" step="any" min="-90" max="90" th:value="${venue.latitude}"></div>
+              <div class="field"><label for="longitude">Longitude</label><input id="longitude" name="longitude" class="input" type="number" step="any" min="-180" max="180" th:value="${venue.longitude}"></div>
+            </div>
+            <p class="muted" style="margin:0;font-size:.85rem">Lapangan tanpa koordinat tidak muncul di pencarian coach terdekat.</p>
+          </section>
+        </div>
+        <div class="form-foot"><a class="btn btn-secondary" th:href="@{/admin/venue}">Batal</a><button class="btn btn-primary" type="submit">Simpan lapangan</button></div>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

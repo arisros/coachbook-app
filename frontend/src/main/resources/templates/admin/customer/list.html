@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin CoachBook: pelanggan')}"></head>
+<body data-sport="skate">
+  <th:block th:replace="~{fragments/icons :: icons}"></th:block>
+  <div class="shell">
+    <aside th:replace="~{fragments/layout :: sidebar(${menu}, ${page})}"></aside>
+    <div class="main">
+      <header class="band on-dark"><div class="row"><div><h1 class="display">Pelanggan</h1><p>Akun pelanggan dibuat otomatis saat pertama masuk; admin juga bisa menambahkannya.</p></div><a class="btn btn-primary" th:href="@{/admin/customer/baru}">Tambah pelanggan</a></div></header>
+      <div class="content">
+        <th:block th:replace="~{fragments/admin :: messages}"></th:block>
+        <form class="toolbar" th:action="@{/admin/customer}" method="get">
+          <div class="field"><label for="q">Cari</label><input id="q" name="q" class="input" placeholder="Nama, email, nomor, atau HP" th:value="${q}"></div>
+          <button class="btn btn-secondary" type="submit">Cari</button>
+        </form>
+        <table class="table">
+          <thead><tr><th>Pelanggan</th><th>Email</th><th>HP</th><th>Booking</th><th>Aksi</th></tr></thead>
+          <tbody>
+            <tr th:each="row : ${rows}">
+              <td><span th:text="${row.customer.customerName}">Raka Pratama</span><small th:text="${row.customer.customerNumber}">CUS-0001</small></td>
+              <td th:text="${row.customer.email}">raka@example.com</td>
+              <td><span th:if="${row.customer.phoneNumber}" th:text="${row.customer.phoneNumber}">0813</span><span th:unless="${row.customer.phoneNumber}" class="status st-pending">Belum diisi</span></td>
+              <td th:text="${row.bookings}">2</td>
+              <td><div class="actions">
+                <a class="btn btn-secondary" th:href="@{/admin/customer/{id}/ubah(id=${row.customer.customerId})}">Ubah</a>
+                <button class="btn btn-danger-fill" type="button" th:attr="data-delete-url=@{/admin/customer/{id}/hapus(id=${row.customer.customerId})},data-delete-name=${row.customer.customerName}">Hapus</button>
+              </div></td>
+            </tr>
+            <tr th:if="${rows.isEmpty()}"><td colspan="5" class="muted">Belum ada pelanggan yang cocok.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <dialog th:replace="~{fragments/admin :: deleteDialog}"></dialog>
+  <th:block th:replace="~{fragments/admin :: scripts}"></th:block>
+</body>
+</html>

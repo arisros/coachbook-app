@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin CoachBook: form olahraga')}"></head>
+<body th:attr="data-sport=${sport.icon}">
+  <th:block th:replace="~{fragments/icons :: icons}"></th:block>
+  <div class="shell">
+    <aside th:replace="~{fragments/layout :: sidebar(${menu}, ${page})}"></aside>
+    <div class="main">
+      <header class="band on-dark"><div class="row"><div><h1 class="display" th:text="${sport.sportId == null} ? 'Tambah olahraga' : 'Edit olahraga'">Edit olahraga</h1><p th:text="${sport.sportName}">Surfing</p></div></div></header>
+      <form class="content" th:action="@{/admin/sport/simpan}" method="post">
+        <th:block th:replace="~{fragments/admin :: messages}"></th:block>
+        <input type="hidden" name="sportId" th:value="${sport.sportId}">
+        <div class="cols">
+          <section class="card card-pad">
+            <h2 class="display">Data olahraga</h2>
+            <div class="field"><label for="sportName">Nama</label><input id="sportName" name="sportName" class="input" required maxlength="60" th:value="${sport.sportName}"></div>
+            <div class="field"><label for="category">Kategori</label>
+              <select id="category" name="category" class="input" required>
+                <option value="OUTDOOR" th:selected="${sport.category == 'OUTDOOR'}">Luar ruangan</option>
+                <option value="INDOOR" th:selected="${sport.category == 'INDOOR'}">Dalam ruangan</option>
+              </select></div>
+            <div class="field"><label for="description">Deskripsi</label><textarea id="description" name="description" class="input" rows="3" th:text="${sport.description}"></textarea></div>
+            <div class="row-2">
+              <div class="field"><label for="minPlayers">Pemain minimal</label><input id="minPlayers" name="minPlayers" class="input" type="number" min="1" required th:value="${sport.minPlayers}"></div>
+              <div class="field"><label for="maxPlayers">Pemain maksimal</label><input id="maxPlayers" name="maxPlayers" class="input" type="number" min="1" required th:value="${sport.maxPlayers}"><span class="hint">Paket tidak boleh menerima peserta lebih dari ini.</span></div>
+            </div>
+            <label class="toggle"><input type="checkbox" name="active" value="true" th:checked="${sport.active}"> Aktif</label>
+          </section>
+          <section class="card card-pad">
+            <h2 class="display">Tampilan</h2>
+            <fieldset class="icon-pick">
+              <legend>Ikon</legend>
+              <label th:each="key : ${ {'surf','skate','soccer','swim'} }"><input type="radio" name="icon" th:value="${key}" th:checked="${sport.icon == key}"><svg aria-hidden="true"><use th:href="'#i-' + ${key}"/></svg><span th:text="${key}">surf</span></label>
+            </fieldset>
+            <div class="field"><label for="themeColor">Warna aksen</label><input id="themeColor" name="themeColor" class="input" type="color" th:value="${sport.themeColor}"><span class="hint">Teks gelap di atas warna ini harus tetap terbaca; warna yang terlalu gelap ditolak.</span></div>
+          </section>
+        </div>
+        <div class="form-foot"><a class="btn btn-secondary" th:href="@{/admin/sport}">Batal</a><button class="btn btn-primary" type="submit">Simpan olahraga</button></div>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

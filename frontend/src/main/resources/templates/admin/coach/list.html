@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin CoachBook: coach')}"></head>
+<body data-sport="skate">
+  <th:block th:replace="~{fragments/icons :: icons}"></th:block>
+  <div class="shell">
+    <aside th:replace="~{fragments/layout :: sidebar(${menu}, ${page})}"></aside>
+    <div class="main">
+      <header class="band on-dark"><div class="row"><div><h1 class="display">Coach</h1><p>Data coach, email untuk masuk, dan jadwal mingguan.</p></div><a class="btn btn-primary" th:href="@{/admin/coach/baru}">Tambah coach</a></div></header>
+      <div class="content">
+        <th:block th:replace="~{fragments/admin :: messages}"></th:block>
+        <form class="toolbar" th:action="@{/admin/coach}" method="get">
+          <div class="field"><label for="q">Cari</label><input id="q" name="q" class="input" placeholder="Nama atau email" th:value="${q}"></div>
+          <div class="field"><label for="sport">Olahraga</label>
+            <select id="sport" name="sport" class="input">
+              <option value="">Semua</option>
+              <option th:each="key : ${ {'surf','skate','soccer','swim'} }" th:value="${key}" th:text="${key}" th:selected="${key == sport}">surf</option>
+            </select></div>
+          <button class="btn btn-secondary" type="submit">Cari</button>
+        </form>
+        <table class="table">
+          <thead><tr><th>Coach</th><th>Email masuk</th><th>Olahraga</th><th>Pengalaman</th><th>Rating</th><th>Hari kerja</th><th>Aksi</th></tr></thead>
+          <tbody>
+            <tr th:each="row : ${rows}" th:classappend="${!row.coach.active} ? 'inactive'">
+              <td><span th:text="${row.coach.coachName}">Coach Made</span><small th:unless="${row.coach.active}">nonaktif</small></td>
+              <td th:text="${row.coach.email}">made.surf@example.com</td>
+              <td><div class="sports"><span th:each="tag : ${row.sports}" class="sticker" th:classappend="${tag.icon}"><svg class="icon"><use th:href="'#i-' + ${tag.icon}"/></svg><span th:text="${tag.label}">Surf</span></span><span th:if="${row.sports.isEmpty()}" class="muted">belum ada paket</span></div></td>
+              <td th:text="${row.coach.experienceYears} + ' tahun'">8 tahun</td>
+              <td th:text="${#numbers.formatDecimal(row.coach.rating, 1, 1)}">4,9</td>
+              <td><div class="week" th:if="${!row.workDays.isEmpty()}"><span th:each="day : ${row.workDays}" th:text="${day}">Sen</span></div><span th:if="${row.workDays.isEmpty()}" class="status st-pending">Belum ada jadwal</span></td>
+              <td><div class="actions">
+                <a class="btn btn-secondary" th:href="@{/admin/coach/{id}/ubah(id=${row.coach.coachId})}">Ubah</a>
+                <button class="btn btn-danger-fill" type="button" th:attr="data-delete-url=@{/admin/coach/{id}/hapus(id=${row.coach.coachId})},data-delete-name=${row.coach.coachName}">Hapus</button>
+              </div></td>
+            </tr>
+            <tr th:if="${rows.isEmpty()}"><td colspan="7" class="muted">Belum ada coach yang cocok.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <dialog th:replace="~{fragments/admin :: deleteDialog}"></dialog>
+  <th:block th:replace="~{fragments/admin :: scripts}"></th:block>
+</body>
+</html>

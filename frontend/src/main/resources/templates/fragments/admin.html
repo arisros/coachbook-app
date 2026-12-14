@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<th:block th:fragment="messages">
+  <div class="toast-top" role="status" data-toast th:if="${notice}" th:text="${notice}">Data berhasil disimpan</div>
+  <p class="note error-box" role="alert" th:if="${error != null and !#strings.isEmpty(error)}" th:text="${error}">Pesan kesalahan</p>
+  <p th:replace="~{fragments/layout :: backendError}"></p>
+</th:block>
+
+<dialog class="card modal" id="delete-dialog" aria-labelledby="delete-title" th:fragment="deleteDialog">
+  <form method="post" id="delete-form">
+    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+    <header id="delete-title">Hapus data ini?</header>
+    <div class="body"><p>Kamu akan menghapus <b data-delete-name>data</b>. Data yang dihapus tidak bisa dikembalikan.</p></div>
+    <footer>
+      <button class="btn btn-secondary" type="button" data-close>Batal</button>
+      <button class="btn btn-primary" type="submit">Hapus</button>
+    </footer>
+  </form>
+</dialog>
+
+<th:block th:fragment="scripts"><script th:src="@{/js/admin.js}"></script></th:block>
+
+</body>
+</html>

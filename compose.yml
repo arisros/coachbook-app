@@ -60,7 +60,7 @@ services:
   frontend:
     build: ./frontend
     environment:
-      SPRING_PROFILES_ACTIVE: ${FRONTEND_PROFILES:-demo}
+      SPRING_PROFILES_ACTIVE: ${FRONTEND_PROFILES-demo}
       BACKEND_URL: http://backend:8090
       JWT_SECRET: ${JWT_SECRET:-dev-only-secret-do-not-use-in-prod-32b}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-not-configured}

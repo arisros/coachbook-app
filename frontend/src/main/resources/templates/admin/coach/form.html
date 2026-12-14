@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin CoachBook: form coach')}"></head>
+<body data-sport="surf">
+  <th:block th:replace="~{fragments/icons :: icons}"></th:block>
+  <div class="shell">
+    <aside th:replace="~{fragments/layout :: sidebar(${menu}, ${page})}"></aside>
+    <div class="main">
+      <header class="band on-dark"><div class="row"><div><h1 class="display" th:text="${coach.coachId == null} ? 'Tambah coach' : 'Edit coach'">Edit coach</h1><p th:text="${coach.coachName}">Coach Made</p></div></div></header>
+      <form class="content" th:action="@{/admin/coach/simpan}" method="post">
+        <th:block th:replace="~{fragments/admin :: messages}"></th:block>
+        <input type="hidden" name="coachId" th:value="${coach.coachId}">
+        <div class="cols">
+          <section class="card card-pad">
+            <h2 class="display">Data coach</h2>
+            <div class="field"><label for="coachName">Nama</label><input id="coachName" name="coachName" class="input" required maxlength="100" th:value="${coach.coachName}"></div>
+            <div class="field"><label for="email">Email Google untuk masuk</label><input id="email" name="email" class="input" type="email" required th:value="${coach.email}"><span class="hint">Coach masuk dengan mode Coach memakai email ini.</span></div>
+            <div class="field"><label for="phoneNumber">Nomor HP</label><input id="phoneNumber" name="phoneNumber" class="input" required inputmode="numeric" th:value="${coach.phoneNumber}"></div>
+            <div class="row-2">
+              <div class="field"><label for="experienceYears">Pengalaman (tahun)</label><input id="experienceYears" name="experienceYears" class="input" type="number" min="0" required th:value="${coach.experienceYears}"></div>
+              <div class="field"><label for="rating">Rating</label><input id="rating" name="rating" class="input" type="number" min="0" max="5" step="0.1" required th:value="${coach.rating}"></div>
+            </div>
+            <div class="field"><label for="bio">Bio</label><textarea id="bio" name="bio" class="input" rows="3" th:text="${coach.bio}"></textarea></div>
+            <label class="toggle"><input type="checkbox" name="active" value="true" th:checked="${coach.active}"> Aktif menerima booking</label>
+          </section>
+          <section class="card card-pad days">
+            <h2 class="display">Jadwal ketersediaan mingguan</h2>
+            <p class="muted" style="margin:-.4rem 0 1rem">Jam di sini menjadi slot yang bisa dipilih pelanggan, dipotong jam buka lapangan dan booking yang sudah ada. Tulis seperti <b>06:00-11:00, 15:00-18:00</b>; kosongkan jika libur.</p>
+            <div class="field" th:each="day, row : ${days}">
+              <label th:for="${'hours' + row.index}" th:text="${day}">Senin</label>
+              <input th:id="${'hours' + row.index}" name="hours" class="input" placeholder="libur" th:value="${hours[row.index]}">
+            </div>
+          </section>
+        </div>
+        <div class="form-foot"><a class="btn btn-secondary" th:href="@{/admin/coach}">Batal</a><button class="btn btn-primary" type="submit">Simpan coach</button></div>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

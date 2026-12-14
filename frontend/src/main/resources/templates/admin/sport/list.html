@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin CoachBook: olahraga')}"></head>
+<body data-sport="surf">
+  <th:block th:replace="~{fragments/icons :: icons}"></th:block>
+  <div class="shell">
+    <aside th:replace="~{fragments/layout :: sidebar(${menu}, ${page})}"></aside>
+    <div class="main">
+      <header class="band on-dark"><div class="row"><div><h1 class="display">Olahraga</h1><p>Jenis olahraga, jumlah pemain, dan warna aksen di aplikasi.</p></div><a class="btn btn-primary" th:href="@{/admin/sport/baru}">Tambah olahraga</a></div></header>
+      <div class="content">
+        <th:block th:replace="~{fragments/admin :: messages}"></th:block>
+        <form class="toolbar" th:action="@{/admin/sport}" method="get">
+          <div class="field"><label for="q">Cari</label><input id="q" name="q" class="input" placeholder="Nama olahraga" th:value="${q}"></div>
+          <button class="btn btn-secondary" type="submit">Cari</button>
+        </form>
+        <table class="table">
+          <thead><tr><th>Olahraga</th><th>Pemain</th><th>Paket</th><th>Warna</th><th>Status</th><th>Aksi</th></tr></thead>
+          <tbody>
+            <tr th:each="row : ${rows}" th:classappend="${!row.sport.active} ? 'inactive'">
+              <td><span class="sticker" th:classappend="${row.sport.icon}"><svg class="icon"><use th:href="'#i-' + ${row.sport.icon}"/></svg><span th:text="${row.sport.sportName}">Surfing</span></span><small th:text="${row.sport.category == 'OUTDOOR' ? 'Luar ruangan' : 'Dalam ruangan'}">Luar ruangan</small></td>
+              <td th:text="${row.sport.minPlayers} + ' sampai ' + ${row.sport.maxPlayers}">1 sampai 2</td>
+              <td th:text="${row.packages}">3</td>
+              <td><span class="swatch" th:style="'background:' + ${row.sport.themeColor}"></span><span th:text="${row.sport.themeColor}">#19C3CF</span></td>
+              <td><span class="status" th:classappend="${row.sport.active} ? 'st-confirmed' : 'st-cancelled'" th:text="${row.sport.active} ? 'Aktif' : 'Nonaktif'">Aktif</span></td>
+              <td><div class="actions">
+                <a class="btn btn-secondary" th:href="@{/admin/sport/{id}/ubah(id=${row.sport.sportId})}">Ubah</a>
+                <button class="btn btn-danger-fill" type="button" th:attr="data-delete-url=@{/admin/sport/{id}/hapus(id=${row.sport.sportId})},data-delete-name=${row.sport.sportName}">Hapus</button>
+              </div></td>
+            </tr>
+            <tr th:if="${rows.isEmpty()}"><td colspan="6" class="muted">Belum ada olahraga yang cocok.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <dialog th:replace="~{fragments/admin :: deleteDialog}"></dialog>
+  <th:block th:replace="~{fragments/admin :: scripts}"></th:block>
+</body>
+</html>

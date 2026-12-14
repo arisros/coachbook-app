@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin CoachBook: lapangan')}"></head>
+<body data-sport="soccer">
+  <th:block th:replace="~{fragments/icons :: icons}"></th:block>
+  <div class="shell">
+    <aside th:replace="~{fragments/layout :: sidebar(${menu}, ${page})}"></aside>
+    <div class="main">
+      <header class="band on-dark"><div class="row"><div><h1 class="display">Lapangan</h1><p>Tempat latihan, jumlah lapangan, jam buka, dan titik peta.</p></div><a class="btn btn-primary" th:href="@{/admin/venue/baru}">Tambah lapangan</a></div></header>
+      <div class="content">
+        <th:block th:replace="~{fragments/admin :: messages}"></th:block>
+        <form class="toolbar" th:action="@{/admin/venue}" method="get">
+          <div class="field"><label for="q">Cari</label><input id="q" name="q" class="input" placeholder="Nama lapangan" th:value="${q}"></div>
+          <div class="field"><label for="city">Kota</label>
+            <select id="city" name="city" class="input">
+              <option value="">Semua kota</option>
+              <option th:each="c : ${cities}" th:value="${c}" th:text="${c}" th:selected="${c == city}">Jakarta Selatan</option>
+            </select></div>
+          <button class="btn btn-secondary" type="submit">Cari</button>
+        </form>
+        <table class="table">
+          <thead><tr><th>Nama</th><th>Kota</th><th>Lapangan</th><th>Jam buka</th><th>Titik peta</th><th>Olahraga</th><th>Aksi</th></tr></thead>
+          <tbody>
+            <tr th:each="row : ${rows}">
+              <td><span th:text="${row.venue.venueName}">Arena Kemang</span><small th:text="${row.venue.address}">Jl. Kemang Raya 10</small></td>
+              <td th:text="${row.venue.city}">Jakarta Selatan</td>
+              <td th:text="${row.venue.courtCount}">3</td>
+              <td th:text="${row.venue.openTime} + ' sampai ' + ${row.venue.closeTime}">06:00 sampai 23:00</td>
+              <td th:if="${row.venue.hasCoordinate()}" class="coord-ok" th:text="${#numbers.formatDecimal(row.venue.latitude, 1, 4)} + ', ' + ${#numbers.formatDecimal(row.venue.longitude, 1, 4)}">-6.2615, 106.8131</td>
+              <td th:unless="${row.venue.hasCoordinate()}" class="coord-missing">belum diisi</td>
+              <td><div class="sports"><span th:each="tag : ${row.sports}" class="sticker" th:classappend="${tag.icon}"><svg class="icon"><use th:href="'#i-' + ${tag.icon}"/></svg><span th:text="${tag.label}">Soccer</span></span><span th:if="${row.sports.isEmpty()}" class="muted">belum ada paket</span></div></td>
+              <td><div class="actions">
+                <a class="btn btn-secondary" th:href="@{/admin/venue/{id}/ubah(id=${row.venue.venueId})}">Ubah</a>
+                <button class="btn btn-danger-fill" type="button" th:attr="data-delete-url=@{/admin/venue/{id}/hapus(id=${row.venue.venueId})},data-delete-name=${row.venue.venueName}">Hapus</button>
+              </div></td>
+            </tr>
+            <tr th:if="${rows.isEmpty()}"><td colspan="7" class="muted">Belum ada lapangan yang cocok.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <dialog th:replace="~{fragments/admin :: deleteDialog}"></dialog>
+  <th:block th:replace="~{fragments/admin :: scripts}"></th:block>
+</body>
+</html>

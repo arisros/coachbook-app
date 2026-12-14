@@ -17,10 +17,10 @@ public final class Menus {
                 new Group(
                         "Master",
                         List.of(
-                                new Item("sport", "Olahraga", "i-ball", "/admin/sport", false),
-                                new Item("venue", "Lapangan", "i-court", "/admin/venue", false),
-                                new Item("coach", "Coach", "i-whistle", "/admin/coach", false),
-                                new Item("customer", "Pelanggan", "i-user", "/admin/customer", false))),
+                                new Item("sport", "Olahraga", "i-ball", "/admin/sport", true),
+                                new Item("venue", "Lapangan", "i-court", "/admin/venue", true),
+                                new Item("coach", "Coach", "i-whistle", "/admin/coach", true),
+                                new Item("customer", "Pelanggan", "i-user", "/admin/customer", true))),
                 new Group(
                         "Transaksi",
                         List.of(
