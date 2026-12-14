@@ -9,11 +9,11 @@ flowchart TB
   subgraph FE[frontend]
     T[templates Thymeleaf<br/>admin, coach, me, publik] --> C1[controller<br/>@Controller per halaman]
     C1 --> P[process<br/>satu per entitas, memanggil BackendClient]
-    P --> BC[BackendClient<br/>RestTemplate + X-Api-Key + X-User-*]
+    P --> BC[BackendClient<br/>RestTemplate + Bearer JWT dari sesi]
     SEC[security<br/>OAuth2 login, mode, peran] --> C1
   end
   subgraph BE[backend]
-    F[filter API key<br/>dan identitas pengguna] --> C2[controller<br/>@RestController, response Status]
+    F[Spring Security<br/>periksa JWT dan peran] --> C2[controller<br/>@RestController, response Status]
     C2 --> S[service<br/>aturan bisnis, @Transactional]
     S --> R[repository<br/>Spring Data JPA]
     R --> DB[(MySQL)]
@@ -29,7 +29,7 @@ flowchart TB
 | `transaction.trainingpackage`, `transaction.booking`, `transaction.payment` | sama, per transaksi |
 | `schedule` | hitung slot dan cek bentrok, dipakai booking dan form |
 | `notification` | event booking dan pencatatnya (pengganti kirim email) |
-| `auth` | `/auth/resolve`, filter API key |
+| `auth` | `SecurityConfig` (aturan peran per URL), pemeriksa JWT, `CurrentUser`, `/auth/resolve` |
 | `base` | `Status`, `ServiceException`, penanganan error |
 
 Pembagian per fitur (bukan per lapisan) memudahkan menjelaskan satu entitas dari atas sampai bawah saat tanya jawab.
@@ -56,7 +56,8 @@ sequenceDiagram
   TC->>TC: validasi isian kosong
   TC->>PP: savePackage(form)
   PP->>BC: POST /package/add (JSON)
-  BC->>AC: + X-Api-Key, X-User-Role=ADMIN
+  BC->>AC: + Authorization: Bearer JWT (role ADMIN)
+  Note over AC: Spring Security: tanda tangan sah, belum kedaluwarsa, peran ADMIN
   AC->>PS: savePackage(package)
   PS->>RP: findById coach, sport, venue
   RP->>DB: SELECT
@@ -116,17 +117,21 @@ sequenceDiagram
 
 ## 5. Pembayaran
 
-Diagram lengkap ada di `ARCHITECTURE.md` bagian 4. Ringkasnya:
+Penjelasan lengkap, tabel transisi, dan keamanannya ada di `ARCHITECTURE.md` bagian 4. Ringkasnya:
 
 ```mermaid
 flowchart TB
-  A[mockpay: Bayar atau Gagalkan] --> C[POST /payment/webhook<br/>cek X-Signature]
-  C --> E[PaymentService.applyResult]
-  E --> F{event_id sudah ada?}
-  F -->|ya| G[DUPLICATE, tidak ada perubahan]
-  F -->|tidak| H{status}
-  H -->|PAID| I[payment PAID, booking CONFIRMED<br/>catat notifikasi booking.confirmed]
-  H -->|FAILED| J[payment FAILED, booking tetap PENDING_PAYMENT<br/>pelanggan bisa bayar ulang]
+  A[mockpay: Bayar atau Gagalkan] --> C[POST /payment/webhook]
+  C --> S{tanda tangan sah<br/>dan umur di bawah 5 menit?}
+  S -->|tidak| R[401]
+  S -->|ya| F{event_id sudah ada?}
+  F -->|ya| G[200, DUPLICATE]
+  F -->|tidak| L[satu transaksi: kunci payment,<br/>simpan payment_event]
+  L --> N{nominal cocok?}
+  N -->|tidak| X[REJECTED]
+  N -->|ya| H{type}
+  H -->|payment.paid| I[payment PAID, booking CONFIRMED<br/>catat notifikasi booking.confirmed]
+  H -->|payment.failed| J[payment FAILED, booking tetap menunggu<br/>pelanggan bisa bayar ulang]
 ```
 
 ## 6. Kedaluwarsa

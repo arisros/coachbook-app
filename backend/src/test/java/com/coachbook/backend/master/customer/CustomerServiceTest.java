@@ -116,9 +116,23 @@ class CustomerServiceTest {
         when(customerRepository.findById(1L)).thenReturn(Optional.of(existing));
         customer.setCustomerNumber("CUS-9999");
 
-        customerService.updateCustomer(1L, customer);
+        customerService.updateCustomer(1L, customer, false);
 
         assertEquals("CUS-0001", customer.getCustomerNumber());
         assertEquals(1L, customer.getCustomerId());
+        assertEquals("raka.pratama@example.com", customer.getEmail());
+    }
+
+    @Test
+    void testSelfUpdateKeepsLoginEmail() {
+        Customer existing = new Customer();
+        existing.setCustomerId(1L);
+        existing.setCustomerNumber("CUS-0001");
+        existing.setEmail("raka@gmail.com");
+        when(customerRepository.findById(1L)).thenReturn(Optional.of(existing));
+
+        customerService.updateCustomer(1L, customer, true);
+
+        assertEquals("raka@gmail.com", customer.getEmail());
     }
 }

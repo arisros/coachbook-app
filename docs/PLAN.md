@@ -15,12 +15,12 @@ Sumber: deck Pertemuan 16 (UAS) dan soal praktik UTS Pertemuan 8.
 | 3 data master, CRUD backend (add, getAll, getById, update, deleteById) dan frontend (tambah, tampil, ubah, hapus) | P16 slide 6 | 4 master: Sport, Venue, Coach (dari UTS) dan Customer (baru) |
 | Master minimal 5 atribut | P8 soal praktik | semua master 6 sampai 8 atribut |
 | 2 data transaksi: relasi `@ManyToOne` ke master, nomor transaksi, validasi relasi, CRUD backend dan frontend | P16 slide 6 | TrainingPackage (paket latihan) dan Booking |
-| Backend: entity, controller, service, repository; response `Status` konsisten; uji Postman | P16 slide 6 | pola UTS dipertahankan, Postman collection di `postman/` |
+| Backend: entity, controller, service, repository; response `Status` konsisten; uji Postman | P16 slide 6 | pola UTS dipertahankan; uji endpoint dengan Slumber (`slumber.yml`, HTTP client seperti Postman), token dari `scripts/token.sh` |
 | Frontend: pilihan relasi (datalist), tabel relasi, modal konfirmasi hapus, notifikasi | P16 slide 6 | layout menu samping seperti contoh dosen P14, datalist dengan hidden id, toast |
 | Integrasi RestTemplate GET, POST, PUT, DELETE | P16 slide 6 | satu `BackendClient`, satu `*Process` per entitas |
 | Git (opsional, nilai tambah) | P16 slide 6, 9 | repo terpisah, commit kecil per fitur |
 | Presentasi: gambaran sistem, ERD, demo master lalu transaksi, penjelasan satu alur kode, bukti Postman, riwayat commit | P16 slide 7 | situs presentasi statis di `site/` |
-| Persiapan: JDK, Maven, Eclipse, MySQL/XAMPP, Postman | P16 slide 9 | MySQL 8 lewat Docker (dosen mengizinkan selama bisa dijelaskan), Postman tetap |
+| Persiapan: JDK, Maven, Eclipse, MySQL/XAMPP, Postman | P16 slide 9 | MySQL 8 lewat Docker (dosen mengizinkan selama bisa dijelaskan); Slumber sebagai pengganti Postman, siap dijelaskan jika ditanya |
 
 Catatan: deck menyebut "3 entitas" master. CoachBook memakai 4 (Customer ditambahkan untuk Booking). Ini melebihi syarat, bukan kurang; perlu dipastikan saat menjawab pertanyaan ke dosen.
 
@@ -172,11 +172,12 @@ Tambahan:
 | GET | `/booking/slots?packageId=1&date=2027-01-10` | slot jam mulai untuk form booking: jadwal coach di hari itu dipotong jam buka lapangan, ditandai terisi jika bentrok coach atau lapangan penuh; langkah 30 menit |
 | GET, PUT | `/coach/{id}/availability` | baca dan ganti seluruh jadwal mingguan seorang coach sekaligus (dari form coach) |
 | GET | `/coach/nearest?venueId=1&sportId=2&limit=5` | bonus coach terdekat: coach yang punya paket aktif, diurutkan jarak venue paketnya dari venue acuan (rumus haversine, km) |
-| GET | `/auth/resolve?email=...` | frontend menanyakan peran pengguna yang baru login; customer baru dibuat otomatis |
+| POST | `/auth/resolve` | frontend (peran SYSTEM) menanyakan peran pengguna yang baru login; customer baru dibuat otomatis |
 | CRUD | `/payment/...` | pola yang sama dengan entitas lain, untuk admin |
-| POST | `/payment/webhook` | hasil pembayaran dari mockpay, wajib header `X-Signature` |
+| POST | `/payment/webhook` | hasil pembayaran dari mockpay, wajib header `X-Timestamp` dan `X-Signature` |
+| GET | `/payment/checkStatus/{id}` | rekonsiliasi: backend menanyakan status tagihan ke mockpay |
 
-Semua endpoint kecuali webhook wajib header `X-Api-Key`.
+Semua endpoint kecuali webhook dan health check wajib header `Authorization: Bearer <JWT>`; peran yang boleh memanggil tiap endpoint ada di `backend/.../auth/SecurityConfig.java` dan `ARCHITECTURE.md` bagian 2.
 
 Sukses 200, kesalahan input atau relasi 400 lewat `ServiceException`, error lain 500 dengan pesan generik. Sama seperti UTS.
 
@@ -201,7 +202,8 @@ coachbook/
   backend/            Spring Boot REST API (dari UTS), port 8090
   frontend/           Spring Boot + Thymeleaf + login Google, port 8080
   mockpay/            gateway pembayaran tiruan, port 8095
-  postman/            collection dan environment untuk bukti uji
+  scripts/            token.sh (JWT pengujian), webhook.sh (webhook bertanda tangan)
+  slumber.yml         koleksi request untuk bukti uji
   site/               situs presentasi statis: plan, brand, wireframe, deck, script demo
   docs/               PLAN.md, ARCHITECTURE.md, catatan keputusan
   compose.yml         MySQL 8, backend, frontend, mockpay
@@ -215,7 +217,7 @@ Port 8080 (frontend) dan 8090 (backend) mengikuti contoh dosen.
 
 | Lapisan | Wajib | Isi |
 |---|---|---|
-| Postman | ya (rubrik) | collection semua endpoint plus kasus error utama: bentrok jadwal, relasi tidak ada, hapus master yang masih dipakai |
+| Slumber (rubrik menyebut Postman) | ya | `slumber.yml` semua endpoint plus kasus error utama: bentrok jadwal, relasi tidak ada, hapus master yang masih dipakai, token salah, peran salah |
 | Unit test (JUnit + Mockito) | dari UTS | test UTS tetap jalan, ditambah service TrainingPackage dan Booking (validasi, bentrok jadwal, nomor transaksi, status) |
 | E2E (Playwright) | opsional | satu skenario: tambah paket, booking, booking bentrok ditolak, konfirmasi |
 
@@ -227,7 +229,7 @@ Statis, dibuka langsung dari file atau `python -m http.server`, tanpa internet k
 2. Plan: isi dokumen ini
 3. Brand: logo, warna, tipografi, komponen
 4. Wireframe: setiap halaman, low fidelity lalu high fidelity
-5. Deck: urutan slide sesuai P16 slide 7 (gambaran sistem, ERD, arsitektur, demo flow, penjelasan satu alur kode, bukti Postman, pengujian, riwayat commit)
+5. Deck: urutan slide sesuai P16 slide 7 (gambaran sistem, ERD, arsitektur, demo flow, penjelasan satu alur kode, bukti uji Slumber, pengujian, riwayat commit)
 6. Script demo dan persiapan tanya jawab
 
 ## 9. Langkah kerja (berhenti untuk review di setiap langkah)
@@ -238,9 +240,9 @@ Statis, dibuka langsung dari file atau `python -m http.server`, tanpa internet k
 | 1 | Brand | 2 sampai 3 opsi logo dan palet warna sporty (surfing, skate, minisoccer, renang), dipilih satu |
 | 2 | Wireframe | semua halaman di `site/wireframe/` |
 | 3 | Fondasi: proyek baru (Spring Boot 3.5, struktur per fitur), compose (MySQL), Flyway; bawa entity, service, validasi, parser Google Maps, dan test dari UTS (UTS dianggap POC), tambah Customer dan CoachAvailability | backend jalan di Docker, CRUD master + test |
-| 4 | Backend: TrainingPackage | endpoint + validasi + test + Postman |
-| 5 | Backend: Booking | endpoint + bentrok jadwal + status + test + Postman |
-| 6 | mockpay + Backend: Payment, webhook, kedaluwarsa, event booking | alur bayar dari Postman |
+| 4 | Backend: TrainingPackage | endpoint + validasi + test + Slumber |
+| 5 | Backend: Booking | endpoint + bentrok jadwal + status + test + Slumber |
+| 6 | mockpay + Backend: Payment, webhook, kedaluwarsa, cek status, event booking | alur bayar dari halaman mockpay dan `scripts/webhook.sh` |
 | 7 | Backend: coach terdekat | endpoint + test |
 | 8 | Frontend: layout B+, login Google, peran, profil `demo` | login tiga peran |
 | 9 | Frontend admin: 4 master | halaman CRUD master |
@@ -248,7 +250,7 @@ Statis, dibuka langsung dari file atau `python -m http.server`, tanpa internet k
 | 11 | Frontend customer: katalog, booking, tagihan, booking saya | alur customer sampai bayar |
 | 12 | Frontend coach: jadwal, tandai selesai | alur coach |
 | 13 | Coach terdekat + peta | halaman fitur |
-| 14 | Seeder, Postman final, evidence, E2E opsional | data demo siap |
+| 14 | Seeder, Slumber final, evidence, E2E opsional | data demo siap |
 | 15 | Deck, script demo, persiapan tanya jawab | situs presentasi lengkap |
 | 16 | Deploy ke homelab: GitHub Actions, manifest di `homelab-platform/apps/coachbook`, Vault, DNS dan Caddy | aplikasi hidup di `coachbook.arisjirat.com` |
 | 17 | Gladi: demo dari versi online dan dari laptop | checklist presentasi |

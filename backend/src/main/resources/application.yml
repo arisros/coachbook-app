@@ -21,7 +21,8 @@ spring:
       write-dates-as-timestamps: false
 
 coachbook:
-  api-key: ${API_KEY:}
+  jwt:
+    secret: ${JWT_SECRET:}
 
 management:
   endpoints:

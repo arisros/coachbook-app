@@ -11,20 +11,29 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.coachbook.backend.auth.AuthErrorHandler;
+import com.coachbook.backend.auth.Roles;
+import com.coachbook.backend.auth.SecurityConfig;
+import com.coachbook.backend.auth.TestTokens;
 import com.coachbook.backend.base.ServiceException;
 import java.time.LocalTime;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 @WebMvcTest(CoachController.class)
-@TestPropertySource(properties = "coachbook.api-key=test-key")
+@Import({SecurityConfig.class, AuthErrorHandler.class})
+@TestPropertySource(properties = "coachbook.jwt.secret=" + TestTokens.SECRET)
 class CoachControllerTest {
+
+    private static final String ADMIN = TestTokens.bearer(Roles.ADMIN);
 
     @Autowired
     private MockMvc mvc;
@@ -40,7 +49,7 @@ class CoachControllerTest {
         monday.setCoach(coach);
         when(coachService.getAvailability(1L)).thenReturn(List.of(monday));
 
-        mvc.perform(get("/coach/1/availability").header("X-Api-Key", "test-key"))
+        mvc.perform(get("/coach/1/availability").header(HttpHeaders.AUTHORIZATION, ADMIN))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.availability[0].coachId").value(1))
                 .andExpect(jsonPath("$.availability[0].dayOfWeek").value(1))
@@ -52,7 +61,7 @@ class CoachControllerTest {
     @Test
     void testReplaceAvailability() throws Exception {
         mvc.perform(put("/coach/1/availability")
-                        .header("X-Api-Key", "test-key")
+                        .header(HttpHeaders.AUTHORIZATION, ADMIN)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("[{\"dayOfWeek\":1,\"startTime\":\"06:00\",\"endTime\":\"11:00\"}]"))
                 .andExpect(status().isOk())
@@ -67,7 +76,7 @@ class CoachControllerTest {
                 .replaceAvailability(eq(1L), anyList());
 
         mvc.perform(put("/coach/1/availability")
-                        .header("X-Api-Key", "test-key")
+                        .header(HttpHeaders.AUTHORIZATION, ADMIN)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("[]"))
                 .andExpect(status().isBadRequest())
@@ -76,7 +85,7 @@ class CoachControllerTest {
 
     @Test
     void testDeleteCoach() throws Exception {
-        mvc.perform(delete("/coach/deleteById/3").header("X-Api-Key", "test-key"))
+        mvc.perform(delete("/coach/deleteById/3").header(HttpHeaders.AUTHORIZATION, ADMIN))
                 .andExpect(status().isOk());
         verify(coachService).deleteCoachById(3L);
     }

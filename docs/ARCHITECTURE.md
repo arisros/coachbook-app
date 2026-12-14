@@ -1,24 +1,26 @@
 # Arsitektur sistem CoachBook
 
-Status: draf 1, menunggu review. Pelengkap `PLAN.md`; dokumen ini menjawab "bagaimana sistemnya disusun dan kenapa". Tabel lengkap ada di `DATABASE.md`, alur per fitur ada di `FLOWS.md`.
+Status: draf 2. Pelengkap `PLAN.md`; dokumen ini menjawab "bagaimana sistemnya disusun dan kenapa". Tabel lengkap ada di `DATABASE.md`, alur per fitur ada di `FLOWS.md`.
+
+Perubahan dari draf 1: API key dan header identitas polos diganti JWT HS256 dengan otorisasi per peran di backend; mockpay hanya mengirim webhook bertanda tangan; ditambah anti-replay, cek nominal, dan cek status ke gateway.
 
 ## 1. Gambaran besar
 
 ```mermaid
 flowchart TB
-  U[Browser: admin, coach, customer] -->|HTTPS 8080| FE[frontend<br/>Spring Boot + Thymeleaf<br/>Spring Security OAuth2 login]
+  U[Browser: admin, coach, customer] -->|HTTPS, cookie sesi| FE[frontend<br/>Spring Boot + Thymeleaf<br/>Spring Security OAuth2 login]
   FE -->|login| G[Google OAuth 2.0]
-  FE -->|REST + X-Api-Key<br/>RestTemplate| BE[backend<br/>Spring Boot REST API :8090]
+  FE -->|REST + Bearer JWT<br/>RestTemplate| BE[backend<br/>Spring Boot REST API :8090<br/>Spring Security resource server]
   BE --> DB[(MySQL 8<br/>schema coachbook<br/>Flyway migration)]
-  BE -->|buat tagihan| MP[mockpay<br/>gateway pembayaran tiruan :8095]
+  BE -->|buat tagihan, cek status| MP[mockpay<br/>gateway pembayaran tiruan :8095]
   MP -->|webhook bertanda tangan HMAC| BE
 ```
 
 | Komponen | Tugas | Teknologi |
 |---|---|---|
-| `frontend` | semua halaman (publik, customer, coach, admin), login Google, memanggil backend | Spring Boot 3, Thymeleaf, Spring Security OAuth2 Client, RestTemplate |
-| `backend` | aturan bisnis, CRUD, validasi relasi, bentrok jadwal, pembayaran, event | Spring Boot 3, Spring Data JPA, Flyway |
-| `mockpay` | meniru payment gateway: membuat tagihan, halaman bayar, mengirim hasil lewat webhook | Spring Boot 3, Thymeleaf (kecil) |
+| `frontend` | semua halaman (publik, customer, coach, admin), login Google, membuat JWT untuk setiap panggilan ke backend | Spring Boot 3, Thymeleaf, Spring Security OAuth2 Client, RestTemplate |
+| `backend` | aturan bisnis, CRUD, validasi relasi, bentrok jadwal, pembayaran, event; memeriksa JWT dan peran | Spring Boot 3, Spring Data JPA, Spring Security resource server, Flyway |
+| `mockpay` | meniru payment gateway: membuat tagihan, halaman bayar, mengirim hasil lewat webhook, menjawab cek status | Spring Boot 3, Thymeleaf (kecil) |
 | MySQL 8 | penyimpanan, satu schema `coachbook` | Docker |
 
 Pola backend tetap pola kuliah (controller, service, repository, `Status` response), supaya setiap alur bisa dijelaskan sama seperti di Pertemuan 5 sampai 14.
@@ -33,7 +35,9 @@ Di halaman masuk, pengguna memilih **mode** dulu: Pelanggan atau Coach. Admin ti
 |---|---|---|
 | `ADMIN` | email ada di daftar `COACHBOOK_ADMIN_EMAILS`; berlaku apa pun mode yang dipilih | semua CRUD master dan transaksi, lihat semua pembayaran |
 | `COACH` | mode Coach dan email Google sama dengan `coach.email` | jadwal sendiri, tandai sesi selesai, kelola paket sendiri (opsional) |
-| `CUSTOMER` | mode Pelanggan; akun dibuat otomatis jika belum ada | lihat paket, cari coach terdekat, booking, bayar, batalkan booking sendiri |
+| `CUSTOMER` | mode Pelanggan; akun dibuat otomatis jika belum ada | lihat paket, cari coach terdekat, booking, bayar, batalkan booking sendiri, ubah profil sendiri |
+| `PUBLIC` | pengunjung yang belum masuk | membaca data katalog (olahraga, lapangan, coach, paket) |
+| `SYSTEM` | frontend sendiri, tepat setelah Google mengembalikan email dan sebelum peran diketahui | hanya `POST /auth/resolve` |
 
 ```mermaid
 sequenceDiagram
@@ -45,7 +49,7 @@ sequenceDiagram
   F->>F: simpan mode di sesi
   F->>G: redirect authorization code flow
   G-->>F: code, lalu id token (email, nama, foto)
-  F->>A: GET /auth/resolve?email=...&mode=... (X-Api-Key)
+  F->>A: POST /auth/resolve {email, nama, mode} (JWT peran SYSTEM)
   alt email admin
     A-->>F: ADMIN
   else mode coach dan email ada di data coach
@@ -56,91 +60,146 @@ sequenceDiagram
   else mode pelanggan
     A-->>F: CUSTOMER (+ customerId, dibuat jika baru)
   end
-  F-->>B: sesi login, redirect ke halaman sesuai peran
+  F->>F: simpan peran dan id di sesi
+  F-->>B: cookie sesi, redirect ke halaman sesuai peran
 ```
 
 - Customer baru dibuat otomatis saat login pertama di mode Pelanggan (nama dan email dari Google). Nomor HP dilengkapi di halaman profil sebelum booking pertama.
 - Coach tidak bisa mendaftar sendiri; admin menambahkan data coach beserta emailnya. Satu email yang terdaftar sebagai coach tetap boleh masuk sebagai pelanggan untuk booking pribadi.
 - Halaman admin bisa dibuka langsung di `/admin`; jika belum login, diarahkan ke halaman masuk, dan setelah login hanya email admin yang diterima.
-- Hak akses dicek dua kali: di `frontend` per URL (`/admin/**`, `/coach/**`, `/me/**`) dan di `backend` per data (customer hanya melihat booking miliknya).
-- Presentasi memakai internet pribadi, jadi login Google dipakai langsung. Profil `demo` dengan login form tiga akun contoh tetap ada untuk pengujian E2E dan untuk berjaga-jaga, tapi bukan jalur utama.
+- Profil `demo` dengan login form tiga akun contoh tetap ada untuk pengujian E2E, bukan jalur utama.
 - Client ID dan secret Google tidak pernah di-commit: di laptop lewat `.env`, di homelab lewat Vault (bagian 7). Redirect URI yang didaftarkan di Google Console: `http://localhost:8080/login/oauth2/code/google` dan `https://coachbook.arisjirat.com/login/oauth2/code/google`.
 
-### Hubungan frontend ke backend
+### Dua hubungan, dua cara
 
-Backend adalah API internal. Semua request dari `frontend` membawa:
-
-| Header | Isi | Kenapa |
+| Hubungan | Cara | Kenapa |
 |---|---|---|
-| `X-Api-Key` | kunci rahasia bersama | hanya `frontend` (dan Postman milik pemilik) yang boleh memanggil API |
-| `X-User-Id`, `X-User-Role` | identitas pengguna yang sedang login | backend bisa membatasi data per pengguna dan mencatat siapa yang mengubah |
+| Browser ke frontend | **sesi** (cookie `JSESSIONID`, HttpOnly, Secure di produksi) | bawaan Spring Security OAuth2 login; cookie HttpOnly tidak bisa dibaca JavaScript, jadi lebih aman dari XSS daripada menyimpan token di localStorage. Logout menghapus sesi ini |
+| Frontend ke backend | **JWT HS256** di header `Authorization: Bearer` | backend adalah REST API tanpa sesi. JWT membawa bukti identitasnya sendiri, jadi backend cukup memeriksa tanda tangan tanpa query database dan tanpa bertanya ke frontend. Bisa juga dibuat oleh script untuk pengujian |
 
-Pilihan ini lebih sederhana dari JWT atau resource server OAuth, dan cukup aman karena backend tidak dibuka ke internet (hanya jaringan Docker). Postman memakai `X-Api-Key` yang sama.
+### Isi JWT
+
+```json
+{
+  "iss": "coachbook-frontend",
+  "aud": "coachbook-backend",
+  "sub": "raka.pratama@gmail.com",
+  "role": "CUSTOMER",
+  "customerId": 1,
+  "iat": 1797840000,
+  "exp": 1797840300
+}
+```
+
+| Aturan di backend | Akibat jika dilanggar |
+|---|---|
+| tanda tangan HMAC-SHA256 dengan `JWT_SECRET` (minimal 32 byte) cocok | 401 |
+| `exp` belum lewat (toleransi jam 60 detik), `iat` ada | 401 |
+| umur token (`exp - iat`) paling lama 10 menit | 401, supaya token yang bocor cepat basi |
+| `iss` = `coachbook-frontend`, `aud` berisi `coachbook-backend` | 401 |
+| peran cocok dengan aturan endpoint | 403 |
+| data milik sendiri (misal `customerId` sama dengan id yang diminta) | 403 |
+
+Frontend membuat token baru untuk setiap panggilan, berumur 5 menit, dari data di sesi. Begitu sesi berakhir, frontend tidak lagi bisa membuat token untuk pengguna itu.
+
+### Kenapa JWT, bukan sesi, di backend
+
+Sesi di backend butuh tempat simpan sesi bersama antara frontend dan backend (misal Redis), atau backend harus bertanya ke frontend di setiap request. Keduanya menambah komponen. JWT memindahkan bukti identitas ke dalam request itu sendiri. Logout tetap terjadi di sesi browser.
+
+### Kenapa HS256, bukan RS256
+
+- HS256 memakai satu secret untuk membuat dan memeriksa tanda tangan. Cocok karena pembuat token (frontend) dan pemeriksa (backend) ada di satu sistem yang sama-sama milik kita.
+- RS256 memakai private key untuk membuat dan public key untuk memeriksa. Dibutuhkan jika banyak pihak memeriksa token, atau pemeriksa tidak boleh bisa membuat token (seperti token Google).
+- Kelemahan HS256 yang diterima: siapa pun yang memegang secret bisa membuat token, termasuk backend dan script pengujian. Karena itu secret disimpan di Vault, tidak pernah di-commit, minimal 32 byte, dan bisa dirotasi.
+- Pindah ke RS256 jika nanti ada layanan lain yang perlu memeriksa token tetapi tidak boleh membuatnya.
+- Token Google tidak dipakai langsung ke backend karena tidak membawa peran CoachBook, berumur satu jam, dan tidak bisa dibuat oleh script pengujian.
+
+### Pengujian dengan token
+
+`scripts/token.sh PERAN [ID]` mencetak JWT yang sama persis dengan buatan frontend, memakai `JWT_SECRET` dari `.env`. Slumber (`slumber.yml`) memanggil script ini untuk setiap request, jadi mengganti peran cukup dengan memilih profil. Tidak ada endpoint pembuat token di backend, supaya tidak ada pintu belakang yang bisa terbawa ke produksi.
 
 ## 3. Data
 
-ERD lengkap ada di `PLAN.md`. Tambahan untuk pembayaran:
+ERD dan tabel lengkap ada di `DATABASE.md`. Payment adalah transaksi ketiga (`@ManyToOne` ke Booking). Satu booking bisa punya lebih dari satu payment jika pembayaran pertama gagal atau kedaluwarsa, tapi hanya satu yang boleh `PAID`, dijaga oleh constraint database.
+
+Schema dibuat dengan **Flyway** (`backend/src/main/resources/db/migration`), data contoh di `db/seed` yang hanya ikut di profil `dev` dan `demo`. Hibernate diset `ddl-auto=validate`, jadi entity dan schema dicek cocok saat start.
+
+## 4. Pembayaran
+
+Seperti payment gateway sungguhan (Midtrans, Xendit, Stripe), mockpay mengabari hasil pembayaran lewat **HTTP webhook** ke URL yang didaftarkan, dengan tanda tangan:
 
 ```mermaid
-erDiagram
-  BOOKING ||--o{ PAYMENT : dibayar
-  PAYMENT ||--o{ PAYMENT_EVENT : mencatat
-
-  PAYMENT {
-    Long paymentId PK
-    String paymentNumber UK "PAY-yyyyMMdd-NNN"
-    Long bookingId FK
-    BigDecimal amount
-    String method "QRIS, VA, EWALLET"
-    String status "PENDING, PAID, FAILED, EXPIRED"
-    String providerRef UK "id tagihan di mockpay"
-    String checkoutUrl
-    LocalDateTime expiresAt
-    LocalDateTime paidAt
-  }
-  PAYMENT_EVENT {
-    Long id PK
-    String eventId UK "dari gateway, untuk idempotensi"
-    Long paymentId FK
-    String type "payment.paid, payment.failed"
-    String source "WEBHOOK atau RECONCILE"
-    LocalDateTime receivedAt
-    String rawPayload
-  }
+flowchart TB
+  P[mockpay] -->|HTTP webhook, X-Signature + X-Timestamp| W[backend: POST /payment/webhook]
+  W -->|1. cek tanda tangan dan umur<br/>2. PaymentResultHandler.apply<br/>dalam satu transaksi| D[(MySQL: payment_event,<br/>payment, booking)]
+  W -->|200 jika sukses,<br/>selain itu mockpay mencoba lagi| P
+  D -->|setelah commit| N[notification_log<br/>booking.confirmed]
 ```
 
-Payment adalah transaksi ketiga (`@ManyToOne` ke Booking). Satu booking bisa punya lebih dari satu payment jika pembayaran pertama gagal atau kedaluwarsa, tapi hanya satu yang boleh `PAID`.
-
-Schema dibuat dengan **Flyway** (`backend/src/main/resources/db/migration`): `V1__master.sql`, `V2__transaksi.sql`, `V3__payment.sql`, dan data contoh di `R__seed.sql` yang hanya jalan di profil `dev` dan `demo`. Hibernate diset `ddl-auto=validate`, jadi entity dan schema dicek cocok saat start.
-
-## 4. Alur booking sampai bayar
+### Tahap demi tahap
 
 ```mermaid
 sequenceDiagram
-  participant C as Customer (browser)
+  participant C as Customer
   participant F as frontend
   participant A as backend
   participant P as mockpay
   C->>F: pilih paket, tanggal, jam
-  F->>A: POST /booking/add
-  A->>A: validasi relasi + bentrok jadwal
-  A->>P: POST /charges (amount, bookingNumber)
+  F->>A: POST /booking/add (JWT CUSTOMER)
+  A->>A: validasi + bentrok jadwal, simpan booking PENDING_PAYMENT dan payment PENDING
+  A->>P: POST /charges {amount, reference PAY-..., callbackUrl} + Idempotency-Key PAY-...
   P-->>A: providerRef, checkoutUrl
-  A-->>F: booking PENDING_PAYMENT + payment PENDING
-  F-->>C: halaman tagihan, tombol "Bayar"
-  C->>P: buka checkoutUrl, klik Bayar (atau Gagalkan)
-  P->>A: POST /payment/webhook (X-Signature HMAC-SHA256)
-  A->>A: cek tanda tangan, cek eventId belum pernah diproses
+  A-->>F: booking + checkoutUrl
+  C->>P: buka checkoutUrl, klik Bayar
+  P->>P: event {eventId, type payment.paid, providerRef, amount, paidAt}
+  P->>A: POST /payment/webhook, X-Timestamp, X-Signature
+  A->>A: HMAC-SHA256(timestamp + "." + body) cocok? umur di bawah 5 menit?
+  A->>A: satu transaksi: kunci payment (FOR UPDATE), simpan payment_event (eventId UNIQUE), cek nominal dan status
   A->>A: payment PAID, booking CONFIRMED
-  A->>A: catat notifikasi booking.confirmed
-  F-->>C: status booking terbaru saat halaman dibuka ulang
+  A-->>P: 200 APPLIED
+  A->>A: setelah commit: catat notifikasi booking.confirmed
+  C->>F: buka halaman tagihan, status terkonfirmasi
 ```
 
-- **Satu handler.** Webhook dan cek status sama-sama memanggil `PaymentService.applyResult(event)`, jadi logikanya hanya ditulis sekali.
-- **Idempotensi.** `eventId` disimpan unik di `payment_event`. Event yang sama dikirim dua kali hanya diproses sekali; kiriman kedua dijawab 200 tanpa perubahan.
-- **Tanda tangan webhook.** `X-Signature = HMAC-SHA256(body, WEBHOOK_SECRET)`. Tanda tangan salah dijawab 401 dan tidak mengubah data.
-- **Pemicu manual.** Untuk demo atau pengujian, hasil pembayaran bisa dipicu tanpa halaman mockpay: kirim webhook dari Postman.
-- **Kedaluwarsa.** Job terjadwal di backend tiap menit menandai payment `PENDING` yang lewat `expiresAt` (15 menit) sebagai `EXPIRED` dan booking-nya `EXPIRED`, sehingga slot jadwal coach terbuka lagi.
+| # | Tahap | Detail |
+|---|---|---|
+| 1 | Buat tagihan | booking dan payment disimpan dalam satu transaksi; `expiresAt` = sekarang + 15 menit |
+| 2 | Minta tagihan ke gateway | nomor payment dikirim sebagai `Idempotency-Key`, jadi jika request ini terkirim dua kali (timeout lalu dicoba ulang), mockpay tetap hanya membuat satu tagihan |
+| 3 | Gateway mengirim hasil | `X-Signature = HMAC-SHA256(X-Timestamp + "." + body, WEBHOOK_SECRET)`. Jika backend tidak menjawab 2xx, mockpay mencoba lagi sampai 3 kali dengan jeda yang makin panjang |
+| 4 | Webhook diterima | tanda tangan salah: 401. Timestamp lebih tua dari 5 menit: 401 (mencegah replay, yaitu webhook lama yang disadap lalu dikirim ulang). Lolos: diproses langsung dalam satu transaksi, lalu dijawab 200 dengan hasilnya |
+| 5 | Memproses hasil | ambil payment dengan kunci baris; nominal event harus sama dengan tagihan; terapkan tabel transisi di bawah |
+| 6 | Pemrosesan gagal | transaksi dibatalkan seluruhnya (tidak ada perubahan setengah jadi) dan webhook dijawab bukan 2xx, sehingga mockpay mengirim ulang sesuai jadwal di tahap 3 |
+| 7 | Webhook tidak pernah datang | job tiap menit membuat payment PENDING yang lewat `expiresAt` menjadi EXPIRED, booking-nya EXPIRED, slot terbuka lagi. Tombol "Cek status" di halaman tagihan memanggil `GET mockpay/charges/{providerRef}` (rekonsiliasi) untuk kasus "sudah bayar tapi webhook hilang" |
+
+### Transisi saat hasil pembayaran diproses
+
+| Event | Kondisi | Hasil | Catatan di `payment_event.outcome` |
+|---|---|---|---|
+| `payment.paid` | payment PENDING, booking PENDING_PAYMENT, nominal cocok | payment PAID, booking CONFIRMED, notifikasi `booking.confirmed` | `APPLIED` |
+| `payment.paid` | booking sudah EXPIRED atau CANCELLED | tidak ada perubahan booking; payment ditandai perlu refund dan muncul di daftar pembayaran admin | `IGNORED` |
+| `payment.paid` | nominal berbeda | tidak ada perubahan | `REJECTED` |
+| `payment.failed` | payment PENDING | payment FAILED; booking tetap menunggu, customer bisa bayar ulang (payment baru) | `APPLIED` |
+| apa pun | `eventId` sudah pernah diterima | tidak ada perubahan, webhook tetap dijawab 200 | `DUPLICATE` |
+| apa pun | payment sudah PAID | tidak ada perubahan | `IGNORED` |
+
+### Keamanan pembayaran
+
+| Ancaman | Penangkal |
+|---|---|
+| Webhook palsu | HMAC dengan `WEBHOOK_SECRET` yang hanya diketahui mockpay dan backend |
+| Webhook lama dikirim ulang | `X-Timestamp` maksimal 5 menit dan ikut ditandatangani |
+| Event yang sama diproses dua kali | `payment_event.event_id` UNIQUE |
+| Nominal dimanipulasi | handler membandingkan nominal event dengan tagihan |
+| Satu booking dibayar dua kali | constraint `paid_booking_id` UNIQUE |
+| Hasil hilang karena error | transaksi dibatalkan, mockpay mengirim ulang webhook; tombol Cek status sebagai cadangan |
+| Dua event untuk payment yang sama bersamaan | kunci baris `SELECT ... FOR UPDATE` |
+
+### Memicu pembayaran secara manual
+
+| Tujuan | Cara |
+|---|---|
+| Uji alur lengkap seperti aslinya | klik Bayar atau Gagalkan di halaman mockpay |
+| Uji webhook tanpa halaman mockpay | `scripts/webhook.sh PROVIDER_REF paid` membuat body, timestamp, dan tanda tangan yang benar lalu mengirimnya; Slumber memakai script yang sama |
 
 ### Status booking
 
@@ -179,7 +238,7 @@ Syarat rubrik (form dengan datalist, tabel relasi, modal hapus, notifikasi) dipe
 ```mermaid
 flowchart TB
   subgraph compose[docker compose]
-    MY[(mysql:8.4 :3306)]
+    MY[(mysql:8.4, host 3317)]
     BE[backend :8090]
     FE[frontend :8080]
     MP[mockpay :8095]
@@ -188,10 +247,9 @@ flowchart TB
   BE --> MY
   BE --> MP
   MP --> BE
-  MP --> RB
 ```
 
-- `docker compose up --build` menjalankan semuanya. `.env` berisi `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `COACHBOOK_ADMIN_EMAILS`, `API_KEY`, `WEBHOOK_SECRET`.
+- `docker compose up --build` menjalankan semuanya. `.env` berisi `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `COACHBOOK_ADMIN_EMAILS`, `JWT_SECRET`, `WEBHOOK_SECRET`.
 - Tanpa Docker untuk development: MySQL tetap dari compose (`docker compose up mysql`), aplikasi dijalankan dengan `mvn spring-boot:run` di tiap folder.
 - Dosen mengizinkan Docker dan MySQL selama bisa dijelaskan, jadi XAMPP tidak diperlukan.
 
@@ -210,14 +268,13 @@ flowchart TB
   FE --> API
   API --> MY[(coachbook-mysql<br/>ClusterIP + PVC)]
   MP --> API
-  MP --> RB
 ```
 
 | Domain | Ke | Kenapa publik |
 |---|---|---|
 | `coachbook.arisjirat.com` | frontend | aplikasi utama, login Google |
 | `coachbook-pay.arisjirat.com` | mockpay | browser customer membuka halaman bayar |
-| `coachbook-api.arisjirat.com` | backend | uji Postman dan pemicu webhook manual; tetap wajib `X-Api-Key`, webhook wajib tanda tangan |
+| `coachbook-api.arisjirat.com` | backend | pengujian dengan Slumber dan webhook manual ke versi online; setiap endpoint dijaga JWT dan peran, webhook dijaga tanda tangan |
 
 Subdomain dibuat satu tingkat (`coachbook-pay`, bukan `pay.coachbook`) karena wildcard DNS dan sertifikat Cloudflare hanya mencakup `*.arisjirat.com`. MySQL hanya ClusterIP, tidak dibuka ke internet.
 
@@ -226,9 +283,11 @@ Subdomain dibuat satu tingkat (`coachbook-pay`, bukan `pay.coachbook`) karena wi
 | Image | `ghcr.io/arisros/coachbook-frontend`, `-backend`, `-mockpay`, tag `<git-sha-short>` (bukan `latest`) | dibangun GitHub Actions di repo `coachbook-app` |
 | Manifest | Kustomize `base/` (3 Deployment + Service NodePort, MySQL Deployment + Service + PVC, VaultStaticSecret) dan `overlays/production/` (tag image) | `homelab-platform/apps/coachbook/` |
 | ArgoCD | Application `coachbook`, auto-sync dari `master` | `homelab-platform/argocd/applications/apps/coachbook.yaml` |
-| Rahasia | `secret/apps/coachbook` di Vault: Google client, API key, webhook secret, password MySQL | disinkronkan VaultStaticSecret ke Secret `coachbook-secrets` |
+| Rahasia | `secret/apps/coachbook` di Vault: Google client, `JWT_SECRET`, `WEBHOOK_SECRET`, password MySQL | disinkronkan VaultStaticSecret ke Secret `coachbook-secrets` |
 | Jaringan | DNAT NodePort di homelab, blok Caddy di VPS per domain | seperti `apps/payslipmu/DEPLOY.md` |
 | Label | 8 label wajib (`cluster`, `namespace`, `app`, `service`, `env`, `version`, `site`, `team`) | semua manifest |
+
+Profil `dev` (data contoh, secret bawaan untuk laptop) tidak pernah dipakai di homelab; manifest memakai profil `prod`, dan backend menolak start jika `JWT_SECRET` kosong atau kurang dari 32 byte.
 
 ### Anggaran memori
 
@@ -236,10 +295,10 @@ Homelab sudah memakai sekitar 5,5 GB, jadi setiap komponen diberi batas:
 
 | Komponen | Limit | Cara menekan |
 |---|---|---|
-| backend | 384Mi | `-XX:MaxRAMPercentage=75`, SerialGC, satu replica |
+| backend | 384Mi | `-XX:MaxRAMPercentage=75`, SerialGC, satu replica; terukur sekitar 310 MiB di compose |
 | frontend | 320Mi | sama |
 | mockpay | 192Mi | aplikasi kecil, sama |
-| MySQL 8 | 384Mi | argumen tuning yang sama dengan payslipmu (buffer pool 128M, 50 koneksi) ditambah `--performance-schema=OFF`; terukur sekitar 230 MiB di compose |
+| MySQL 8 | 384Mi | buffer pool 128M, 50 koneksi, `--performance-schema=OFF`; terukur sekitar 230 MiB di compose |
 | Total | sekitar 1,5 GiB | |
 
 ### Yang perlu dicek sebelum deploy
@@ -252,29 +311,30 @@ Homelab sudah memakai sekitar 5,5 GB, jadi setiap komponen diberi batas:
 
 | Lapisan | Isi |
 |---|---|
-| Unit test service | validasi relasi, bentrok jadwal, nomor transaksi, transisi status booking, `applyResult` (PAID, FAILED, event ganda, payment sudah PAID) |
-| Unit test webhook | tanda tangan benar, salah, dan tidak ada |
-| Integration test | backend dengan MySQL dari Testcontainers: webhook masuk, booking menjadi CONFIRMED |
-| Postman | collection semua endpoint, folder "alur bayar" (booking, webhook, cek status), folder "kasus error" |
+| Unit test service | validasi relasi, bentrok jadwal, nomor transaksi, transisi status booking, `applyResult` (PAID, FAILED, event ganda, nominal salah, payment sudah PAID) |
+| Unit test keamanan | token sah, kedaluwarsa, tanda tangan salah, umur terlalu panjang, peran salah, data milik orang lain; webhook dengan tanda tangan benar, salah, tidak ada, dan timestamp lama |
+| Integration test | backend dengan MySQL dari Testcontainers: webhook masuk, booking menjadi CONFIRMED, event ganda diabaikan |
+| Slumber | `slumber.yml` berisi semua endpoint dan kasus error, token dari `scripts/token.sh`, webhook dari `scripts/webhook.sh`; dipakai sebagai bukti uji endpoint (setara Postman) |
 | E2E (opsional) | Playwright dengan profil `demo`: customer booking, bayar di mockpay, admin melihat CONFIRMED |
 
 ## 9. Yang sengaja tidak dibuat
 
 - Refund sungguhan, email sungguhan, notifikasi push.
 - Pembayaran sungguhan; semua lewat mockpay.
-- Backend sebagai OAuth resource server (diganti API key internal, lihat bagian 2).
+- Backend memeriksa token Google sendiri (OAuth resource server ke Google); token Google tidak membawa peran CoachBook.
 - Lebih dari satu replica per aplikasi, autoscaling, atau database terkelola; homelab memakai satu instance per komponen.
 
-## 10. Keputusan yang perlu direview
+## 10. Keputusan
 
 | # | Keputusan | Alternatif yang ditolak |
 |---|---|---|
-| 1 | Login Google hanya di frontend, backend dipercaya lewat API key | backend memvalidasi token Google sendiri (lebih rumit dijelaskan) |
+| 1 | Login Google di frontend (sesi), frontend ke backend dengan JWT HS256 umur 5 menit, backend memeriksa tanda tangan dan peran | API key + header identitas polos (pemegang key bisa mengaku sebagai siapa saja); token Google langsung (tanpa peran, tidak bisa dibuat untuk pengujian) |
 | 2 | Peran dari daftar email admin dan `coach.email`, sisanya customer | tabel user dan role terpisah (lebih banyak CRUD) |
 | 3 | Payment sebagai transaksi ketiga | status bayar sebagai kolom di Booking (tidak bisa mencatat percobaan bayar yang gagal) |
-| 4 | Webhook dan cek status masuk ke satu handler, idempotensi lewat `eventId` | dua logika terpisah |
+| 4 | Webhook diproses langsung dalam satu transaksi; jika gagal, gateway mengirim ulang | antrean pesan (message broker) di antara webhook dan pemrosesan: menambah satu server lagi, padahal gateway sudah mengirim ulang sendiri dan trafiknya kecil |
 | 5 | mockpay sebagai aplikasi terpisah | endpoint palsu di dalam backend (alur gateway tidak terlihat nyata) |
 | 6 | Flyway untuk schema dan seed | `ddl-auto=update` seperti modul (schema tidak terkontrol) |
-| 7 | Profil `demo` dengan login form, untuk E2E dan berjaga-jaga | hanya Google (E2E tidak bisa login otomatis) |
-| 8 | Deploy ke homelab lewat ArgoCD, tiga domain `coachbook`, `coachbook-pay`, `coachbook-api` | hanya jalan di laptop (dosen tidak bisa mencoba sendiri) |
-| 9 | Backend dibuka publik di `coachbook-api` dengan API key | backend hanya internal (Postman dan webhook manual tidak bisa menjangkau versi online) |
+| 7 | Profil `demo` dengan login form untuk E2E | hanya Google (E2E tidak bisa login otomatis) |
+| 8 | Deploy ke homelab lewat ArgoCD, tiga domain | hanya jalan di laptop (dosen tidak bisa mencoba sendiri) |
+| 9 | Backend publik di `coachbook-api`, dijaga JWT dan peran | backend internal saja (pengujian ke versi online lewat port-forward) |
+| 10 | Token pengujian dibuat oleh script dengan secret dari `.env` | endpoint pembuat token di backend (pintu belakang yang bisa terbawa ke produksi) |

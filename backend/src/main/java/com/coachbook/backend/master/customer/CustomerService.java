@@ -38,8 +38,12 @@ public class CustomerService {
         customerRepository.save(customer);
     }
 
-    public void updateCustomer(Long customerId, Customer customer) throws ServiceException {
+    // A customer editing their own profile keeps the email they log in with.
+    public void updateCustomer(Long customerId, Customer customer, boolean keepEmail) throws ServiceException {
         Customer existing = getCustomerById(customerId);
+        if (keepEmail) {
+            customer.setEmail(existing.getEmail());
+        }
         validate(customer, customerId);
         customer.setCustomerId(customerId);
         customer.setCustomerNumber(existing.getCustomerNumber());

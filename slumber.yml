@@ -1,0 +1,322 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/LucasPickering/slumber/refs/tags/v5.4.4/schemas/collection.json
+# Run from the repo root: `slumber` (TUI) or `slumber request <id> -p <profile>` (CLI).
+# Every request gets a fresh 5 minute JWT from scripts/token.sh for the profile's role.
+
+name: CoachBook API
+
+.token: &token
+  Authorization: "Bearer {{ command(['scripts/token.sh', role, user_id]) | trim() }}"
+
+profiles:
+  admin:
+    name: Lokal, admin
+    default: true
+    data:
+      host: http://localhost:8090
+      role: ADMIN
+      user_id: ""
+  customer:
+    name: Lokal, customer Raka (id 1)
+    data:
+      host: http://localhost:8090
+      role: CUSTOMER
+      user_id: "1"
+  coach:
+    name: Lokal, coach Made (id 1)
+    data:
+      host: http://localhost:8090
+      role: COACH
+      user_id: "1"
+  public:
+    name: Lokal, pengunjung
+    data:
+      host: http://localhost:8090
+      role: PUBLIC
+      user_id: ""
+  online_admin:
+    name: Online (homelab), admin
+    data:
+      host: https://coachbook-api.arisjirat.com
+      role: ADMIN
+      user_id: ""
+
+requests:
+  sport:
+    name: Sport
+    requests:
+      sport_get_all:
+        name: Semua olahraga
+        method: GET
+        url: "{{ host }}/sport/getAll"
+        headers: *token
+      sport_get_by_id:
+        name: Olahraga id 1
+        method: GET
+        url: "{{ host }}/sport/getById/1"
+        headers: *token
+      sport_add:
+        name: Tambah olahraga
+        method: POST
+        url: "{{ host }}/sport/add"
+        headers: *token
+        body:
+          type: json
+          data:
+            sportName: Tenis Meja
+            category: INDOOR
+            description: Pingpong
+            minPlayers: 1
+            maxPlayers: 4
+            themeColor: "#FFD23F"
+            icon: null
+      sport_add_dark_color:
+        name: "Error: warna terlalu gelap"
+        method: POST
+        url: "{{ host }}/sport/add"
+        headers: *token
+        body:
+          type: json
+          data:
+            sportName: Tenis
+            category: OUTDOOR
+            minPlayers: 1
+            maxPlayers: 4
+            themeColor: "#4D7CFF"
+      sport_update:
+        name: Ubah olahraga id 4
+        method: PUT
+        url: "{{ host }}/sport/update/4"
+        headers: *token
+        body:
+          type: json
+          data:
+            sportName: Renang
+            category: INDOOR
+            description: Renang di kolam standar
+            minPlayers: 1
+            maxPlayers: 3
+            themeColor: "#7AA0FF"
+            icon: swim
+      sport_delete:
+        name: Hapus olahraga id 99 (tidak ada)
+        method: DELETE
+        url: "{{ host }}/sport/deleteById/99"
+        headers: *token
+
+  venue:
+    name: Lapangan
+    requests:
+      venue_get_all:
+        name: Semua lapangan
+        method: GET
+        url: "{{ host }}/venue/getAll"
+        headers: *token
+      venue_get_by_id:
+        name: Lapangan id 4
+        method: GET
+        url: "{{ host }}/venue/getById/4"
+        headers: *token
+      venue_add_from_gmaps:
+        name: Tambah lapangan dari link Google Maps
+        method: POST
+        url: "{{ host }}/venue/add"
+        headers: *token
+        body:
+          type: json
+          data:
+            venueName: Lapangan Futsal Tebet
+            address: Jl. Tebet Raya 1
+            city: Jakarta Selatan
+            phoneNumber: "0218300001"
+            courtCount: 2
+            openTime: "07:00"
+            closeTime: "23:00"
+            gmapsUrl: https://www.google.com/maps/place/X/@-6.23,106.85,17z/data=!3d-6.2297!4d106.8519
+      venue_add_short_link:
+        name: "Error: link pendek Google Maps"
+        method: POST
+        url: "{{ host }}/venue/add"
+        headers: *token
+        body:
+          type: json
+          data:
+            venueName: X
+            address: Y
+            city: Z
+            phoneNumber: "0211234567"
+            gmapsUrl: https://maps.app.goo.gl/abc
+      venue_update:
+        name: Ubah lapangan id 5 (isi koordinat)
+        method: PUT
+        url: "{{ host }}/venue/update/5"
+        headers: *token
+        body:
+          type: json
+          data:
+            venueName: Arena Cibubur
+            address: Jl. Alternatif Cibubur 5
+            city: Jakarta Timur
+            phoneNumber: "0218455001"
+            courtCount: 2
+            openTime: "07:00"
+            closeTime: "22:00"
+            latitude: -6.3700
+            longitude: 106.8930
+      venue_delete:
+        name: Hapus lapangan id 99 (tidak ada)
+        method: DELETE
+        url: "{{ host }}/venue/deleteById/99"
+        headers: *token
+
+  coach:
+    name: Coach
+    requests:
+      coach_get_all:
+        name: Semua coach
+        method: GET
+        url: "{{ host }}/coach/getAll"
+        headers: *token
+      coach_get_by_id:
+        name: Coach id 1
+        method: GET
+        url: "{{ host }}/coach/getById/1"
+        headers: *token
+      coach_add:
+        name: Tambah coach
+        method: POST
+        url: "{{ host }}/coach/add"
+        headers: *token
+        body:
+          type: json
+          data:
+            coachName: Coach Putu
+            phoneNumber: "081234567008"
+            email: putu.surf@example.com
+            experienceYears: 4
+            rating: 4.6
+            bio: Pelatih surfing anak
+      coach_add_duplicate_email:
+        name: "Error: email coach sudah dipakai"
+        method: POST
+        url: "{{ host }}/coach/add"
+        headers: *token
+        body:
+          type: json
+          data:
+            coachName: Coach Lain
+            phoneNumber: "081200000000"
+            email: MADE.SURF@example.com
+            experienceYears: 1
+      coach_update:
+        name: Ubah coach id 5
+        method: PUT
+        url: "{{ host }}/coach/update/5"
+        headers: *token
+        body:
+          type: json
+          data:
+            coachName: Coach Rendy
+            phoneNumber: "081234567005"
+            email: rendy.gk@example.com
+            experienceYears: 4
+            rating: 4.6
+            bio: Pelatih kiper muda dan remaja
+            active: true
+      coach_delete:
+        name: Hapus coach id 99 (tidak ada)
+        method: DELETE
+        url: "{{ host }}/coach/deleteById/99"
+        headers: *token
+      availability_get:
+        name: Jadwal mingguan coach id 1
+        method: GET
+        url: "{{ host }}/coach/1/availability"
+        headers: *token
+      availability_put:
+        name: Atur jadwal coach id 5
+        method: PUT
+        url: "{{ host }}/coach/5/availability"
+        headers: *token
+        body:
+          type: json
+          data:
+            - { dayOfWeek: 2, startTime: "07:00", endTime: "12:00" }
+            - { dayOfWeek: 4, startTime: "07:00", endTime: "12:00" }
+            - { dayOfWeek: 6, startTime: "15:00", endTime: "19:00" }
+      availability_overlap:
+        name: "Error: jadwal bertumpuk"
+        method: PUT
+        url: "{{ host }}/coach/5/availability"
+        headers: *token
+        body:
+          type: json
+          data:
+            - { dayOfWeek: 3, startTime: "06:00", endTime: "11:00" }
+            - { dayOfWeek: 3, startTime: "10:00", endTime: "12:00" }
+
+  customer:
+    name: Pelanggan
+    requests:
+      customer_get_all:
+        name: Semua pelanggan (admin saja)
+        method: GET
+        url: "{{ host }}/customer/getAll"
+        headers: *token
+      customer_get_self:
+        name: Pelanggan id 1 (admin, atau customer 1 sendiri)
+        method: GET
+        url: "{{ host }}/customer/getById/1"
+        headers: *token
+      customer_get_other:
+        name: Pelanggan id 2 (customer 1 ditolak)
+        method: GET
+        url: "{{ host }}/customer/getById/2"
+        headers: *token
+      customer_add:
+        name: Tambah pelanggan
+        method: POST
+        url: "{{ host }}/customer/add"
+        headers: *token
+        body:
+          type: json
+          data:
+            customerName: Bima Sakti
+            email: bima.sakti@example.com
+            phoneNumber: "081300000009"
+            gender: L
+      customer_update_self:
+        name: Ubah profil pelanggan id 1 (email tidak berubah jika customer sendiri)
+        method: PUT
+        url: "{{ host }}/customer/update/1"
+        headers: *token
+        body:
+          type: json
+          data:
+            customerName: Raka Pratama
+            email: raka.baru@example.com
+            phoneNumber: "081300000001"
+            gender: L
+            address: Jakarta Selatan
+      customer_delete:
+        name: Hapus pelanggan id 99 (tidak ada)
+        method: DELETE
+        url: "{{ host }}/customer/deleteById/99"
+        headers: *token
+
+  security:
+    name: Keamanan
+    requests:
+      no_token:
+        name: "Tanpa token (401)"
+        method: GET
+        url: "{{ host }}/sport/getAll"
+      forged_token:
+        name: "Token palsu (401)"
+        method: GET
+        url: "{{ host }}/sport/getAll"
+        headers:
+          Authorization: "Bearer eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiQURNSU4ifQ.bm90LWEtcmVhbC1zaWduYXR1cmU"
+      health:
+        name: Health check (tanpa token)
+        method: GET
+        url: "{{ host }}/actuator/health"
