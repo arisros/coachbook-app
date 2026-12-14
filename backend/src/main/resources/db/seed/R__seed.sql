@@ -37,6 +37,20 @@ VALUES
   (19, 6, 1, '05:30', '11:00'), (20, 6, 2, '05:30', '11:00'), (21, 6, 3, '05:30', '11:00'), (22, 6, 6, '05:30', '11:00')
 ON DUPLICATE KEY UPDATE start_time = VALUES(start_time);
 
+INSERT INTO training_package (package_id, package_number, coach_id, sport_id, venue_id, package_name, duration_minutes, price, max_participants, active)
+VALUES
+  (1, 'PKT-20261201-001', 1, 1, 1, 'Surfing pemula', 90, 350000, 2, 1),
+  (2, 'PKT-20261201-002', 1, 1, 1, 'Surfing menengah', 120, 450000, 2, 1),
+  (3, 'PKT-20261203-001', 2, 1, 2, 'Surf skate drill', 60, 250000, 2, 1),
+  (4, 'PKT-20261202-001', 3, 2, 3, 'Skateboard dasar', 60, 150000, 3, 1),
+  (5, 'PKT-20261202-002', 3, 2, 3, 'Ollie sampai kickflip', 90, 220000, 3, 1),
+  (6, 'PKT-20261204-001', 4, 3, 4, 'Minisoccer taktik', 90, 600000, 10, 1),
+  (7, 'PKT-20261204-002', 5, 3, 5, 'Kiper muda', 60, 300000, 4, 1),
+  (8, 'PKT-20261205-001', 6, 4, 6, 'Renang gaya bebas', 60, 200000, 2, 1),
+  (9, 'PKT-20261205-002', 6, 4, 6, 'Renang anak', 45, 150000, 3, 1),
+  (10, 'PKT-20261205-003', 7, 4, 6, 'Persiapan lomba', 120, 400000, 1, 0)
+ON DUPLICATE KEY UPDATE package_name = VALUES(package_name);
+
 INSERT INTO customer (customer_id, customer_number, customer_name, email, phone_number, date_of_birth, gender, address)
 VALUES
   (1, 'CUS-0001', 'Raka Pratama', 'raka.pratama@example.com', '081300000001', '2001-03-14', 'L', 'Jakarta Selatan'),

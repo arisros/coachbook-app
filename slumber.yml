@@ -303,6 +303,114 @@ requests:
         url: "{{ host }}/customer/deleteById/99"
         headers: *token
 
+  package:
+    name: Paket latihan
+    requests:
+      package_get_all:
+        name: Semua paket
+        method: GET
+        url: "{{ host }}/package/getAll"
+        headers: *token
+      package_catalog_swim:
+        name: Katalog renang (aktif saja)
+        method: GET
+        url: "{{ host }}/package/getAll"
+        query:
+          sportId: "4"
+          activeOnly: "true"
+        headers: *token
+      package_get_by_id:
+        name: Paket id 1 beserta relasinya
+        method: GET
+        url: "{{ host }}/package/getById/1"
+        headers: *token
+      package_add:
+        name: Tambah paket (relasi cukup id)
+        method: POST
+        url: "{{ host }}/package/add"
+        headers: *token
+        body:
+          type: json
+          data:
+            coach: { coachId: 3 }
+            sport: { sportId: 2 }
+            venue: { venueId: 3 }
+            packageName: Skate anak
+            durationMinutes: 45
+            price: 120000
+            maxParticipants: 2
+      package_add_too_many_people:
+        name: "Error: peserta melebihi batas olahraga"
+        method: POST
+        url: "{{ host }}/package/add"
+        headers: *token
+        body:
+          type: json
+          data:
+            coach: { coachId: 1 }
+            sport: { sportId: 1 }
+            venue: { venueId: 1 }
+            packageName: Surfing rombongan
+            durationMinutes: 90
+            price: 900000
+            maxParticipants: 6
+      package_add_inactive_coach:
+        name: "Error: coach nonaktif"
+        method: POST
+        url: "{{ host }}/package/add"
+        headers: *token
+        body:
+          type: json
+          data:
+            coach: { coachId: 7 }
+            sport: { sportId: 4 }
+            venue: { venueId: 6 }
+            packageName: Renang dewasa
+            durationMinutes: 60
+            price: 200000
+            maxParticipants: 1
+      package_add_bad_duration:
+        name: "Error: durasi bukan kelipatan 15"
+        method: POST
+        url: "{{ host }}/package/add"
+        headers: *token
+        body:
+          type: json
+          data:
+            coach: { coachId: 1 }
+            sport: { sportId: 1 }
+            venue: { venueId: 1 }
+            packageName: Surfing singkat
+            durationMinutes: 50
+            price: 200000
+            maxParticipants: 1
+      package_update:
+        name: Ubah paket id 3 (nonaktifkan)
+        method: PUT
+        url: "{{ host }}/package/update/3"
+        headers: *token
+        body:
+          type: json
+          data:
+            coach: { coachId: 2 }
+            sport: { sportId: 1 }
+            venue: { venueId: 2 }
+            packageName: Surf skate drill
+            durationMinutes: 60
+            price: 250000
+            maxParticipants: 2
+            active: false
+      package_delete:
+        name: Hapus paket id 99 (tidak ada)
+        method: DELETE
+        url: "{{ host }}/package/deleteById/99"
+        headers: *token
+      coach_delete_in_use:
+        name: "Error: hapus coach yang masih punya paket"
+        method: DELETE
+        url: "{{ host }}/coach/deleteById/1"
+        headers: *token
+
   security:
     name: Keamanan
     requests:

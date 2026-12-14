@@ -12,6 +12,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.coachbook.backend.base.ServiceException;
+import com.coachbook.backend.transaction.trainingpackage.TrainingPackageRepository;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.Optional;
@@ -31,6 +32,9 @@ class CoachServiceTest {
 
     @Mock
     private CoachAvailabilityRepository availabilityRepository;
+
+    @Mock
+    private TrainingPackageRepository packageRepository;
 
     @InjectMocks
     private CoachService coachService;
@@ -120,11 +124,33 @@ class CoachServiceTest {
 
     @Test
     void testDeleteCoachByIdNotFound() {
-        when(coachRepository.existsById(99L)).thenReturn(false);
+        when(coachRepository.findById(99L)).thenReturn(Optional.empty());
 
         ServiceException e = assertThrows(ServiceException.class, () -> coachService.deleteCoachById(99L));
 
         assertEquals("Coach with id 99 not found", e.getMessage());
+    }
+
+    @Test
+    void testDeleteCoachStillUsedByPackages() {
+        coach.setCoachName("Coach Made");
+        when(coachRepository.findById(1L)).thenReturn(Optional.of(coach));
+        when(packageRepository.countByCoachCoachId(1L)).thenReturn(2L);
+
+        ServiceException e = assertThrows(ServiceException.class, () -> coachService.deleteCoachById(1L));
+
+        assertEquals("Coach Made is still used by 2 packages; deactivate the coach instead", e.getMessage());
+        verify(coachRepository, never()).deleteById(any());
+    }
+
+    @Test
+    void testDeleteUnusedCoach() {
+        when(coachRepository.findById(1L)).thenReturn(Optional.of(coach));
+        when(packageRepository.countByCoachCoachId(1L)).thenReturn(0L);
+
+        coachService.deleteCoachById(1L);
+
+        verify(coachRepository).deleteById(1L);
     }
 
     @Test

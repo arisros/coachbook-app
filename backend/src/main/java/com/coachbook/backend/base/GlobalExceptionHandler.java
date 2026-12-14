@@ -3,6 +3,7 @@ package com.coachbook.backend.base;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -26,6 +27,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class})
     public ResponseEntity<Map<String, Status>> handleUnreadable(Exception e) {
         return body(HttpStatus.BAD_REQUEST, "Request body or parameter has the wrong format");
+    }
+
+    // Services check usage before deleting; this covers a row that became used in between.
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<Map<String, Status>> handleIntegrity(DataIntegrityViolationException e) {
+        return body(HttpStatus.BAD_REQUEST, "This data is still used by other records");
     }
 
     @ExceptionHandler(AccessDeniedException.class)

@@ -2,6 +2,7 @@ package com.coachbook.backend.master.coach;
 
 import com.coachbook.backend.base.ServiceException;
 import com.coachbook.backend.base.Validation;
+import com.coachbook.backend.transaction.trainingpackage.TrainingPackageRepository;
 import java.time.DayOfWeek;
 import java.time.format.TextStyle;
 import java.util.ArrayList;
@@ -20,6 +21,9 @@ public class CoachService {
 
     @Autowired
     private CoachAvailabilityRepository availabilityRepository;
+
+    @Autowired
+    private TrainingPackageRepository packageRepository;
 
     public List<Coach> getAllCoach() {
         return coachRepository.findAll();
@@ -45,8 +49,11 @@ public class CoachService {
     }
 
     public void deleteCoachById(Long coachId) throws ServiceException {
-        if (!coachRepository.existsById(coachId)) {
-            throw notFound(coachId);
+        Coach coach = getCoachById(coachId);
+        long packages = packageRepository.countByCoachCoachId(coachId);
+        if (packages > 0) {
+            throw new ServiceException(coach.getCoachName() + " is still used by "
+                    + Validation.count(packages, "package") + "; deactivate the coach instead");
         }
         coachRepository.deleteById(coachId);
     }

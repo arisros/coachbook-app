@@ -16,6 +16,10 @@ public final class Validation {
         }
     }
 
+    public static String count(long n, String noun) {
+        return n + " " + noun + (n == 1 ? "" : "s");
+    }
+
     public static String normalizeEmail(String value) {
         return value == null ? null : value.trim().toLowerCase(Locale.ROOT);
     }

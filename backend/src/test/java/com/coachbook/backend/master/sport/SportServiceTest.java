@@ -10,6 +10,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.coachbook.backend.base.ServiceException;
+import com.coachbook.backend.transaction.trainingpackage.TrainingPackageRepository;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -25,6 +26,9 @@ class SportServiceTest {
 
     @Mock
     private SportRepository sportRepository;
+
+    @Mock
+    private TrainingPackageRepository packageRepository;
 
     @InjectMocks
     private SportService sportService;
@@ -91,6 +95,18 @@ class SportServiceTest {
 
         assertEquals(1L, sport.getSportId());
         verify(sportRepository).save(sport);
+    }
+
+    @Test
+    void testDeleteSportStillUsedByPackages() {
+        sport.setSportName("Surfing");
+        when(sportRepository.findById(1L)).thenReturn(Optional.of(sport));
+        when(packageRepository.countBySportSportId(1L)).thenReturn(3L);
+
+        ServiceException e = assertThrows(ServiceException.class, () -> sportService.deleteSportById(1L));
+
+        assertEquals("Sport Surfing is still used by 3 packages; deactivate the sport instead", e.getMessage());
+        verify(sportRepository, never()).deleteById(any());
     }
 
     @Test

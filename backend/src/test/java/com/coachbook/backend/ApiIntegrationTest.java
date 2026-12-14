@@ -1,5 +1,6 @@
 package com.coachbook.backend;
 
+import static org.hamcrest.Matchers.matchesPattern;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -28,7 +29,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 @AutoConfigureMockMvc
 @ActiveProfiles("dev")
 @Testcontainers
-class MasterDataIntegrationTest {
+class ApiIntegrationTest {
 
     @Container
     @ServiceConnection
@@ -107,5 +108,46 @@ class MasterDataIntegrationTest {
     void testHealthNeedsNoKeyButApiDoes() throws Exception {
         mvc.perform(get("/actuator/health")).andExpect(status().isOk());
         mvc.perform(get("/coach/getAll")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void testPackageCatalogWithRelations() throws Exception {
+        mvc.perform(get("/package/getAll?sportId=1").header(HttpHeaders.AUTHORIZATION, TestTokens.bearer(Roles.PUBLIC)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.trainingPackage.length()").value(3));
+        mvc.perform(asAdmin(get("/package/getAll?sportId=4&activeOnly=true")))
+                .andExpect(jsonPath("$.trainingPackage.length()").value(2));
+        mvc.perform(asAdmin(get("/package/getById/1")))
+                .andExpect(jsonPath("$.trainingPackage[0].packageNumber").value("PKT-20261201-001"))
+                .andExpect(jsonPath("$.trainingPackage[0].coach.coachName").value("Coach Made"))
+                .andExpect(jsonPath("$.trainingPackage[0].sport.themeColor").value("#19C3CF"))
+                .andExpect(jsonPath("$.trainingPackage[0].venue.venueName").value("Pantai Batu Bolong"))
+                .andExpect(jsonPath("$.trainingPackage[0].price").value(350000));
+    }
+
+    @Test
+    void testAddPackageFromIdsOnly() throws Exception {
+        mvc.perform(asAdmin(post("/package/add"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"coach":{"coachId":3},"sport":{"sportId":2},"venue":{"venueId":3},
+                                 "packageName":"Skate anak","durationMinutes":45,"price":120000,"maxParticipants":2}
+                                """))
+                .andExpect(status().isOk());
+        mvc.perform(asAdmin(get("/package/getById/11")))
+                .andExpect(jsonPath("$.trainingPackage[0].packageNumber", matchesPattern("PKT-\\d{8}-001")))
+                .andExpect(jsonPath("$.trainingPackage[0].coach.coachName").value("Coach Dimas"))
+                .andExpect(jsonPath("$.trainingPackage[0].active").value(true));
+    }
+
+    @Test
+    void testMasterUsedByPackageCannotBeDeleted() throws Exception {
+        mvc.perform(asAdmin(delete("/coach/deleteById/1")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status.responseMessage")
+                        .value("Coach Made is still used by 2 packages; deactivate the coach instead"));
+        mvc.perform(asAdmin(delete("/venue/deleteById/2")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status.responseMessage").value("Venue Pantai Kuta is still used by 1 package"));
     }
 }

@@ -27,7 +27,7 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(rules -> rules.requestMatchers("/actuator/health/**")
                         .permitAll()
-                        .requestMatchers(HttpMethod.GET, "/sport/**", "/venue/**", "/coach/**")
+                        .requestMatchers(HttpMethod.GET, "/sport/**", "/venue/**", "/coach/**", "/package/**")
                         .hasAnyRole(Roles.PUBLIC, Roles.CUSTOMER, Roles.COACH, Roles.ADMIN)
                         .requestMatchers(HttpMethod.GET, "/customer/getById/**")
                         .hasAnyRole(Roles.CUSTOMER, Roles.ADMIN)

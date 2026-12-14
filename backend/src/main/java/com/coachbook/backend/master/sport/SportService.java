@@ -2,6 +2,7 @@ package com.coachbook.backend.master.sport;
 
 import com.coachbook.backend.base.ServiceException;
 import com.coachbook.backend.base.Validation;
+import com.coachbook.backend.transaction.trainingpackage.TrainingPackageRepository;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -16,6 +17,9 @@ public class SportService {
 
     @Autowired
     private SportRepository sportRepository;
+
+    @Autowired
+    private TrainingPackageRepository packageRepository;
 
     public List<Sport> getAllSport() {
         return sportRepository.findAll();
@@ -41,8 +45,11 @@ public class SportService {
     }
 
     public void deleteSportById(Long sportId) throws ServiceException {
-        if (!sportRepository.existsById(sportId)) {
-            throw notFound(sportId);
+        Sport sport = getSportById(sportId);
+        long packages = packageRepository.countBySportSportId(sportId);
+        if (packages > 0) {
+            throw new ServiceException("Sport " + sport.getSportName() + " is still used by "
+                    + Validation.count(packages, "package") + "; deactivate the sport instead");
         }
         sportRepository.deleteById(sportId);
     }

@@ -9,7 +9,9 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.coachbook.backend.base.ServiceException;
+import com.coachbook.backend.transaction.trainingpackage.TrainingPackageRepository;
 import java.time.LocalTime;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -22,6 +24,9 @@ class VenueServiceTest {
 
     @Mock
     private VenueRepository venueRepository;
+
+    @Mock
+    private TrainingPackageRepository packageRepository;
 
     @InjectMocks
     private VenueService venueService;
@@ -123,6 +128,17 @@ class VenueServiceTest {
         ServiceException e = assertThrows(ServiceException.class, () -> venueService.saveVenue(venue));
 
         assertEquals("Field courtCount must be 1 or more", e.getMessage());
+    }
+
+    @Test
+    void testDeleteVenueStillUsedByPackages() {
+        when(venueRepository.findById(4L)).thenReturn(Optional.of(venue));
+        when(packageRepository.countByVenueVenueId(4L)).thenReturn(1L);
+
+        ServiceException e = assertThrows(ServiceException.class, () -> venueService.deleteVenueById(4L));
+
+        assertEquals("Venue Arena Kemang is still used by 1 package", e.getMessage());
+        verify(venueRepository, never()).deleteById(any());
     }
 
     @Test

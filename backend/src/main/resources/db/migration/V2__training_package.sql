@@ -1,0 +1,23 @@
+CREATE TABLE training_package (
+  package_id BIGINT NOT NULL AUTO_INCREMENT,
+  package_number VARCHAR(20) NOT NULL,
+  coach_id BIGINT NOT NULL,
+  sport_id BIGINT NOT NULL,
+  venue_id BIGINT NOT NULL,
+  package_name VARCHAR(100) NOT NULL,
+  duration_minutes INT NOT NULL,
+  price DECIMAL(12, 0) NOT NULL,
+  max_participants INT NOT NULL,
+  active BIT(1) NOT NULL DEFAULT 1,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (package_id),
+  UNIQUE KEY uk_package_number (package_number),
+  KEY ix_package_sport_active (sport_id, active),
+  CONSTRAINT fk_package_coach FOREIGN KEY (coach_id) REFERENCES coach (coach_id) ON DELETE RESTRICT,
+  CONSTRAINT fk_package_sport FOREIGN KEY (sport_id) REFERENCES sport (sport_id) ON DELETE RESTRICT,
+  CONSTRAINT fk_package_venue FOREIGN KEY (venue_id) REFERENCES venue (venue_id) ON DELETE RESTRICT,
+  CONSTRAINT ck_package_duration CHECK (duration_minutes BETWEEN 30 AND 240 AND duration_minutes % 15 = 0),
+  CONSTRAINT ck_package_price CHECK (price > 0),
+  CONSTRAINT ck_package_participants CHECK (max_participants >= 1)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;

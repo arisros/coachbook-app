@@ -15,7 +15,8 @@ Aplikasi web pemesanan pelatih olahraga berbasis Spring Boot dan Thymeleaf. Proy
 | Bagian | Status |
 |---|---|
 | Backend master: Sport, Venue, Coach (+ jadwal ketersediaan), Customer | selesai |
-| Transaksi: paket latihan, booking, pembayaran | berikutnya |
+| Backend transaksi 1: paket latihan | selesai |
+| Transaksi: booking, pembayaran | berikutnya |
 | Frontend, mockpay | belum |
 
 ## Menjalankan
@@ -34,9 +35,9 @@ docker compose down               # berhenti, data tetap ada; tambah -v untuk me
 
 Profil `dev` (bawaan di compose) mengisi data contoh: 4 olahraga, 6 lapangan, 7 coach dengan jadwalnya, dan 5 pelanggan.
 
-## Endpoint master
+## Endpoint
 
-Pola yang sama untuk `sport`, `venue`, `coach`, `customer`:
+Pola yang sama untuk `sport`, `venue`, `coach`, `customer`, `package`:
 
 | Method | URL |
 |---|---|
@@ -46,6 +47,9 @@ Pola yang sama untuk `sport`, `venue`, `coach`, `customer`:
 | PUT | `/{e}/update/{id}` |
 | DELETE | `/{e}/deleteById/{id}` |
 | GET, PUT | `/coach/{id}/availability` (seluruh jadwal mingguan sekaligus) |
+| GET | `/package/getAll?sportId=&activeOnly=` (katalog per olahraga) |
+
+Paket dibuat cukup dengan id relasinya (`{"coach":{"coachId":3},"sport":{"sportId":2},"venue":{"venueId":3},...}`); backend mengganti id itu dengan data lengkap, membuat nomor `PKT-yyyyMMdd-NNN`, dan menolak coach atau olahraga nonaktif, durasi di luar 30 sampai 240 menit (kelipatan 15), harga tidak bulat, dan peserta melebihi batas olahraga. Coach, olahraga, dan lapangan yang masih dipakai paket tidak bisa dihapus.
 
 Sukses 200 dengan `Status`; kesalahan input 400, token tidak ada atau tidak sah 401, peran tidak boleh 403, error lain 500, semuanya berbentuk `{"status": {"responseCode", "responseMessage"}}`.
 
@@ -62,7 +66,7 @@ scripts/token.sh PUBLIC           # pengunjung
 
 | Peran | Boleh |
 |---|---|
-| `PUBLIC`, `CUSTOMER`, `COACH`, `ADMIN` | membaca olahraga, lapangan, coach, jadwal coach |
+| `PUBLIC`, `CUSTOMER`, `COACH`, `ADMIN` | membaca olahraga, lapangan, coach, jadwal coach, paket |
 | `CUSTOMER` | membaca dan mengubah data pelanggannya sendiri (email tetap) |
 | `ADMIN` | semua |
 

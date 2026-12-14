@@ -2,6 +2,7 @@ package com.coachbook.backend.master.venue;
 
 import com.coachbook.backend.base.ServiceException;
 import com.coachbook.backend.base.Validation;
+import com.coachbook.backend.transaction.trainingpackage.TrainingPackageRepository;
 import java.time.LocalTime;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,6 +16,9 @@ public class VenueService {
 
     @Autowired
     private VenueRepository venueRepository;
+
+    @Autowired
+    private TrainingPackageRepository packageRepository;
 
     public List<Venue> getAllVenue() {
         return venueRepository.findAll();
@@ -40,8 +44,11 @@ public class VenueService {
     }
 
     public void deleteVenueById(Long venueId) throws ServiceException {
-        if (!venueRepository.existsById(venueId)) {
-            throw notFound(venueId);
+        Venue venue = getVenueById(venueId);
+        long packages = packageRepository.countByVenueVenueId(venueId);
+        if (packages > 0) {
+            throw new ServiceException(
+                    "Venue " + venue.getVenueName() + " is still used by " + Validation.count(packages, "package"));
         }
         venueRepository.deleteById(venueId);
     }
