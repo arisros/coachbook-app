@@ -37,7 +37,8 @@ import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
-// Real MySQL 8.4: Flyway migrations, the dev seed and Hibernate schema validation all run here.
+// Real MySQL 8.4: Flyway migrations, the dev seed and Hibernate schema validation all run here. mockpay
+// is not running, so new bookings get a payment without a checkout page, as when the gateway is down.
 @SpringBootTest(properties = "coachbook.jwt.secret=" + TestTokens.SECRET)
 @AutoConfigureMockMvc
 @ActiveProfiles("dev")

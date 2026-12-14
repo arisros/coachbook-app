@@ -1,7 +1,8 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/LucasPickering/slumber/refs/tags/v5.4.4/schemas/collection.json
 # Run from the repo root: `slumber` (TUI) or `slumber request <id> -p <profile>` (CLI).
 # Every request gets a fresh 5 minute JWT from scripts/token.sh for the profile's role.
-# Booking requests read booking_date (a Saturday) and booking_id; change them with -o, e.g. -o booking_id=3.
+# Booking and payment requests read booking_date (a Saturday), booking_id and payment_id; change them with -o,
+# e.g. -o booking_id=3. A correctly signed webhook needs a fresh HMAC, so it is sent with scripts/webhook.sh instead.
 
 name: CoachBook API
 
@@ -18,6 +19,7 @@ profiles:
       user_id: ""
       booking_date: "2027-01-09"
       booking_id: "1"
+      payment_id: "1"
   customer:
     name: Lokal, customer Raka (id 1)
     data:
@@ -26,6 +28,7 @@ profiles:
       user_id: "1"
       booking_date: "2027-01-09"
       booking_id: "1"
+      payment_id: "1"
   coach:
     name: Lokal, coach Made (id 1)
     data:
@@ -34,6 +37,7 @@ profiles:
       user_id: "1"
       booking_date: "2027-01-09"
       booking_id: "1"
+      payment_id: "1"
   public:
     name: Lokal, pengunjung
     data:
@@ -42,6 +46,7 @@ profiles:
       user_id: ""
       booking_date: "2027-01-09"
       booking_id: "1"
+      payment_id: "1"
   online_admin:
     name: Online (homelab), admin
     data:
@@ -50,6 +55,7 @@ profiles:
       user_id: ""
       booking_date: "2027-01-09"
       booking_id: "1"
+      payment_id: "1"
 
 requests:
   sport:
@@ -520,6 +526,58 @@ requests:
         method: DELETE
         url: "{{ host }}/booking/deleteById/{{ booking_id }}"
         headers: *token
+
+  payment:
+    name: Payment
+    requests:
+      payment_get_all:
+        name: Daftar pembayaran (admin semua, customer miliknya)
+        method: GET
+        url: "{{ host }}/payment/getAll"
+        headers: *token
+      payment_get_refund_due:
+        name: Pembayaran yang perlu di-refund (admin)
+        method: GET
+        url: "{{ host }}/payment/getAll"
+        query:
+          status: REFUND_DUE
+        headers: *token
+      payment_get_by_id:
+        name: Pembayaran berdasarkan id
+        method: GET
+        url: "{{ host }}/payment/getById/{{ payment_id }}"
+        headers: *token
+      payment_events:
+        name: Riwayat event pembayaran (webhook, cek status)
+        method: GET
+        url: "{{ host }}/payment/{{ payment_id }}/events"
+        headers: *token
+      payment_add:
+        name: Bayar booking (lagi) dengan VA
+        method: POST
+        url: "{{ host }}/payment/add"
+        headers: *token
+        body:
+          type: json
+          data:
+            booking: { bookingId: "{{ booking_id }}" }
+            method: VA
+      payment_check_status:
+        name: Cek status ke mockpay (rekonsiliasi)
+        method: POST
+        url: "{{ host }}/payment/checkStatus/{{ payment_id }}"
+        headers: *token
+      payment_webhook_unsigned:
+        name: "Error: webhook tanpa tanda tangan"
+        method: POST
+        url: "{{ host }}/payment/webhook"
+        body:
+          type: json
+          data:
+            eventId: evt_forged
+            type: payment.paid
+            providerRef: mp_anything
+            amount: 1
 
   security:
     name: Keamanan

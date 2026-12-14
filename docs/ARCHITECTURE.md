@@ -165,22 +165,24 @@ sequenceDiagram
 |---|---|---|
 | 1 | Buat tagihan | booking dan payment disimpan dalam satu transaksi; `expiresAt` = sekarang + 15 menit |
 | 2 | Minta tagihan ke gateway | nomor payment dikirim sebagai `Idempotency-Key`, jadi jika request ini terkirim dua kali (timeout lalu dicoba ulang), mockpay tetap hanya membuat satu tagihan |
-| 3 | Gateway mengirim hasil | `X-Signature = HMAC-SHA256(X-Timestamp + "." + body, WEBHOOK_SECRET)`. Jika backend tidak menjawab 2xx, mockpay mencoba lagi sampai 3 kali dengan jeda yang makin panjang |
-| 4 | Webhook diterima | tanda tangan salah: 401. Timestamp lebih tua dari 5 menit: 401 (mencegah replay, yaitu webhook lama yang disadap lalu dikirim ulang). Lolos: diproses langsung dalam satu transaksi, lalu dijawab 200 dengan hasilnya |
-| 5 | Memproses hasil | ambil payment dengan kunci baris; nominal event harus sama dengan tagihan; terapkan tabel transisi di bawah |
+| 3 | Gateway mengirim hasil | `X-Signature = HMAC-SHA256(X-Timestamp + "." + body, WEBHOOK_SECRET)`. Jika backend tidak menjawab 2xx, mockpay mencoba lagi 3 kali (jeda 2 detik, 10 detik, 30 detik). Halaman mockpay menampilkan setiap percobaan dan jawabannya, dan punya tombol "Kirim ulang webhook" dengan event yang sama |
+| 4 | Webhook diterima | tanda tangan salah: 401. Timestamp lebih tua dari 5 menit: 401 (mencegah replay, yaitu webhook lama yang disadap lalu dikirim ulang). Lolos: diproses langsung, lalu dijawab 200 dengan hasilnya (`APPLIED`, `IGNORED`, atau `REJECTED`). Event yang sudah pernah diproses dijawab dengan hasil yang sama tanpa perubahan |
+| 5 | Memproses hasil | dalam satu transaksi: ambil payment dengan kunci baris, simpan `payment_event`, bandingkan nominal dengan tagihan, terapkan tabel transisi di bawah |
 | 6 | Pemrosesan gagal | transaksi dibatalkan seluruhnya (tidak ada perubahan setengah jadi) dan webhook dijawab bukan 2xx, sehingga mockpay mengirim ulang sesuai jadwal di tahap 3 |
-| 7 | Webhook tidak pernah datang | job tiap menit membuat payment PENDING yang lewat `expiresAt` menjadi EXPIRED, booking-nya EXPIRED, slot terbuka lagi. Tombol "Cek status" di halaman tagihan memanggil `GET mockpay/charges/{providerRef}` (rekonsiliasi) untuk kasus "sudah bayar tapi webhook hilang" |
+| 7 | Webhook tidak pernah datang | job tiap menit membuat payment PENDING yang lewat `expiresAt` menjadi EXPIRED. Booking menjadi EXPIRED (slot terbuka lagi) jika tidak punya payment PENDING dan semua batas waktunya lewat; selama itu pelanggan masih bisa bayar ulang setelah gagal, maksimal 3 percobaan per booking. Tombol "Cek status" memanggil `POST /payment/checkStatus/{id}`, yang menanyakan `GET mockpay/charges/{providerRef}` (rekonsiliasi) lalu memproses hasilnya lewat handler yang sama dengan id event dari mockpay, sehingga webhook yang datang terlambat menjadi duplikat untuk kasus "sudah bayar tapi webhook hilang" |
 
 ### Transisi saat hasil pembayaran diproses
 
 | Event | Kondisi | Hasil | Catatan di `payment_event.outcome` |
 |---|---|---|---|
 | `payment.paid` | payment PENDING, booking PENDING_PAYMENT, nominal cocok | payment PAID, booking CONFIRMED, notifikasi `booking.confirmed` | `APPLIED` |
-| `payment.paid` | booking sudah EXPIRED atau CANCELLED | tidak ada perubahan booking; payment ditandai perlu refund dan muncul di daftar pembayaran admin | `IGNORED` |
+| `payment.paid` | payment PENDING, booking PENDING_PAYMENT, nominal cocok, ada percobaan lain yang masih PENDING | percobaan lain itu menjadi EXPIRED | |
+| `payment.paid` | booking sudah EXPIRED atau CANCELLED | tidak ada perubahan booking; payment menjadi `REFUND_DUE` dan muncul di `GET /payment/getAll?status=REFUND_DUE` untuk admin | `IGNORED` |
 | `payment.paid` | nominal berbeda | tidak ada perubahan | `REJECTED` |
 | `payment.failed` | payment PENDING | payment FAILED; booking tetap menunggu, customer bisa bayar ulang (payment baru) | `APPLIED` |
-| apa pun | `eventId` sudah pernah diterima | tidak ada perubahan, webhook tetap dijawab 200 | `DUPLICATE` |
-| apa pun | payment sudah PAID | tidak ada perubahan | `IGNORED` |
+| apa pun | `eventId` sudah pernah diproses | tidak ada perubahan dan tidak ada baris baru; webhook dijawab 200 dengan outcome pertama | tetap outcome pertama |
+| apa pun | `providerRef` tidak dikenal | tidak ada perubahan | `REJECTED` |
+| apa pun | payment sudah PAID atau REFUND_DUE | tidak ada perubahan | `IGNORED` |
 
 ### Keamanan pembayaran
 
@@ -196,10 +198,22 @@ sequenceDiagram
 
 ### Memicu pembayaran secara manual
 
+Yang benar-benar dicoba di compose:
+
+| Percobaan | Hasil |
+|---|---|
+| klik Bayar di mockpay | webhook 200, booking `CONFIRMED`, log "email to ..." dan baris `notification_log` |
+| kirim ulang webhook yang sama dari halaman mockpay | 200 dengan hasil pertama, tidak ada perubahan |
+| `webhook.sh` dengan secret salah | 401 "Invalid webhook signature" |
+| `webhook.sh` dengan timestamp 10 menit lalu | 401 "Webhook timestamp is too old or in the future" |
+| `webhook.sh` dengan nominal salah | 200 `REJECTED`, payment tetap `PENDING` |
+
+mockpay menyimpan tagihan di memori. Setelah mockpay dinyalakan ulang, tagihan lama tidak dikenal lagi ("Cek status" menjawab "mockpay refused the request: Charge ... not found"); payment itu kedaluwarsa dengan sendirinya, lalu pelanggan membayar ulang.
+
 | Tujuan | Cara |
 |---|---|
-| Uji alur lengkap seperti aslinya | klik Bayar atau Gagalkan di halaman mockpay |
-| Uji webhook tanpa halaman mockpay | `scripts/webhook.sh PROVIDER_REF paid` membuat body, timestamp, dan tanda tangan yang benar lalu mengirimnya; Slumber memakai script yang sama |
+| Uji alur lengkap seperti aslinya | klik Bayar atau Gagalkan di halaman mockpay (`checkoutUrl` dari respons `POST /booking/add`; `http://localhost:8095/` mendaftar semua tagihan) |
+| Uji webhook tanpa halaman mockpay | `scripts/webhook.sh PROVIDER_REF paid AMOUNT [EVENT_ID]` membuat body, timestamp, dan tanda tangan yang benar lalu mengirimnya. EVENT_ID yang sama dua kali memperlihatkan bahwa kiriman kedua tidak mengubah apa pun; `TIMESTAMP=...` dan `SECRET=...` memperlihatkan 401. Slumber hanya punya contoh webhook tanpa tanda tangan, karena tanda tangan harus dihitung ulang setiap kali |
 
 ### Status booking
 
@@ -249,7 +263,7 @@ flowchart TB
   MP --> BE
 ```
 
-- `docker compose up --build` menjalankan semuanya. `.env` berisi `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `COACHBOOK_ADMIN_EMAILS`, `JWT_SECRET`, `WEBHOOK_SECRET`.
+- `docker compose up --build` menjalankan semuanya. `.env` berisi `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `COACHBOOK_ADMIN_EMAILS`, `JWT_SECRET`, `WEBHOOK_SECRET`, `MOCKPAY_SERVER_KEY`.
 - Tanpa Docker untuk development: MySQL tetap dari compose (`docker compose up mysql`), aplikasi dijalankan dengan `mvn spring-boot:run` di tiap folder.
 - Dosen mengizinkan Docker dan MySQL selama bisa dijelaskan, jadi XAMPP tidak diperlukan.
 
@@ -283,7 +297,7 @@ Subdomain dibuat satu tingkat (`coachbook-pay`, bukan `pay.coachbook`) karena wi
 | Image | `ghcr.io/arisros/coachbook-frontend`, `-backend`, `-mockpay`, tag `<git-sha-short>` (bukan `latest`) | dibangun GitHub Actions di repo `coachbook-app` |
 | Manifest | Kustomize `base/` (3 Deployment + Service NodePort, MySQL Deployment + Service + PVC, VaultStaticSecret) dan `overlays/production/` (tag image) | `homelab-platform/apps/coachbook/` |
 | ArgoCD | Application `coachbook`, auto-sync dari `master` | `homelab-platform/argocd/applications/apps/coachbook.yaml` |
-| Rahasia | `secret/apps/coachbook` di Vault: Google client, `JWT_SECRET`, `WEBHOOK_SECRET`, password MySQL | disinkronkan VaultStaticSecret ke Secret `coachbook-secrets` |
+| Rahasia | `secret/apps/coachbook` di Vault: Google client, `JWT_SECRET`, `WEBHOOK_SECRET`, `MOCKPAY_SERVER_KEY`, password MySQL | disinkronkan VaultStaticSecret ke Secret `coachbook-secrets` |
 | Jaringan | DNAT NodePort di homelab, blok Caddy di VPS per domain | seperti `apps/payslipmu/DEPLOY.md` |
 | Label | 8 label wajib (`cluster`, `namespace`, `app`, `service`, `env`, `version`, `site`, `team`) | semua manifest |
 
@@ -295,9 +309,9 @@ Homelab sudah memakai sekitar 5,5 GB, jadi setiap komponen diberi batas:
 
 | Komponen | Limit | Cara menekan |
 |---|---|---|
-| backend | 384Mi | `-XX:MaxRAMPercentage=75`, SerialGC, satu replica; terukur sekitar 310 MiB di compose |
+| backend | 512Mi | heap maksimal 50% (`-XX:MaxRAMPercentage=50`), SerialGC, stack thread 512k, satu replica. Terukur sekitar 400 MiB setelah alur pembayaran dipakai; dengan 384Mi dan heap 75% prosesnya sudah menyentuh 366 MiB, terlalu dekat dengan OOM kill |
 | frontend | 320Mi | sama |
-| mockpay | 192Mi | aplikasi kecil, sama |
+| mockpay | 256Mi | heap 50%, SerialGC, `-XX:TieredStopAtLevel=1` (kompiler JIT ringan); terukur sekitar 190 MiB |
 | MySQL 8 | 384Mi | buffer pool 128M, 50 koneksi, `--performance-schema=OFF`; terukur sekitar 230 MiB di compose |
 | Total | sekitar 1,5 GiB | |
 

@@ -33,13 +33,28 @@ services:
       DB_USER: ${DB_USER:-coachbook}
       DB_PASSWORD: ${DB_PASSWORD:-coachbook}
       JWT_SECRET: ${JWT_SECRET:-dev-only-secret-do-not-use-in-prod-32b}
-      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=75 -XX:+UseSerialGC
+      MOCKPAY_URL: http://mockpay:8095
+      MOCKPAY_SERVER_KEY: ${MOCKPAY_SERVER_KEY:-dev-only-mockpay-server-key}
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET:-dev-only-webhook-secret-not-for-prod}
+      PAYMENT_CALLBACK_URL: http://backend:8090/payment/webhook
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=50 -XX:+UseSerialGC -Xss512k
     ports:
       - "${BACKEND_PORT:-8090}:8090"
     depends_on:
       mysql:
         condition: service_healthy
-    mem_limit: 384m
+    mem_limit: 512m
+
+  mockpay:
+    build: ./mockpay
+    environment:
+      MOCKPAY_SERVER_KEY: ${MOCKPAY_SERVER_KEY:-dev-only-mockpay-server-key}
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET:-dev-only-webhook-secret-not-for-prod}
+      MOCKPAY_PUBLIC_URL: http://localhost:${MOCKPAY_PORT:-8095}
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=50 -XX:+UseSerialGC -Xss512k -XX:TieredStopAtLevel=1
+    ports:
+      - "${MOCKPAY_PORT:-8095}:8095"
+    mem_limit: 256m
 
 volumes:
   mysql-data:

@@ -23,6 +23,14 @@ spring:
 coachbook:
   jwt:
     secret: ${JWT_SECRET:}
+  payment:
+    mockpay-url: ${MOCKPAY_URL:http://localhost:8095}
+    mockpay-server-key: ${MOCKPAY_SERVER_KEY:}
+    callback-url: ${PAYMENT_CALLBACK_URL:http://localhost:8090/payment/webhook}
+    return-url: ${PAYMENT_RETURN_URL:}
+    webhook-secret: ${WEBHOOK_SECRET:}
+    expires-in: 15m
+    webhook-max-age: 5m
 
 management:
   endpoints:

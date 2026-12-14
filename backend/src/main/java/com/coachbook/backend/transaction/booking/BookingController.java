@@ -3,6 +3,8 @@ package com.coachbook.backend.transaction.booking;
 import com.coachbook.backend.auth.CurrentUser;
 import com.coachbook.backend.base.Status;
 import com.coachbook.backend.schedule.SlotResponse;
+import com.coachbook.backend.transaction.payment.Payment;
+import com.coachbook.backend.transaction.payment.PaymentService;
 import java.time.LocalDate;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,17 +29,23 @@ public class BookingController {
     @Autowired
     private BookingService bookingService;
 
+    @Autowired
+    private PaymentService paymentService;
+
     @GetMapping("/slots")
     public ResponseEntity<SlotResponse> getSlots(
             @RequestParam Long packageId, @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
         return ResponseEntity.ok(new SlotResponse(bookingService.getSlots(packageId, date)));
     }
 
-    // Returns the new booking rather than a bare Status, so the caller gets its number and price.
+    // Returns the new booking and its payment with the mockpay checkout URL, so the caller can send the customer to
+    // pay.
+    // The booking is committed before mockpay is called; if mockpay is down the payment has no checkoutUrl yet.
     @PostMapping("/add")
     public ResponseEntity<BookingResponse> addBooking(@RequestBody Booking booking, @AuthenticationPrincipal Jwt jwt) {
-        return ResponseEntity.ok(
-                new BookingResponse(List.of(bookingService.saveBooking(booking, CurrentUser.from(jwt)))));
+        Booking saved = bookingService.saveBooking(booking, CurrentUser.from(jwt));
+        Payment payment = paymentService.startCheckout(saved.getBookingId());
+        return ResponseEntity.ok(new BookingResponse(List.of(saved), List.of(payment)));
     }
 
     @GetMapping("/getAll")

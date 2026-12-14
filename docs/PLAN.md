@@ -173,9 +173,10 @@ Tambahan:
 | GET, PUT | `/coach/{id}/availability` | baca dan ganti seluruh jadwal mingguan seorang coach sekaligus (dari form coach) |
 | GET | `/coach/nearest?venueId=1&sportId=2&limit=5` | bonus coach terdekat: coach yang punya paket aktif, diurutkan jarak venue paketnya dari venue acuan (rumus haversine, km) |
 | POST | `/auth/resolve` | frontend (peran SYSTEM) menanyakan peran pengguna yang baru login; customer baru dibuat otomatis |
-| CRUD | `/payment/...` | pola yang sama dengan entitas lain, untuk admin |
+| POST | `/payment/add` | bayar booking: mengembalikan payment yang masih terbuka, atau membuat percobaan baru setelah gagal atau kedaluwarsa (maksimal 3 per booking) |
+| GET | `/payment/getAll?status=`, `/payment/getById/{id}`, `/payment/{id}/events` | daftar, detail, dan riwayat event; tanpa update dan delete karena payment hanya berubah lewat hasil dari gateway |
 | POST | `/payment/webhook` | hasil pembayaran dari mockpay, wajib header `X-Timestamp` dan `X-Signature` |
-| GET | `/payment/checkStatus/{id}` | rekonsiliasi: backend menanyakan status tagihan ke mockpay |
+| POST | `/payment/checkStatus/{id}` | rekonsiliasi: backend menanyakan status tagihan ke mockpay (POST karena bisa mengubah data) |
 
 Semua endpoint kecuali webhook dan health check wajib header `Authorization: Bearer <JWT>`; peran yang boleh memanggil tiap endpoint ada di `backend/.../auth/SecurityConfig.java` dan `ARCHITECTURE.md` bagian 2.
 

@@ -7,8 +7,10 @@ import com.coachbook.backend.master.coach.CoachRepository;
 import com.coachbook.backend.master.customer.Customer;
 import com.coachbook.backend.master.customer.CustomerRepository;
 import com.coachbook.backend.master.venue.VenueRepository;
+import com.coachbook.backend.notification.BookingEvent;
 import com.coachbook.backend.schedule.ScheduleService;
 import com.coachbook.backend.schedule.Slot;
+import com.coachbook.backend.transaction.payment.PaymentService;
 import com.coachbook.backend.transaction.trainingpackage.TrainingPackage;
 import com.coachbook.backend.transaction.trainingpackage.TrainingPackageRepository;
 import java.time.Clock;
@@ -16,6 +18,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
@@ -41,6 +44,12 @@ public class BookingService {
 
     @Autowired
     private ScheduleService scheduleService;
+
+    @Autowired
+    private PaymentService paymentService;
+
+    @Autowired
+    private ApplicationEventPublisher events;
 
     @Autowired
     private Clock clock;
@@ -105,6 +114,7 @@ public class BookingService {
         booking.setBookingNumber(Numbers.placeholder());
         Booking saved = bookingRepository.save(booking);
         saved.setBookingNumber(Numbers.dated("BKG", saved.getBookingDate(), saved.getBookingId()));
+        paymentService.newPayment(saved, null);
         return saved;
     }
 
@@ -139,7 +149,7 @@ public class BookingService {
     @Transactional
     public void updateStatus(Long bookingId, BookingStatus next, String reason, CurrentUser user)
             throws ServiceException {
-        Booking booking = bookingRepository.findById(bookingId).orElseThrow(() -> notFound(bookingId));
+        Booking booking = bookingRepository.lockById(bookingId).orElseThrow(() -> notFound(bookingId));
         requireCanSee(booking, user);
         if (next != BookingStatus.CANCELLED && next != BookingStatus.COMPLETED) {
             throw new ServiceException("Status can only be set to CANCELLED or COMPLETED here; "
@@ -156,6 +166,7 @@ public class BookingService {
                 throw new AccessDeniedException("Only an admin can cancel a paid booking");
             }
             booking.setCancelledReason(blankToNull(reason));
+            paymentService.closeOpenPayments(bookingId);
         }
         if (next == BookingStatus.COMPLETED) {
             if (!user.isAdmin() && !user.isCoach(booking.getCoach().getCoachId())) {
@@ -168,15 +179,21 @@ public class BookingService {
         }
         booking.setStatus(next);
         bookingRepository.save(booking);
+        events.publishEvent(BookingEvent.of(
+                next == BookingStatus.CANCELLED ? BookingEvent.CANCELLED : BookingEvent.COMPLETED, booking));
     }
 
+    // Only bookings that never received money; their unpaid payment attempts go with them.
+    @Transactional
     public void deleteBookingById(Long bookingId) throws ServiceException {
-        Booking booking = bookingRepository.findById(bookingId).orElseThrow(() -> notFound(bookingId));
+        Booking booking = bookingRepository.lockById(bookingId).orElseThrow(() -> notFound(bookingId));
         if (booking.getStatus() == BookingStatus.CONFIRMED || booking.getStatus() == BookingStatus.COMPLETED) {
             throw new ServiceException("Booking " + booking.getBookingNumber() + " is " + booking.getStatus()
                     + " and has been paid; cancel it instead of deleting");
         }
-        bookingRepository.deleteById(bookingId);
+        paymentService.requireNoMoneyReceived(booking);
+        paymentService.deletePaymentsOf(bookingId);
+        bookingRepository.delete(booking);
     }
 
     private Customer bookingCustomer(Booking request, CurrentUser user) {

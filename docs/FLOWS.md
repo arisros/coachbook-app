@@ -121,7 +121,7 @@ sequenceDiagram
 | kunci + `READ COMMITTED` (yang dipakai) | 1 berhasil, 7 ditolak, 3 dari 3 percobaan |
 | kunci + `REPEATABLE READ` | 8 berhasil, 3 dari 3 percobaan |
 | tanpa kunci + `READ COMMITTED` | 8 berhasil |
-- Setelah booking tersimpan, backend meminta tagihan ke mockpay. Jika mockpay gagal dihubungi, booking tetap ada dengan payment `PENDING` tanpa `checkoutUrl`, dan halaman tagihan menampilkan tombol "Coba lagi".
+- Setelah booking tersimpan, backend meminta tagihan ke mockpay. Jika mockpay gagal dihubungi, booking tetap ada dengan payment `PENDING` tanpa `checkoutUrl`, dan halaman tagihan menampilkan tombol "Coba lagi" (`POST /payment/add`, yang meminta tagihan lagi untuk payment yang sama).
 
 ## 5. Pembayaran
 
@@ -132,9 +132,9 @@ flowchart TB
   A[mockpay: Bayar atau Gagalkan] --> C[POST /payment/webhook]
   C --> S{tanda tangan sah<br/>dan umur di bawah 5 menit?}
   S -->|tidak| R[401]
-  S -->|ya| F{event_id sudah ada?}
-  F -->|ya| G[200, DUPLICATE]
-  F -->|tidak| L[satu transaksi: kunci payment,<br/>simpan payment_event]
+  S -->|ya| F{event_id sudah diproses?}
+  F -->|ya| G[200, hasil yang sama<br/>tidak ada yang berubah]
+  F -->|belum| L[satu transaksi: kunci payment,<br/>simpan payment_event]
   L --> N{nominal cocok?}
   N -->|tidak| X[REJECTED]
   N -->|ya| H{type}

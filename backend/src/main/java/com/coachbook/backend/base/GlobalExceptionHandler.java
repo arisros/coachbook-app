@@ -1,5 +1,6 @@
 package com.coachbook.backend.base;
 
+import com.coachbook.backend.transaction.payment.WebhookException;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -33,6 +34,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<Map<String, Status>> handleIntegrity(DataIntegrityViolationException e) {
         return body(HttpStatus.BAD_REQUEST, "This data is still used by other records");
+    }
+
+    @ExceptionHandler(WebhookException.class)
+    public ResponseEntity<Map<String, Status>> handleWebhook(WebhookException e) {
+        return body(HttpStatus.UNAUTHORIZED, e.getMessage());
     }
 
     @ExceptionHandler(AccessDeniedException.class)

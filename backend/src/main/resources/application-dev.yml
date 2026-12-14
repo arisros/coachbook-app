@@ -5,3 +5,6 @@ spring:
 coachbook:
   jwt:
     secret: ${JWT_SECRET:dev-only-secret-do-not-use-in-prod-32b}
+  payment:
+    mockpay-server-key: ${MOCKPAY_SERVER_KEY:dev-only-mockpay-server-key}
+    webhook-secret: ${WEBHOOK_SECRET:dev-only-webhook-secret-not-for-prod}

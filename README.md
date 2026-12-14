@@ -17,14 +17,16 @@ Aplikasi web pemesanan pelatih olahraga berbasis Spring Boot dan Thymeleaf. Proy
 | Backend master: Sport, Venue, Coach (+ jadwal ketersediaan), Customer | selesai |
 | Backend transaksi 1: paket latihan | selesai |
 | Backend transaksi 2: booking (slot, bentrok jadwal, status) | selesai |
-| Transaksi: pembayaran lewat mockpay | berikutnya |
-| Frontend, mockpay | belum |
+| Backend transaksi 3: pembayaran (mockpay, webhook HMAC, kedaluwarsa, cek status) | selesai |
+| mockpay (gateway tiruan) | selesai |
+| Coach terdekat | berikutnya |
+| Frontend | belum |
 
 ## Menjalankan
 
 ```sh
 cp .env.example .env              # sekali saja; isi rahasia di sini
-docker compose up -d --build      # MySQL 8.4, backend
+docker compose up -d --build      # MySQL 8.4, backend, mockpay
 curl -H "Authorization: Bearer $(scripts/token.sh ADMIN)" http://localhost:8090/sport/getAll
 docker compose down               # berhenti, data tetap ada; tambah -v untuk menghapus data
 ```
@@ -33,6 +35,7 @@ docker compose down               # berhenti, data tetap ada; tambah -v untuk me
 |---|---|
 | backend | http://localhost:8090 (semua endpoint kecuali health check wajib `Authorization: Bearer <JWT>`) |
 | MySQL | `localhost:3317`, database `coachbook` |
+| mockpay | http://localhost:8095 (daftar tagihan; halaman bayar di `/checkout/{providerRef}`) |
 
 Profil `dev` (bawaan di compose) mengisi data contoh: 4 olahraga, 6 lapangan, 7 coach dengan jadwalnya, 10 paket, dan 5 pelanggan.
 
@@ -62,6 +65,15 @@ Paket dibuat cukup dengan id relasinya (`{"coach":{"coachId":3},"sport":{"sportI
 
 Booking dibuat dengan `{"trainingPackage":{"packageId":1},"bookingDate":"2027-01-09","startTime":"07:00","participants":1}`. Coach, lapangan, durasi, dan harga disalin dari paket. Backend menolak jam yang bukan kelipatan 30 menit, jam yang sudah lewat, jam di luar jadwal coach atau jam buka lapangan, coach yang sudah punya sesi di jam itu, dan lapangan yang semua court-nya terpakai. Dua permintaan bersamaan untuk slot yang sama hanya meloloskan satu (`docs/FLOWS.md` bagian 4).
 
+`POST /booking/add` juga membuat payment pertama dan mengembalikan `payment[0].checkoutUrl` dari mockpay. Booking menjadi `CONFIRMED` setelah mockpay mengabari lewat webhook.
+
+| Method | URL | Isi |
+|---|---|---|
+| POST | `/payment/add` | `{"booking":{"bookingId":1},"method":"VA"}`: payment yang masih terbuka, atau percobaan baru (maksimal 3) |
+| GET | `/payment/getAll?status=`, `/payment/getById/{id}`, `/payment/{id}/events` | daftar, detail, riwayat event |
+| POST | `/payment/checkStatus/{id}` | tanya mockpay langsung, untuk webhook yang hilang |
+| POST | `/payment/webhook` | dari mockpay, tanpa JWT, wajib `X-Timestamp` dan `X-Signature` |
+
 Semua nomor (`CUS-0001`, `PKT-20261201-0001`, `BKG-20270109-0001`) diambil dari id baris, jadi dua permintaan bersamaan tidak bisa mendapat nomor yang sama.
 
 Sukses 200 dengan `Status`; kesalahan input 400, token tidak ada atau tidak sah 401, peran tidak boleh 403, error lain 500, semuanya berbentuk `{"status": {"responseCode", "responseMessage"}}`.
@@ -81,7 +93,9 @@ scripts/token.sh PUBLIC           # pengunjung
 |---|---|
 | `PUBLIC`, `CUSTOMER`, `COACH`, `ADMIN` | membaca olahraga, lapangan, coach, jadwal coach, paket |
 | `CUSTOMER` | membaca dan mengubah data pelanggannya sendiri (email tetap); membuat, melihat, dan membatalkan booking sendiri yang belum dibayar |
+| `CUSTOMER` | membayar booking sendiri, melihat dan mengecek status pembayarannya |
 | `COACH` | melihat booking sesinya dan menandainya selesai setelah jam mulai |
+| tanpa token | hanya `POST /payment/webhook`, dijaga tanda tangan HMAC |
 | `ADMIN` | semua |
 
 Koleksi request ada di `slumber.yml`, satu profil per peran. Setiap request membuat token baru lewat `scripts/token.sh`.
@@ -92,14 +106,22 @@ slumber request customer_get_other -p customer   # CLI: customer 1 membaca data 
 slumber request booking_cancel -p customer -o booking_id=3   # ganti nilai profil dengan -o
 ```
 
+Memicu hasil pembayaran tanpa membuka halaman mockpay (penjelasan lengkap di `docs/ARCHITECTURE.md` bagian 4):
+
+```sh
+scripts/webhook.sh mp_1a2b3c4d5e paid 350000              # webhook bertanda tangan, seperti mockpay
+scripts/webhook.sh mp_1a2b3c4d5e paid 350000 evt_demo1    # kirim dua kali: DUPLICATE
+TIMESTAMP=$(( $(date +%s) - 600 )) scripts/webhook.sh mp_1a2b3c4d5e paid 350000   # 401
+```
+
 ## Test
 
 ```sh
-mvn -f backend/pom.xml verify
+mvn verify                         # backend dan mockpay
 ```
 
-Termasuk test integrasi dengan MySQL 8.4 sungguhan lewat Testcontainers, jadi Docker harus berjalan. Dengan OrbStack, arahkan Testcontainers ke socket-nya:
+Backend termasuk test integrasi dengan MySQL 8.4 sungguhan lewat Testcontainers, jadi Docker harus berjalan. Dengan OrbStack, arahkan Testcontainers ke socket-nya:
 
 ```sh
-DOCKER_HOST=unix://$HOME/.orbstack/run/docker.sock mvn -f backend/pom.xml verify
+DOCKER_HOST=unix://$HOME/.orbstack/run/docker.sock mvn verify
 ```

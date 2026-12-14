@@ -8,7 +8,6 @@ import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 import com.coachbook.backend.auth.CurrentUser;
 import com.coachbook.backend.auth.Roles;
@@ -19,7 +18,9 @@ import com.coachbook.backend.master.customer.Customer;
 import com.coachbook.backend.master.customer.CustomerRepository;
 import com.coachbook.backend.master.venue.Venue;
 import com.coachbook.backend.master.venue.VenueRepository;
+import com.coachbook.backend.notification.BookingEvent;
 import com.coachbook.backend.schedule.ScheduleService;
+import com.coachbook.backend.transaction.payment.PaymentService;
 import com.coachbook.backend.transaction.trainingpackage.TrainingPackage;
 import com.coachbook.backend.transaction.trainingpackage.TrainingPackageRepository;
 import java.math.BigDecimal;
@@ -37,6 +38,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.access.AccessDeniedException;
 
 @ExtendWith(MockitoExtension.class)
@@ -66,6 +68,12 @@ class BookingServiceTest {
 
     @Mock
     private ScheduleService scheduleService;
+
+    @Mock
+    private PaymentService paymentService;
+
+    @Mock
+    private ApplicationEventPublisher events;
 
     // Monday 14 December 2026, 10:00 in Jakarta
     @Spy
@@ -129,6 +137,7 @@ class BookingServiceTest {
         assertEquals(BookingStatus.PENDING_PAYMENT, saved.getStatus());
         assertEquals("BKG-20270109-0042", saved.getBookingNumber());
         assertEquals("belum pernah surfing", saved.getNotes());
+        verify(paymentService).newPayment(saved, null);
     }
 
     @Test
@@ -195,6 +204,8 @@ class BookingServiceTest {
 
         assertEquals(BookingStatus.CANCELLED, booking.getStatus());
         assertEquals("ganti jadwal", booking.getCancelledReason());
+        verify(paymentService).closeOpenPayments(10L);
+        verify(events).publishEvent(BookingEvent.of(BookingEvent.CANCELLED, booking));
     }
 
     @Test
@@ -222,6 +233,7 @@ class BookingServiceTest {
         bookingService.updateStatus(10L, BookingStatus.COMPLETED, null, MADE);
 
         assertEquals(BookingStatus.COMPLETED, booking.getStatus());
+        verify(events).publishEvent(BookingEvent.of(BookingEvent.COMPLETED, booking));
     }
 
     @Test
@@ -278,6 +290,18 @@ class BookingServiceTest {
     }
 
     @Test
+    void testUnpaidBookingIsDeletedWithItsPaymentAttempts() {
+        Booking booking = stored(BookingStatus.EXPIRED, SATURDAY);
+
+        bookingService.deleteBookingById(10L);
+
+        InOrder order = inOrder(paymentService, bookingRepository);
+        order.verify(paymentService).requireNoMoneyReceived(booking);
+        order.verify(paymentService).deletePaymentsOf(10L);
+        order.verify(bookingRepository).delete(booking);
+    }
+
+    @Test
     void testPackageOfABookingCannotBeChanged() {
         stored(BookingStatus.PENDING_PAYMENT, SATURDAY);
         request.getTrainingPackage().setPackageId(2L);
@@ -311,7 +335,8 @@ class BookingServiceTest {
         booking.setEndTime(LocalTime.of(8, 30));
         booking.setDurationMinutes(90);
         booking.setStatus(status);
-        when(bookingRepository.findById(10L)).thenReturn(Optional.of(booking));
+        lenient().when(bookingRepository.findById(10L)).thenReturn(Optional.of(booking));
+        lenient().when(bookingRepository.lockById(10L)).thenReturn(Optional.of(booking));
         return booking;
     }
 }

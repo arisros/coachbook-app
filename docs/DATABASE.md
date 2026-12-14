@@ -176,7 +176,7 @@ INDEX `(coach_id, booking_date, status)` dan `(venue_id, booking_date, status)` 
 | booking_id | BIGINT | tidak | FK `booking` RESTRICT |
 | amount | DECIMAL(12,0) | tidak | sama dengan `booking.total_price` |
 | method | VARCHAR(10) | tidak | `QRIS`, `VA`, `EWALLET` |
-| status | VARCHAR(10) | tidak | `PENDING`, `PAID`, `FAILED`, `EXPIRED` |
+| status | VARCHAR(10) | tidak | `PENDING`, `PAID`, `FAILED`, `EXPIRED`, `REFUND_DUE` (uang masuk setelah booking batal atau hangus) |
 | provider_ref | VARCHAR(40) | ya | UNIQUE, id tagihan di mockpay |
 | checkout_url | VARCHAR(500) | ya | |
 | expires_at | DATETIME | tidak | dibuat + 15 menit |
@@ -193,9 +193,9 @@ INDEX `(status, expires_at)` untuk job kedaluwarsa.
 | event_id | VARCHAR(64) | tidak | UNIQUE |
 | payment_id | BIGINT | ya | FK `payment`; kosong jika `provider_ref` tidak dikenal |
 | type | VARCHAR(30) | tidak | `payment.paid`, `payment.failed` |
-| source | VARCHAR(10) | tidak | `WEBHOOK` atau `RECONCILE` |
-| outcome | VARCHAR(20) | tidak | `APPLIED`, `DUPLICATE`, `IGNORED`, `REJECTED` |
-| raw_payload | JSON | tidak | isi asli, untuk ditunjukkan saat demo |
+| source | VARCHAR(10) | tidak | `WEBHOOK`, `RECONCILE` (dari tombol cek status) |
+| outcome | VARCHAR(20) | tidak | `APPLIED`, `IGNORED`, `REJECTED`. Event ganda tidak membuat baris baru karena `event_id` UNIQUE |
+| raw_payload | JSON | tidak | isi asli, untuk ditunjukkan saat demo. MySQL menyimpan JSON dalam bentuk normal, jadi urutan kunci bisa berbeda dari yang dikirim; tanda tangan sudah diperiksa sebelum disimpan |
 | received_at | DATETIME | tidak | |
 
 ### notification_log
