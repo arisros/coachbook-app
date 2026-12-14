@@ -14,6 +14,8 @@ mockpay:
   server-key: ${MOCKPAY_SERVER_KEY:}
   webhook-secret: ${WEBHOOK_SECRET:}
   public-url: ${MOCKPAY_PUBLIC_URL:http://localhost:8095}
+  # The list of all charges on the home page; switched off online, where it would show other people's bookings.
+  index-enabled: ${MOCKPAY_INDEX_ENABLED:true}
   # Tries after the first webhook attempt fails: three retries, each waiting longer.
   webhook-retry-delays: 2s, 10s, 30s
 

@@ -65,3 +65,25 @@ VALUES
   (5, 'CUS-0005', 'Garuda FC', 'garuda.fc@example.com', '081300000005', NULL, NULL, 'Jakarta Selatan')
 AS seed
 ON DUPLICATE KEY UPDATE customer_name = seed.customer_name;
+
+INSERT INTO booking (booking_id, booking_number, customer_id, package_id, coach_id, venue_id, booking_date, start_time, end_time, duration_minutes, participants, total_price, status, notes, cancelled_reason)
+VALUES
+  (1001, 'BKG-20261207-1001', 3, 8, 6, 6, '2026-12-07', '06:00', '07:00', 60, 1, 200000, 'COMPLETED', NULL, NULL),
+  (1002, 'BKG-20261209-1002', 4, 6, 4, 4, '2026-12-09', '19:00', '20:30', 90, 8, 600000, 'COMPLETED', 'Latihan taktik tim kantor', NULL),
+  (1003, 'BKG-20270118-1003', 3, 8, 6, 6, '2027-01-18', '07:00', '08:00', 60, 1, 200000, 'CONFIRMED', NULL, NULL),
+  (1004, 'BKG-20270120-1004', 4, 8, 6, 6, '2027-01-20', '06:00', '07:00', 60, 2, 200000, 'CONFIRMED', 'Anak belum bisa mengapung', NULL),
+  (1005, 'BKG-20270122-1005', 5, 6, 4, 4, '2027-01-22', '19:00', '20:30', 90, 10, 600000, 'CONFIRMED', NULL, NULL),
+  (1006, 'BKG-20270125-1006', 3, 8, 6, 6, '2027-01-25', '08:00', '09:00', 60, 1, 200000, 'CANCELLED', NULL, 'Ganti jadwal')
+AS seed
+ON DUPLICATE KEY UPDATE booking_number = seed.booking_number, status = seed.status;
+
+INSERT INTO payment (payment_id, payment_number, booking_id, amount, method, status, provider_ref, checkout_url, expires_at, paid_at)
+VALUES
+  (1001, 'PAY-20261207-1001', 1001, 200000, 'QRIS', 'PAID', NULL, NULL, '2026-12-05 10:15:00', '2026-12-05 10:05:00'),
+  (1002, 'PAY-20261209-1002', 1002, 600000, 'VA', 'PAID', NULL, NULL, '2026-12-07 14:15:00', '2026-12-07 14:02:00'),
+  (1003, 'PAY-20270118-1003', 1003, 200000, 'QRIS', 'PAID', NULL, NULL, '2026-12-10 09:15:00', '2026-12-10 09:04:00'),
+  (1004, 'PAY-20270120-1004', 1004, 200000, 'EWALLET', 'PAID', NULL, NULL, '2026-12-11 19:15:00', '2026-12-11 19:01:00'),
+  (1005, 'PAY-20270122-1005', 1005, 600000, 'VA', 'PAID', NULL, NULL, '2026-12-12 08:15:00', '2026-12-12 08:09:00'),
+  (1006, 'PAY-20270125-1006', 1006, 200000, 'QRIS', 'EXPIRED', NULL, NULL, '2026-12-13 12:15:00', NULL)
+AS seed
+ON DUPLICATE KEY UPDATE payment_number = seed.payment_number, status = seed.status;

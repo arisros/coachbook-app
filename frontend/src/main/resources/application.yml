@@ -2,6 +2,8 @@ server:
   port: 8080
   shutdown: graceful
   forward-headers-strategy: framework
+  tomcat:
+    use-relative-redirects: true
   servlet:
     session:
       cookie:
@@ -22,6 +24,8 @@ spring:
             client-id: ${GOOGLE_CLIENT_ID:not-configured}
             client-secret: ${GOOGLE_CLIENT_SECRET:not-configured}
             scope: openid,email,profile
+            # Behind two proxies the scheme seen here may be http; online this is set to the https address.
+            redirect-uri: ${GOOGLE_REDIRECT_URI:{baseUrl}/login/oauth2/code/google}
 
 coachbook:
   backend-url: ${BACKEND_URL:http://localhost:8090}

@@ -1,5 +1,6 @@
 package com.coachbook.mockpay.checkout;
 
+import com.coachbook.mockpay.MockpayProperties;
 import com.coachbook.mockpay.charge.Charge;
 import com.coachbook.mockpay.charge.ChargeException;
 import com.coachbook.mockpay.charge.ChargeService;
@@ -15,13 +16,19 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class CheckoutController {
 
     private final ChargeService chargeService;
+    private final MockpayProperties properties;
 
-    public CheckoutController(ChargeService chargeService) {
+    public CheckoutController(ChargeService chargeService, MockpayProperties properties) {
         this.chargeService = chargeService;
+        this.properties = properties;
     }
 
     @GetMapping("/")
     public String index(Model model) {
+        if (!properties.indexEnabled()) {
+            model.addAttribute("error", "Daftar tagihan dimatikan di server ini.");
+            return "not-found";
+        }
         model.addAttribute("charges", chargeService.recent());
         return "index";
     }

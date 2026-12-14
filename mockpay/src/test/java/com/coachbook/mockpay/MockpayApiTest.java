@@ -66,6 +66,11 @@ class MockpayApiTest {
     }
 
     @Test
+    void testChargeListIsOnByDefault() throws Exception {
+        mvc.perform(get("/")).andExpect(status().isOk()).andExpect(content().string(startsWith("<!DOCTYPE html>")));
+    }
+
+    @Test
     void testBadChargeIs400() throws Exception {
         mvc.perform(post("/charges")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer test-server-key-16+")

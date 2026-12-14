@@ -38,6 +38,15 @@ profiles:
       booking_date: "2027-01-09"
       booking_id: "1"
       payment_id: "1"
+  system:
+    name: Lokal, SYSTEM (frontend saat login)
+    data:
+      host: http://localhost:8090
+      role: SYSTEM
+      user_id: ""
+      booking_date: "2027-01-09"
+      booking_id: "1"
+      payment_id: "1"
   public:
     name: Lokal, pengunjung
     data:
@@ -601,6 +610,43 @@ requests:
             type: payment.paid
             providerRef: mp_anything
             amount: 1
+
+  auth:
+    name: Login (profil system)
+    requests:
+      resolve_customer:
+        name: Email Google biasa, mode pelanggan (customer dibuat jika baru)
+        method: POST
+        url: "{{ host }}/auth/resolve"
+        headers: *token
+        body:
+          type: json
+          data:
+            email: slumber.tester@example.com
+            name: Slumber Tester
+            mode: customer
+      resolve_coach:
+        name: Email coach Made, mode coach
+        method: POST
+        url: "{{ host }}/auth/resolve"
+        headers: *token
+        body:
+          type: json
+          data:
+            email: made.surf@example.com
+            name: Made
+            mode: coach
+      resolve_not_a_coach:
+        name: "Error: email biasa di mode coach"
+        method: POST
+        url: "{{ host }}/auth/resolve"
+        headers: *token
+        body:
+          type: json
+          data:
+            email: slumber.tester@example.com
+            name: Slumber Tester
+            mode: coach
 
   security:
     name: Keamanan

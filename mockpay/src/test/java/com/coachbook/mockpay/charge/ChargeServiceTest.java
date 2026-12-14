@@ -34,7 +34,7 @@ class ChargeServiceTest {
     void setUp() {
         webhookSender = mock(WebhookSender.class);
         MockpayProperties properties = new MockpayProperties(
-                "test-server-key-16+", "test-webhook-secret-at-least-32-bytes", "http://pay.test", List.of());
+                "test-server-key-16+", "test-webhook-secret-at-least-32-bytes", "http://pay.test", List.of(), true);
         Clock clock = Clock.fixed(NOW.atZone(JAKARTA).toInstant(), JAKARTA);
         chargeService = new ChargeService(properties, webhookSender, clock);
     }
