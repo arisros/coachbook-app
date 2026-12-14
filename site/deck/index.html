@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CoachBook: deck UAS</title>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/coachbook.css">
+  <style>
+    :root { --stretch: 108%; }
+    html, body { height: 100%; overflow: hidden; }
+    body { font-stretch: var(--stretch); background: var(--ink); }
+    .deck { height: 100%; position: relative; }
+    .slide { position: absolute; inset: 0; display: none; align-items: center; background: var(--concrete); overflow: auto; }
+    .slide.on { display: flex; }
+    .slide .in { width: min(76rem, 92vw); margin: 0 auto; padding: 2.2rem 0 3.5rem; }
+    .slide h2 { font-size: clamp(1.6rem, 3.4vw, 2.6rem); margin: 0 0 1.2rem; }
+    .slide.band h2, .slide.band h1 { color: var(--paper); }
+    .title h1 { font-size: clamp(2.2rem, 6vw, 4.4rem); margin: 1rem 0; max-width: 18ch; }
+    .brandline { display: flex; align-items: center; gap: .6rem; font-weight: 900; font-stretch: 125%; text-transform: uppercase; font-size: 1.2rem; }
+    .brandline svg { width: 52px; height: 52px; fill: var(--accent); color: var(--paper); }
+    .lead { font-size: 1.25rem; max-width: 44rem; }
+    .small { font-size: .9rem; color: var(--muted); }
+    .band .small, .band p { color: #d6d6d1; }
+    .stickers { display: flex; gap: .6rem; margin-top: 1.4rem; }
+    .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 1.2rem 0; }
+    .pad { padding: 1.1rem 1.2rem; }
+    .pad p { margin: .4rem 0 0; color: var(--muted); }
+    .steps { font-size: 1.15rem; line-height: 1.6; max-width: 52rem; }
+    .steps li { margin-bottom: .6rem; }
+    .code { background: var(--ink); color: var(--paper); padding: 1rem 1.2rem; border-radius: 4px; font: 500 .95rem/1.5 ui-monospace, Menlo, monospace; overflow-x: auto; }
+    .diagram .mermaid { background: var(--paper); border: 2px solid var(--ink); border-radius: 4px; padding: .8rem; text-align: center; }
+    .diagram .mermaid svg { max-height: 64vh; width: auto; max-width: 100%; }
+    .diagram.wide .in { width: 94vw; }
+    .diagram.wide .mermaid svg { max-height: 72vh; }
+    .commits { font-size: .85rem; }
+    .commits td:first-child { font-family: ui-monospace, Menlo, monospace; }
+    .nav { position: fixed; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: .8rem; padding: .5rem 1rem; background: var(--ink); color: var(--paper); font-size: .85rem; z-index: 5; }
+    .nav button { background: transparent; color: var(--paper); border: 2px solid var(--paper); border-radius: 3px; padding: .2rem .7rem; font: 700 .85rem var(--font); cursor: pointer; font-stretch: var(--stretch); }
+    .nav .bar { flex: 1; height: 4px; background: #44444c; }
+    .nav .bar i { display: block; height: 100%; background: var(--accent); width: 0; }
+    .table.small { font-size: .88rem; }
+    @media (max-width: 800px) { .three { grid-template-columns: 1fr; } }
+    @media print { html, body { overflow: visible; height: auto; } .slide { display: flex !important; position: relative; min-height: 100vh; page-break-after: always; } .nav { display: none; } }
+  </style>
+</head>
+<body data-sport="skate">
+  <script src="../assets/icons.js"></script>
+  <main class="deck" id="deck">
+<section class="slide band on-dark title" data-sport="skate"><div class="in">
+  <div class="brandline"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#logo-mark"/></svg><span>Coachbook</span></div>
+  <h1 class="display">Pesan pelatih olahraga, dari ombak sampai lapangan</h1>
+  <p class="lead">CoachBook: Aplikasi Web Pemesanan Pelatih Olahraga Berbasis Spring Boot dan Thymeleaf</p>
+  <p>UAS Pemrograman Java Web dan Enterprise (PG191), Universitas Budi Luhur<br>Aris Kurniawan, NIM 2311510438. Dosen: Achmad Ardiansyah.</p>
+  <div class="stickers"><span class="sticker surf">Surf</span><span class="sticker skate tilt">Skate</span><span class="sticker soccer">Soccer</span><span class="sticker swim tilt">Swim</span></div>
+</div></section>
+<section class="slide "><div class="in"><h2 class="display">Masalah dan solusi</h2><p class="lead">Mencari pelatih, mencocokkan jadwal, dan membayar biasanya lewat chat. Jadwal bentrok dan pembayaran tidak jelas statusnya.</p>
+<div class="three">
+<div class="card pad"><b>Pelanggan</b><p>Melihat paket, mencari coach terdekat, memilih jam yang masih kosong, membayar, dan memegang tiket booking.</p></div>
+<div class="card pad"><b>Coach</b><p>Melihat jadwal per hari beserta jam kosongnya, lalu menandai sesi selesai.</p></div>
+<div class="card pad"><b>Admin</b><p>Mengelola master dan transaksi, memeriksa pembayaran, dan menangani pembayaran yang perlu refund.</p></div>
+</div>
+<p class="note">Satu aturan inti: <b>satu coach dan satu lapangan tidak bisa dipakai dua sesi di jam yang sama</b>, sekalipun dua orang menekan Simpan di detik yang sama.</p></div></section>
+<section class="slide "><div class="in"><h2 class="display">Syarat UAS dan cara memenuhinya</h2><table class="table"><thead><tr><th>Syarat</th><th>CoachBook</th></tr></thead><tbody>
+<tr><td>3 master, CRUD backend dan frontend</td><td>4 master: Olahraga, Lapangan, Coach (dengan jadwal mingguan), Pelanggan</td></tr>
+<tr><td>2 transaksi, relasi <code>@ManyToOne</code>, nomor transaksi</td><td>Paket Latihan (PKT) dan Booking (BKG), ditambah Pembayaran (PAY) lewat gateway tiruan</td></tr>
+<tr><td>Backend: entity, controller, service, repository, <code>Status</code></td><td>pola yang sama di semua fitur; semua error berbentuk <code>{"status":{...}}</code></td></tr>
+<tr><td>Frontend: datalist, tabel relasi, modal hapus, notifikasi</td><td>kotak ketik dengan daftar yang mengirim id, tabel dengan relasi, dialog konfirmasi, toast</td></tr>
+<tr><td>RestTemplate GET, POST, PUT, DELETE</td><td>satu <code>BackendClient</code>, satu <code>*Process</code> per fitur</td></tr>
+<tr><td>Uji Postman</td><td>Slumber (<code>slumber.yml</code>) dan script token; 200+ test otomatis</td></tr>
+<tr><td>Git</td><td>commit kecil per fitur, daftar di slide riwayat commit</td></tr>
+</tbody></table></div></section>
+<section class="slide diagram"><div class="in"><h2 class="display">Gambaran sistem</h2><pre class="mermaid">flowchart TB
+  U[Browser: admin, coach, customer] --&gt;|HTTPS, cookie sesi| FE[frontend&lt;br/&gt;Spring Boot + Thymeleaf&lt;br/&gt;Spring Security OAuth2 login]
+  FE --&gt;|login| G[Google OAuth 2.0]
+  FE --&gt;|REST + Bearer JWT&lt;br/&gt;RestTemplate| BE[backend&lt;br/&gt;Spring Boot REST API :8090&lt;br/&gt;Spring Security resource server]
+  BE --&gt; DB[(MySQL 8&lt;br/&gt;schema coachbook&lt;br/&gt;Flyway migration)]
+  BE --&gt;|buat tagihan, cek status| MP[mockpay&lt;br/&gt;gateway pembayaran tiruan :8095]
+  MP --&gt;|webhook bertanda tangan HMAC| BE</pre><p class="small">Frontend memegang sesi browser dan login Google. Backend adalah REST API murni yang menerima JWT. mockpay adalah gateway pembayaran tiruan yang berdiri sendiri.</p></div></section>
+<section class="slide diagram"><div class="in"><h2 class="display">ERD</h2><pre class="mermaid">erDiagram
+  SPORT ||--o{ TRAINING_PACKAGE : &quot;olahraga&quot;
+  COACH ||--o{ TRAINING_PACKAGE : &quot;pelatih&quot;
+  VENUE ||--o{ TRAINING_PACKAGE : &quot;tempat&quot;
+  COACH ||--o{ COACH_AVAILABILITY : &quot;jam kerja&quot;
+  CUSTOMER ||--o{ BOOKING : &quot;pemesan&quot;
+  TRAINING_PACKAGE ||--o{ BOOKING : &quot;paket&quot;
+  COACH ||--o{ BOOKING : &quot;salinan dari paket&quot;
+  VENUE ||--o{ BOOKING : &quot;salinan dari paket&quot;
+  BOOKING ||--o{ PAYMENT : &quot;tagihan&quot;
+  PAYMENT ||--o{ PAYMENT_EVENT : &quot;hasil dari gateway&quot;
+  BOOKING ||--o{ NOTIFICATION_LOG : &quot;notifikasi&quot;
+
+  SPORT { bigint sport_id PK }
+  VENUE { bigint venue_id PK }
+  COACH { bigint coach_id PK }
+  CUSTOMER { bigint customer_id PK }
+  COACH_AVAILABILITY { bigint availability_id PK }
+  TRAINING_PACKAGE { bigint package_id PK }
+  BOOKING { bigint booking_id PK }
+  PAYMENT { bigint payment_id PK }
+  PAYMENT_EVENT { bigint id PK }
+  NOTIFICATION_LOG { bigint id PK }</pre></div></section>
+<section class="slide diagram"><div class="in"><h2 class="display">Login dan peran</h2><pre class="mermaid">sequenceDiagram
+  participant B as Browser
+  participant F as frontend
+  participant G as Google
+  participant A as backend
+  B-&gt;&gt;F: GET /login, pilih mode (pelanggan atau coach)
+  F-&gt;&gt;F: simpan mode di sesi
+  F-&gt;&gt;G: redirect authorization code flow
+  G--&gt;&gt;F: code, lalu id token (email, nama, foto)
+  F-&gt;&gt;A: POST /auth/resolve {email, nama, mode} (JWT peran SYSTEM)
+  alt email admin
+    A--&gt;&gt;F: ADMIN
+  else mode coach dan email ada di data coach
+    A--&gt;&gt;F: COACH (+ coachId)
+  else mode coach tapi email bukan coach
+    A--&gt;&gt;F: 400 &quot;belum terdaftar sebagai coach&quot;
+    F--&gt;&gt;B: pesan + tombol &quot;masuk sebagai pelanggan saja&quot;
+  else mode pelanggan
+    A--&gt;&gt;F: CUSTOMER (+ customerId, dibuat jika baru)
+  end
+  F-&gt;&gt;F: simpan peran dan id di sesi
+  F--&gt;&gt;B: cookie sesi, redirect ke halaman sesuai peran</pre><p class="small">Admin dari daftar email, coach dari data coach, pelanggan dibuat otomatis. Frontend ke backend memakai JWT HS256 berumur 5 menit.</p></div></section>
+<section class="slide diagram wide"><div class="in"><h2 class="display">Satu alur kode: admin menambah paket</h2><pre class="mermaid">sequenceDiagram
+  participant B as Browser (admin)
+  participant TC as frontend PackageController
+  participant PP as PackageProcess
+  participant BC as BackendClient
+  participant AC as backend TrainingPackageController
+  participant PS as TrainingPackageService
+  participant RP as Repositories
+  participant DB as MySQL
+  B-&gt;&gt;TC: GET /admin/paket/baru
+  TC-&gt;&gt;PP: coaches(), sports(), venues()
+  PP-&gt;&gt;BC: GET /coach/getAll, /sport/getAll, /venue/getAll
+  TC--&gt;&gt;B: paket/form.html, tiga kotak ketik dengan datalist (nama tampil, id terkirim)
+  B-&gt;&gt;TC: POST /admin/paket/simpan (form)
+  TC-&gt;&gt;PP: save(form), id coach, olahraga, lapangan wajib terpilih
+  PP-&gt;&gt;BC: POST /package/add (JSON bersarang)
+  BC-&gt;&gt;AC: + Authorization: Bearer JWT (peran ADMIN)
+  Note over AC: Spring Security: tanda tangan sah, belum kedaluwarsa, peran ADMIN
+  AC-&gt;&gt;PS: savePackage(package)
+  PS-&gt;&gt;RP: findById coach, sport, venue
+  RP-&gt;&gt;DB: SELECT
+  PS-&gt;&gt;PS: aktif? durasi 30 sampai 240? peserta tidak melebihi sport.maxPlayers?
+  PS-&gt;&gt;RP: save, nomor PKT-yyyyMMdd-&lt;id&gt;
+  RP-&gt;&gt;DB: INSERT training_package
+  AC--&gt;&gt;BC: 200 Status Success (atau 400 dengan pesan)
+  TC--&gt;&gt;B: redirect /admin/paket + notifikasi (jika 400: form dibuka lagi dengan isian dan pesannya)</pre></div></section>
+<section class="slide diagram"><div class="in"><h2 class="display">Booking tanpa bentrok</h2><pre class="mermaid">sequenceDiagram
+  participant X as Pelanggan X
+  participant Y as Pelanggan Y
+  participant A as backend BookingService
+  participant DB as MySQL
+  par bersamaan
+    X-&gt;&gt;A: POST /booking/add 07.00
+  and
+    Y-&gt;&gt;A: POST /booking/add 07.00
+  end
+  A-&gt;&gt;DB: BEGIN lalu SELECT coach FOR UPDATE (X)
+  Note over A,DB: Y menunggu kunci baris coach yang sama
+  A-&gt;&gt;DB: cek bentrok coach dan kapasitas venue: aman
+  A-&gt;&gt;DB: INSERT booking X dan payment, COMMIT
+  A--&gt;&gt;X: 200, booking PENDING_PAYMENT
+  A-&gt;&gt;DB: BEGIN lalu SELECT coach FOR UPDATE (Y)
+  A-&gt;&gt;DB: cek bentrok: ada booking X 07.00 sampai 08.30
+  A-&gt;&gt;DB: ROLLBACK
+  A--&gt;&gt;Y: 400 &quot;Coach Made already has a booking on 2027-01-10 07:00-08:30&quot;</pre><table class="table small"><thead><tr><th>Percobaan: 8 permintaan serentak untuk slot yang sama</th><th>Hasil</th></tr></thead><tbody>
+<tr><td>kunci baris + <code>READ COMMITTED</code> (dipakai)</td><td>1 berhasil, 7 ditolak</td></tr>
+<tr><td>kunci baris + <code>REPEATABLE READ</code> (bawaan MySQL)</td><td>8 berhasil (salah)</td></tr>
+<tr><td>tanpa kunci + <code>READ COMMITTED</code></td><td>8 berhasil (salah)</td></tr></tbody></table></div></section>
+<section class="slide diagram"><div class="in"><h2 class="display">Pembayaran: webhook dan satu handler</h2><pre class="mermaid">flowchart TB
+  A[mockpay: Bayar atau Gagalkan] --&gt; C[POST /payment/webhook]
+  C --&gt; S{tanda tangan sah&lt;br/&gt;dan umur di bawah 5 menit?}
+  S --&gt;|tidak| R[401]
+  S --&gt;|ya| F{event_id sudah diproses?}
+  F --&gt;|ya| G[200, hasil yang sama&lt;br/&gt;tidak ada yang berubah]
+  F --&gt;|belum| L[satu transaksi: kunci payment,&lt;br/&gt;simpan payment_event]
+  L --&gt; N{nominal cocok?}
+  N --&gt;|tidak| X[REJECTED]
+  N --&gt;|ya| H{type}
+  H --&gt;|payment.paid| I[payment PAID, booking CONFIRMED&lt;br/&gt;catat notifikasi booking.confirmed]
+  H --&gt;|payment.failed| J[payment FAILED, booking tetap menunggu&lt;br/&gt;pelanggan bisa bayar ulang]</pre><p class="small">Gateway hanya mengirim webhook bertanda tangan HMAC. Event yang sama diproses sekali dan nominal diperiksa. Jika pemrosesan gagal, transaksi dibatalkan dan mockpay mengirim ulang webhook-nya.</p></div></section>
+<section class="slide " data-sport="surf"><div class="in"><h2 class="display">Demo 1: master</h2><ol class="steps">
+<li>Masuk sebagai admin, buka <b>Venue</b>: tabel dengan koordinat dan olahraga.</li>
+<li><b>Tambah venue</b>: cari nama tempat, pilih hasilnya, lalu geser pin di peta jika kurang pas.</li>
+<li><b>Coach</b>: ubah jadwal mingguan dengan jam yang bentrok, lihat pesannya, lalu perbaiki.</li>
+<li>Hapus olahraga yang masih punya paket: dialog konfirmasi, lalu pesan "masih dipakai".</li>
+</ol></div></section>
+<section class="slide " data-sport="skate"><div class="in"><h2 class="display">Demo 2: transaksi</h2><ol class="steps">
+<li><b>Paket latihan</b>: tambah paket dengan tiga kotak ketik (coach, olahraga, venue). Durasi 50 menit ditolak.</li>
+<li><b>Booking</b> sebagai pelanggan: pilih paket, tanggal, jam. Jam terisi tidak bisa dipilih.</li>
+<li><b>Bayar di MockPay</b>: booking menjadi Terkonfirmasi, tiket muncul di Booking saya.</li>
+<li>Admin: <b>Pembayaran</b> memperlihatkan event webhook beserta isi aslinya.</li>
+<li>Coach: <b>Jadwal saya</b>, tandai sesi selesai.</li>
+</ol></div></section>
+<section class="slide " data-sport="soccer"><div class="in"><h2 class="display">Bonus: coach terdekat dengan peta</h2><p>Pilih lapangan acuan; backend menghitung jarak garis lurus (rumus haversine) ke lapangan setiap paket aktif. Satu coach muncul sekali, di lapangan terdekatnya. Peta memakai OpenStreetMap lewat Leaflet; daftar tetap benar jika peta tidak termuat.</p>
+<pre class="code">GET /coach/nearest?venueId=4&amp;sportId=3&amp;limit=8
+{ "venue": {...}, "nearest": [ { "coach": {...}, "trainingPackage": {...}, "distanceKm": 4.92 } ] }</pre></div></section>
+<section class="slide "><div class="in"><h2 class="display">Bukti pengujian</h2><table class="table"><thead><tr><th>Jenis</th><th>Isi</th><th>Jumlah</th></tr></thead><tbody>
+<tr><td>Unit dan controller</td><td>aturan bisnis, keamanan per peran, parser peta, handler pembayaran</td><td>sekitar 150</td></tr>
+<tr><td>Integrasi dengan MySQL sungguhan (Testcontainers)</td><td>migrasi, seed, balapan 8 permintaan, alur webhook sampai booking terkonfirmasi, webhook tidak lengkap, kedaluwarsa</td><td>sekitar 30</td></tr>
+<tr><td>Frontend (MockMvc)</td><td>halaman, peran, form, pesan kesalahan, login kembali ke halaman asal</td><td>110</td></tr>
+<tr><td>mockpay</td><td>tanda tangan sama dengan openssl, idempotensi tagihan</td><td>15</td></tr>
+</tbody></table>
+<pre class="code">mvn verify                                  # semua modul
+slumber request booking_add -p customer      # uji endpoint seperti Postman
+scripts/webhook.sh mp_xxx paid 350000        # webhook bertanda tangan, event ganda, secret salah, timestamp lama</pre></div></section>
+<section class="slide "><div class="in"><h2 class="display">Keamanan yang bisa dijelaskan</h2><table class="table"><thead><tr><th>Ancaman</th><th>Penangkal</th></tr></thead><tbody>
+<tr><td>Memalsukan identitas ke backend</td><td>JWT HS256 dengan secret 32 byte, umur 5 menit, peran dan id di dalam token</td></tr>
+<tr><td>Pelanggan membuka data orang lain</td><td>pemeriksaan kepemilikan di service, bukan hanya di URL</td></tr>
+<tr><td>Webhook palsu atau diputar ulang</td><td>HMAC-SHA256 atas timestamp dan isi, umur maksimal 5 menit</td></tr>
+<tr><td>Event pembayaran diproses dua kali</td><td><code>event_id</code> UNIQUE dan kunci baris</td></tr>
+<tr><td>Dua booking di slot yang sama</td><td>kunci baris coach dan lapangan, isolasi <code>READ COMMITTED</code></td></tr>
+<tr><td>Kebocoran secret</td><td>Vault, tidak pernah di Git; <code>.env</code> di-gitignore</td></tr>
+</tbody></table></div></section>
+<section class="slide diagram"><div class="in"><h2 class="display">Dari commit sampai online</h2><pre class="mermaid">flowchart TB
+  A[push ke main di repo coachbook-app] --&gt; B[GitHub Actions: test, build 3 image]
+  B --&gt; C[push ghcr.io/arisros/coachbook-*:sha]
+  C --&gt; D[update tag di homelab-platform&lt;br/&gt;apps/coachbook/overlays/production]
+  D --&gt; E[ArgoCD sync ke k3d]
+  E --&gt; F[coachbook.arisjirat.com]</pre><p class="small">Image diberi tag commit, tidak pernah <code>latest</code>. ArgoCD menyinkronkan manifest dari repo homelab; rahasia disinkronkan dari Vault.</p></div></section>
+<section class="slide "><div class="in"><h2 class="display">Riwayat commit</h2><p>Kode ada di <b>github.com/arisros/coachbook-app</b>. Riwayatnya ditampilkan langsung dari repo saat presentasi:</p>
+<pre class="code">git log --oneline</pre></div></section>
+<section class="slide band on-dark title" data-sport="surf"><div class="in">
+  <h1 class="display">Terima kasih</h1>
+  <p class="lead">Pertanyaan?</p>
+  <p><a href="qna.html">Persiapan tanya jawab</a> &middot; <a href="demo.html">Script demo</a> &middot; <a href="../wireframe/index.html">Wireframe</a> &middot; <a href="../brand/guide.html">Panduan brand</a></p>
+</div></section>
+  </main>
+  <nav class="nav" aria-label="Navigasi slide"><button id="prev" type="button">&lsaquo; Sebelumnya</button><span id="count"></span><div class="bar"><i id="fill"></i></div><button id="next" type="button">Berikutnya &rsaquo;</button><span>Panah kiri dan kanan, F untuk layar penuh</span></nav>
+  <script type="module">
+    import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+    mermaid.initialize({ startOnLoad: false, theme: "neutral", sequence: { useMaxWidth: true }, flowchart: { useMaxWidth: true } });
+    // A diagram is drawn when its slide is first shown, because a hidden slide has no size to draw into.
+    window.drawDiagrams = async () => {
+      for (const node of document.querySelectorAll(".slide.on .mermaid:not([data-processed])")) {
+        try { await mermaid.run({ nodes: [node] }); }
+        catch (error) { node.dataset.processed = "failed"; node.insertAdjacentHTML("afterbegin", "<b>Diagram tidak bisa digambar, ini sumbernya:</b>\n"); }
+      }
+    };
+    window.drawDiagrams();
+  </script>
+  <script>
+    const slides = [...document.querySelectorAll(".slide")];
+    let at = Math.max(0, Math.min(slides.length - 1, Number((location.hash || "#1").slice(1)) - 1 || 0));
+    function show(i) {
+      at = Math.max(0, Math.min(slides.length - 1, i));
+      slides.forEach((s, n) => s.classList.toggle("on", n === at));
+      const sport = slides[at].dataset.sport;
+      if (sport) document.body.dataset.sport = sport;
+      document.getElementById("count").textContent = (at + 1) + " / " + slides.length;
+      document.getElementById("fill").style.width = ((at + 1) / slides.length * 100) + "%";
+      history.replaceState(null, "", "#" + (at + 1));
+      if (window.drawDiagrams) window.drawDiagrams();
+    }
+    document.getElementById("prev").onclick = () => show(at - 1);
+    document.getElementById("next").onclick = () => show(at + 1);
+    addEventListener("keydown", (e) => {
+      if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); show(at + 1); }
+      if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); show(at - 1); }
+      if (e.key === "Home") show(0);
+      if (e.key === "End") show(slides.length - 1);
+      if (e.key === "f") document.documentElement.requestFullscreen?.();
+    });
+    show(at);
+    addEventListener("load", () => window.drawDiagrams && window.drawDiagrams());
+  </script>
+</body>
+</html>

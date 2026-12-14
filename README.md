@@ -23,7 +23,9 @@ Aplikasi web pemesanan pelatih olahraga berbasis Spring Boot dan Thymeleaf. Proy
 | Frontend: layout, login Google, peran, mode demo | selesai |
 | Frontend admin: 4 master (olahraga, lapangan, coach dengan jadwal mingguan, pelanggan) | selesai |
 | Frontend admin: paket latihan, booking, pembayaran | selesai |
-| Frontend: area customer, area coach, coach terdekat dengan peta | berikutnya |
+| Frontend: area customer, area coach, coach terdekat dengan peta | selesai |
+| Data contoh, profil `seed`, workflow GitHub Actions, manifest homelab | selesai (`docs/` dan repo homelab-platform, `apps/coachbook/DEPLOY.md`) |
+| Deck presentasi, script demo, tanya jawab | selesai (`site/index.html`) |
 
 ## Menjalankan
 

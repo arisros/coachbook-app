@@ -44,19 +44,18 @@ sequenceDiagram
   participant TC as frontend PackageController
   participant PP as PackageProcess
   participant BC as BackendClient
-  participant AC as backend PackageController
-  participant PS as PackageService
+  participant AC as backend TrainingPackageController
+  participant PS as TrainingPackageService
   participant RP as Repositories
   participant DB as MySQL
-  B->>TC: GET /admin/paket/tambah
-  TC->>PP: getAllCoach, getAllSport, getAllVenue
+  B->>TC: GET /admin/paket/baru
+  TC->>PP: coaches(), sports(), venues()
   PP->>BC: GET /coach/getAll, /sport/getAll, /venue/getAll
-  TC-->>B: package/add.html dengan datalist relasi
-  B->>TC: POST /admin/paket/tambah (form)
-  TC->>TC: validasi isian kosong
-  TC->>PP: savePackage(form)
-  PP->>BC: POST /package/add (JSON)
-  BC->>AC: + Authorization: Bearer JWT (role ADMIN)
+  TC-->>B: paket/form.html, tiga kotak ketik dengan datalist (nama tampil, id terkirim)
+  B->>TC: POST /admin/paket/simpan (form)
+  TC->>PP: save(form), id coach, olahraga, lapangan wajib terpilih
+  PP->>BC: POST /package/add (JSON bersarang)
+  BC->>AC: + Authorization: Bearer JWT (peran ADMIN)
   Note over AC: Spring Security: tanda tangan sah, belum kedaluwarsa, peran ADMIN
   AC->>PS: savePackage(package)
   PS->>RP: findById coach, sport, venue
@@ -65,7 +64,7 @@ sequenceDiagram
   PS->>RP: save, nomor PKT-yyyyMMdd-<id>
   RP->>DB: INSERT training_package
   AC-->>BC: 200 Status Success (atau 400 dengan pesan)
-  TC-->>B: redirect /admin/paket + toast
+  TC-->>B: redirect /admin/paket + notifikasi (jika 400: form dibuka lagi dengan isian dan pesannya)
 ```
 
 ## 3. Hitung slot untuk form booking
@@ -101,12 +100,12 @@ sequenceDiagram
   and
     Y->>A: POST /booking/add 07.00
   end
-  A->>DB: BEGIN; SELECT coach FOR UPDATE (X)
+  A->>DB: BEGIN lalu SELECT coach FOR UPDATE (X)
   Note over A,DB: Y menunggu kunci baris coach yang sama
   A->>DB: cek bentrok coach dan kapasitas venue: aman
-  A->>DB: INSERT booking X, INSERT payment; COMMIT
+  A->>DB: INSERT booking X dan payment, COMMIT
   A-->>X: 200, booking PENDING_PAYMENT
-  A->>DB: BEGIN; SELECT coach FOR UPDATE (Y)
+  A->>DB: BEGIN lalu SELECT coach FOR UPDATE (Y)
   A->>DB: cek bentrok: ada booking X 07.00 sampai 08.30
   A->>DB: ROLLBACK
   A-->>Y: 400 "Coach Made already has a booking on 2027-01-10 07:00-08:30"

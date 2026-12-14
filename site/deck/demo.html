@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CoachBook: script demo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/coachbook.css">
+  <style>
+    :root { --stretch: 108%; }
+    body { font-stretch: var(--stretch); }
+    main { max-width: 56rem; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+    h1 { font-size: clamp(2rem, 5vw, 3rem); margin: 0 0 .4rem; }
+    h2 { font-size: 1.25rem; margin: 2.2rem 0 .6rem; }
+    details { border: 2px solid var(--ink); border-radius: 4px; background: var(--paper); margin-bottom: .6rem; }
+    summary { cursor: pointer; padding: .7rem 1rem; font-weight: 700; }
+    details > div { padding: 0 1rem .9rem; }
+    details p { margin: .4rem 0; }
+    code { background: var(--concrete); padding: .05rem .3rem; border-radius: 3px; font-size: .9em; }
+    ol li, ul li { margin-bottom: .35rem; }
+    .time { display: inline-block; min-width: 3.6rem; font-weight: 800; }
+    a.back { font-weight: 700; }
+  </style>
+</head>
+<body data-sport="surf">
+  <main>
+    <p><a class="back" href="index.html">&lsaquo; Deck</a></p>
+    
+<h1 class="display">Script demo</h1>
+<p class="muted">Sekitar 10 menit. Dua jendela browser: satu admin, satu pelanggan (jendela samar atau profil lain). Cadangan di bawah.</p>
+
+<h2 class="display">Sebelum mulai (5 menit sebelumnya)</h2>
+<ul>
+<li>Buka <code>https://coachbook.arisjirat.com</code>, <code>https://coachbook-api.arisjirat.com/actuator/health</code> (harus <code>UP</code>), dan <code>https://coachbook-pay.arisjirat.com</code>.</li>
+<li>Jendela 1: masuk dengan Google admin. Jendela 2: masuk dengan Google kedua dalam mode Pelanggan. Pastikan nomor HP di <b>Profil saya</b> terisi.</li>
+<li>Satu coach sudah memakai email Google ketiga (admin mengubahnya di halaman Coach), supaya mode Coach bisa diperlihatkan.</li>
+<li>Pilih tanggal demo hari kerja di masa depan, misalnya Kamis depan, jam 08:00 untuk paket Surfing pemula (Coach Made bekerja Senin sampai Sabtu pagi).</li>
+<li>Siapkan satu tab dengan <code>slumber</code> atau terminal berisi <code>scripts/webhook.sh</code> bila ditanya soal webhook.</li>
+</ul>
+
+<h2 class="display">Alur</h2>
+<ol>
+<li><span class="time">0:00</span>Slide 1 sampai 4: masalah, syarat UAS, gambaran sistem. Jelaskan frontend, backend, dan mockpay dalam satu kalimat masing-masing.</li>
+<li><span class="time">1:30</span><b>Master (admin).</b> Venue: tambah venue dengan mencari nama tempat, pilih hasilnya, lalu geser pin di peta. Coach: buka Coach Made, ubah jadwal Rabu menjadi <code>06:00-11:00, 10:00-12:00</code>, simpan, tunjukkan pesan bentrok, perbaiki.</li>
+<li><span class="time">3:30</span>Hapus olahraga yang punya paket: dialog konfirmasi, lalu pesan "masih dipakai".</li>
+<li><span class="time">4:00</span><b>Transaksi 1.</b> Paket latihan: tambah paket dengan tiga kotak ketik. Coba durasi 50 menit untuk memperlihatkan validasi.</li>
+<li><span class="time">5:00</span><b>Transaksi 2 (pelanggan).</b> Paket, Pesan, pilih tanggal, jam kosong. Perlihatkan jam yang dicoret. Lanjut ke pembayaran.</li>
+<li><span class="time">6:00</span><b>Transaksi 3.</b> Bayar di MockPay. Kembali ke Booking saya: tiket Terkonfirmasi. Di jendela admin: Pembayaran, buka detailnya, tunjukkan event <code>WEBHOOK / APPLIED</code> dan isi aslinya.</li>
+<li><span class="time">7:00</span><b>Coach.</b> Keluar, masuk dengan mode Coach: Jadwal saya, jam kosong di antara sesi. (Tandai selesai hanya aktif setelah jam mulai; jelaskan alasannya.)</li>
+<li><span class="time">8:00</span><b>Coach terdekat.</b> Pilih Arena Kemang: Bayu 0 km, Lestari dan Dimas sekitar 5 km, peta.</li>
+<li><span class="time">9:00</span>Slide alur kode satu fitur: dari halaman paket sampai INSERT. Slide bukti uji dan riwayat commit.</li>
+</ol>
+
+<h2 class="display">Jika ada yang gagal</h2>
+<ul>
+<li><b>Login Google gagal:</b> jelaskan bahwa login memakai OAuth Google; tunjukkan versi lokal dengan profil demo (<code>docker compose up</code>, tombol Admin, Coach, Pelanggan).</li>
+<li><b>MockPay tidak membuka:</b> pembayaran bisa dipicu tanpa halamannya: <code>scripts/webhook.sh mp_xxx paid 350000</code> (providerRef ada di detail pembayaran).</li>
+<li><b>Webhook tidak sampai:</b> di detail pembayaran tekan <b>Cek status ke mockpay</b>; itu rekonsiliasi.</li>
+<li><b>Peta kosong:</b> daftar jarak tetap benar; peta butuh internet untuk ubin OpenStreetMap.</li>
+<li><b>Booking yang dibuat tadi bentrok:</b> pilih jam lain atau hari lain; itu justru contoh aturan intinya.</li>
+</ul>
+
+<h2 class="display">Satu alur kode untuk dijelaskan</h2>
+<p>Admin menambah paket (slide 7). Urutan file: <code>templates/admin/paket/form.html</code>, <code>PackageController</code>, <code>PackageProcess</code>, <code>BackendClient</code>, lalu di backend <code>TrainingPackageController</code>, <code>TrainingPackageService</code>, <code>TrainingPackageRepository</code>.</p>
+
+  </main>
+</body>
+</html>

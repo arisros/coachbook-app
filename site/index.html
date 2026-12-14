@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CoachBook: situs presentasi UAS</title>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/coachbook.css">
+  <style>
+    :root { --stretch: 108%; }
+    body { font-stretch: var(--stretch); }
+    .hero { padding: 3rem 0; }
+    .inner { max-width: 60rem; margin: 0 auto; padding: 0 1.5rem; }
+    h1 { font-size: clamp(2.4rem, 6vw, 4rem); margin: 0 0 .6rem; color: var(--paper); }
+    .hero p { color: #d6d6d1; max-width: 40rem; }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; padding: 2rem 0 4rem; }
+    .grid a { display: block; padding: 1.1rem 1.2rem; text-decoration: none; }
+    .grid b { display: block; font-size: 1.1rem; }
+    .grid span { color: var(--muted); font-size: .92rem; }
+    @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body data-sport="skate">
+  <section class="band hero on-dark"><div class="inner">
+    <h1 class="display">CoachBook</h1>
+    <p>Aplikasi Web Pemesanan Pelatih Olahraga Berbasis Spring Boot dan Thymeleaf. UAS Pemrograman Java Web dan Enterprise (PG191). Aris Kurniawan, NIM 2311510438.</p>
+  </div></section>
+  <main class="inner"><div class="grid">
+    <a class="card" href="deck/index.html"><b>Deck presentasi</b><span>17 slide: sistem, ERD, alur kode, booking tanpa bentrok, pembayaran, bukti uji, deploy.</span></a>
+    <a class="card" href="deck/demo.html"><b>Script demo</b><span>Urutan klik 10 menit, persiapan, dan cadangan jika ada yang gagal.</span></a>
+    <a class="card" href="deck/qna.html"><b>Tanya jawab</b><span>Jawaban singkat untuk pertanyaan yang mungkin muncul.</span></a>
+    <a class="card" href="wireframe/index.html"><b>Wireframe</b><span>Semua halaman, per peran.</span></a>
+    <a class="card" href="brand/guide.html"><b>Panduan brand</b><span>Logo, warna, huruf, dan aturan kontras.</span></a>
+    <a class="card" href="https://coachbook.arisjirat.com"><b>Aplikasi online</b><span>coachbook.arisjirat.com</span></a>
+  </div></main>
+</body>
+</html>
