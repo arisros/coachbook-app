@@ -237,7 +237,7 @@ Statis, dibuka langsung dari file atau `python -m http.server`, tanpa internet k
 | 0 | Plan | dokumen ini |
 | 1 | Brand | 2 sampai 3 opsi logo dan palet warna sporty (surfing, skate, minisoccer, renang), dipilih satu |
 | 2 | Wireframe | semua halaman di `site/wireframe/` |
-| 3 | Fondasi: proyek baru (Spring Boot 3.4, struktur per fitur), compose (MySQL), Flyway; bawa entity, service, validasi, parser Google Maps, dan test dari UTS (UTS dianggap POC), tambah Customer dan CoachAvailability | backend jalan di Docker, CRUD master + test |
+| 3 | Fondasi: proyek baru (Spring Boot 3.5, struktur per fitur), compose (MySQL), Flyway; bawa entity, service, validasi, parser Google Maps, dan test dari UTS (UTS dianggap POC), tambah Customer dan CoachAvailability | backend jalan di Docker, CRUD master + test |
 | 4 | Backend: TrainingPackage | endpoint + validasi + test + Postman |
 | 5 | Backend: Booking | endpoint + bentrok jadwal + status + test + Postman |
 | 6 | mockpay + Backend: Payment, webhook, kedaluwarsa, event booking | alur bayar dari Postman |

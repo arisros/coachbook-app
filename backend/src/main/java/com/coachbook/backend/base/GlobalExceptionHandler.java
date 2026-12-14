@@ -1,0 +1,40 @@
+package com.coachbook.backend.base;
+
+import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    static final String SERVER_ERROR = "We are having server's problem. Sorry for this inconvenience";
+
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
+    @ExceptionHandler(ServiceException.class)
+    public ResponseEntity<Map<String, Status>> handleService(ServiceException e) {
+        return body(HttpStatus.BAD_REQUEST, e.getMessage());
+    }
+
+    @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class})
+    public ResponseEntity<Map<String, Status>> handleUnreadable(Exception e) {
+        return body(HttpStatus.BAD_REQUEST, "Request body or parameter has the wrong format");
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<Map<String, Status>> handleOther(Exception e) {
+        log.error("Unhandled error", e);
+        return body(HttpStatus.INTERNAL_SERVER_ERROR, SERVER_ERROR);
+    }
+
+    // Wrapped like the getAll responses ({"status": {...}}) so every error has one shape
+    private static ResponseEntity<Map<String, Status>> body(HttpStatus httpStatus, String message) {
+        return ResponseEntity.status(httpStatus).body(Map.of("status", new Status(httpStatus.value(), message)));
+    }
+}

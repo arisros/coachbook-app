@@ -1,0 +1,34 @@
+server:
+  port: 8090
+  shutdown: graceful
+
+spring:
+  application:
+    name: coachbook-backend
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:coachbook}
+    username: ${DB_USER:coachbook}
+    password: ${DB_PASSWORD:coachbook}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    locations: classpath:db/migration
+  jackson:
+    time-zone: Asia/Jakarta
+    serialization:
+      write-dates-as-timestamps: false
+
+coachbook:
+  api-key: ${API_KEY:}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true

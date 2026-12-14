@@ -1,0 +1,45 @@
+name: coachbook
+
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      MYSQL_DATABASE: coachbook
+      MYSQL_USER: ${DB_USER:-coachbook}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-coachbook}
+      TZ: Asia/Jakarta
+    command:
+      - --innodb-buffer-pool-size=128M
+      - --max-connections=50
+      - --performance-schema=OFF
+    mem_limit: 384m
+    ports:
+      - "${MYSQL_PORT:-3317}:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p${MYSQL_ROOT_PASSWORD:-root}"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  backend:
+    build: ./backend
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: ${DB_USER:-coachbook}
+      DB_PASSWORD: ${DB_PASSWORD:-coachbook}
+      API_KEY: ${API_KEY:-dev-api-key}
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=75 -XX:+UseSerialGC
+    ports:
+      - "${BACKEND_PORT:-8090}:8090"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    mem_limit: 384m
+
+volumes:
+  mysql-data:

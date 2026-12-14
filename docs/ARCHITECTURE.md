@@ -239,7 +239,7 @@ Homelab sudah memakai sekitar 5,5 GB, jadi setiap komponen diberi batas:
 | backend | 384Mi | `-XX:MaxRAMPercentage=75`, SerialGC, satu replica |
 | frontend | 320Mi | sama |
 | mockpay | 192Mi | aplikasi kecil, sama |
-| MySQL 8 | 384Mi | argumen tuning yang sama dengan payslipmu (buffer pool 128M, 50 koneksi) |
+| MySQL 8 | 384Mi | argumen tuning yang sama dengan payslipmu (buffer pool 128M, 50 koneksi) ditambah `--performance-schema=OFF`; terukur sekitar 230 MiB di compose |
 | Total | sekitar 1,5 GiB | |
 
 ### Yang perlu dicek sebelum deploy

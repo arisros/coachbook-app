@@ -50,8 +50,9 @@ Kolom lengkap ada di bagian 3. Diagram ini sengaja hanya menampilkan relasi supa
 | `payment_event.event_id` UNIQUE | idempotensi: webhook yang sama dikirim ulang hanya tersimpan dan diproses sekali |
 | Nomor transaksi (`PKT-`, `BKG-`, `PAY-`) UNIQUE dan dibuat backend | mudah dibaca manusia, tidak bisa diubah lewat update |
 | Hapus master yang masih dipakai ditolak | FK `ON DELETE RESTRICT`, service memberi pesan yang jelas sebelum database menolak |
-| Waktu disimpan sebagai `DATE` + `TIME`, zona `Asia/Jakarta` | jadwal latihan bersifat lokal; tidak perlu konversi zona |
+| Waktu disimpan sebagai `DATE` + `TIME` tanpa zona, dan aplikasi tidak mengonversinya | jam latihan selalu jam lokal tempat latihan. Mengaktifkan `hibernate.jdbc.time_zone` pernah menggeser jam 7 jam di container (JVM UTC); test integrasi sekarang berjalan dengan JVM UTC supaya kesalahan ini tertangkap |
 | Uang `DECIMAL(12,0)` | Rupiah tanpa desimal, tidak ada pembulatan floating point |
+| Koordinat dan rating `DOUBLE`, boolean `BIT(1)`, hari `INT` | tipe yang dipetakan Hibernate apa adanya ke `Double`, `Boolean`, `Integer`, sehingga `ddl-auto=validate` lolos tanpa konversi khusus |
 
 ## 3. Tabel
 
@@ -67,8 +68,8 @@ Semua tabel memakai `ENGINE=InnoDB`, `utf8mb4`, dan kolom `created_at`, `updated
 | description | VARCHAR(500) | ya | |
 | min_players | INT | tidak | lebih dari 0 |
 | max_players | INT | tidak | tidak kurang dari `min_players` |
-| active | BOOLEAN | tidak | default true |
-| theme_color | CHAR(7) | ya | contoh `#19C3CF`; kosong berarti oranye skate |
+| active | BIT(1) | tidak | default 1 |
+| theme_color | VARCHAR(7) | ya | contoh `#19C3CF`; kosong berarti oranye skate; kontras dengan tinta minimal 4.5 |
 | icon | VARCHAR(20) | ya | `surf`, `skate`, `soccer`, `swim` |
 
 ### venue
@@ -79,8 +80,8 @@ Semua tabel memakai `ENGINE=InnoDB`, `utf8mb4`, dan kolom `created_at`, `updated
 | venue_name | VARCHAR(100) | tidak | |
 | address | VARCHAR(255) | tidak | |
 | city | VARCHAR(60) | tidak | INDEX |
-| latitude | DECIMAL(9,6) | ya | -90 sampai 90; diisi bersama longitude |
-| longitude | DECIMAL(9,6) | ya | -180 sampai 180 |
+| latitude | DOUBLE | ya | -90 sampai 90; diisi bersama longitude |
+| longitude | DOUBLE | ya | -180 sampai 180 |
 | gmaps_url | VARCHAR(500) | ya | sumber koordinat jika diisi |
 | phone_number | VARCHAR(20) | tidak | |
 | court_count | INT | tidak | default 1, minimal 1 |
@@ -96,9 +97,9 @@ Semua tabel memakai `ENGINE=InnoDB`, `utf8mb4`, dan kolom `created_at`, `updated
 | phone_number | VARCHAR(20) | tidak | |
 | email | VARCHAR(120) | tidak | UNIQUE; email Google untuk mode Coach |
 | experience_years | INT | tidak | minimal 0 |
-| rating | DECIMAL(2,1) | ya | 0 sampai 5 |
+| rating | DOUBLE | ya | 0 sampai 5 |
 | bio | VARCHAR(500) | ya | |
-| active | BOOLEAN | tidak | coach nonaktif tidak bisa dibooking |
+| active | BIT(1) | tidak | coach nonaktif tidak bisa dibooking |
 
 ### coach_availability
 
@@ -106,7 +107,7 @@ Semua tabel memakai `ENGINE=InnoDB`, `utf8mb4`, dan kolom `created_at`, `updated
 |---|---|---|---|
 | availability_id | BIGINT AUTO_INCREMENT | tidak | PK |
 | coach_id | BIGINT | tidak | FK `coach`, ON DELETE CASCADE |
-| day_of_week | TINYINT | tidak | 1 Senin sampai 7 Minggu |
+| day_of_week | INT | tidak | 1 Senin sampai 7 Minggu |
 | start_time | TIME | tidak | |
 | end_time | TIME | tidak | setelah `start_time` |
 
@@ -139,7 +140,7 @@ INDEX `(coach_id, day_of_week)`. Rentang yang bertumpuk dicek di service, karena
 | duration_minutes | INT | tidak | 30 sampai 240, kelipatan 15 |
 | price | DECIMAL(12,0) | tidak | lebih dari 0 |
 | max_participants | INT | tidak | 1 sampai `sport.max_players` |
-| active | BOOLEAN | tidak | paket nonaktif tidak muncul di katalog |
+| active | BIT(1) | tidak | paket nonaktif tidak muncul di katalog |
 
 INDEX `(sport_id, active)` untuk katalog per olahraga.
 
