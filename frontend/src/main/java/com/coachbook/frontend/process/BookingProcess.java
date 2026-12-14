@@ -6,8 +6,10 @@ import com.coachbook.frontend.master.Customer;
 import com.coachbook.frontend.master.Json;
 import com.coachbook.frontend.transaction.BookingView;
 import com.coachbook.frontend.transaction.SlotView;
+import com.coachbook.frontend.transaction.TicketTab;
 import com.coachbook.frontend.transaction.TrainingPackage;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -32,7 +34,7 @@ public class BookingProcess {
                         BookingView.class)
                 .stream()
                 .filter(b -> status == null || status.isBlank() || status.equals(b.status()))
-                .filter(b -> Json.matches(q, b.bookingNumber(), b.customer().customerName()))
+                .filter(b -> Json.matches(q, b.bookingNumber(), b.customerName()))
                 .toList();
     }
 
@@ -71,6 +73,35 @@ public class BookingProcess {
         body.put("participants", participants);
         body.put("notes", blankToNull(notes));
         return Json.first(mapper, backend.post("/booking/add", body), "booking", BookingView.class);
+    }
+
+    // A customer books for themselves: the backend reads the customer from the token.
+    public BookingView addOwn(Long packageId, String date, String startTime, Integer participants, String notes) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("trainingPackage", Map.of("packageId", packageId));
+        body.put("bookingDate", date);
+        body.put("startTime", startTime);
+        body.put("participants", participants);
+        body.put("notes", blankToNull(notes));
+        return Json.first(mapper, backend.post("/booking/add", body), "booking", BookingView.class);
+    }
+
+    public record Tickets(List<BookingView> rows, Map<TicketTab, Long> counts) {}
+
+    // The logged-in customer's own bookings, grouped like the tabs of "Booking saya"; upcoming first by date.
+    public Tickets tickets(TicketTab tab) {
+        List<BookingView> all = getAll(null, null, null);
+        Map<TicketTab, Long> counts = new java.util.EnumMap<>(TicketTab.class);
+        for (TicketTab each : TicketTab.values()) {
+            counts.put(each, all.stream().filter(b -> each.holds(b.status())).count());
+        }
+        Comparator<BookingView> byTime =
+                Comparator.comparing(BookingView::bookingDate).thenComparing(BookingView::startTime);
+        List<BookingView> rows = all.stream()
+                .filter(b -> tab.holds(b.status()))
+                .sorted(tab == TicketTab.UPCOMING ? byTime : byTime.reversed())
+                .toList();
+        return new Tickets(rows, counts);
     }
 
     public void move(Long bookingId, String date, String startTime, Integer participants, String notes) {

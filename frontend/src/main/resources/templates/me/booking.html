@@ -1,19 +1,35 @@
 <!DOCTYPE html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('CoachBook: booking saya')}"></head>
-<body data-sport="skate" th:with="page='bookings'">
+<body data-sport="skate">
   <th:block th:replace="~{fragments/icons :: icons}"></th:block>
   <header th:replace="~{fragments/layout :: topbar}"></header>
   <main class="page">
-    <div class="page-head"><div><h1 class="display">Booking saya</h1><p>Halo, <span th:text="${me.displayName}">Raka</span>.</p></div></div>
-    <p th:replace="~{fragments/layout :: backendError}"></p>
-    <dl class="card me-card">
-      <dt>Nama</dt><dd th:text="${me.displayName}">Raka Pratama</dd>
-      <dt>Email</dt><dd th:text="${me.email}">raka.pratama@example.com</dd>
-      <dt>Pelanggan id</dt><dd th:text="${me.customerId}">1</dd>
-      <dt>Booking saya</dt><dd th:text="${bookingCount}">0</dd>
-    </dl>
-    <p class="note" style="margin-top:1rem">Daftar tiket, buat booking, dan pembayaran dikerjakan di langkah 11.</p>
+    <th:block th:replace="~{fragments/admin :: messages}"></th:block>
+    <div class="page-head"><div><h1 class="display">Booking saya</h1><p>Tunjukkan nomor booking ke coach saat datang.</p></div><a class="btn btn-primary" th:href="@{/paket}">Booking lagi</a></div>
+    <nav class="tabs" aria-label="Saring booking">
+      <a th:each="t : ${tabs}" th:href="@{/me/booking(tab=${t.key()})}" th:attr="aria-current=${t == tab} ? 'page'" th:text="${t.label()} + ' (' + ${counts.getOrDefault(t, 0L)} + ')'">Akan datang (2)</a>
+    </nav>
+    <div class="tickets">
+      <article class="tix" th:each="b : ${rows}" th:classappend="${tab.name() != 'UPCOMING'} ? 'dim'" th:style="'--c:var(--' + ${b.sportIcon()} + ')'">
+        <div class="main">
+          <div class="no" th:text="${b.bookingNumber}">BKG-20270110-0001</div>
+          <h2 th:text="${b.trainingPackage.packageName}">Surfing pemula</h2>
+          <div class="meta" th:text="${b.coach.coachName} + ', ' + ${b.venue.venueName} + (${b.venue.city} != null ? ', ' + ${b.venue.city} : '')">Coach Made, Pantai Batu Bolong</div>
+          <div class="when" th:text="${@fmt.date(b.bookingDate)} + ', ' + ${@fmt.range(b.startTime, b.endTime)}">Sab, 10 Jan 2027, 07:00 sampai 08:30</div>
+          <div class="side">
+            <span class="status" th:classappend="${b.statusLabel.css}" th:text="${b.statusLabel.text}">Terkonfirmasi</span>
+            <a th:if="${b.isPending()}" class="btn btn-primary" th:href="@{/me/booking/{id}(id=${b.bookingId})}">Bayar</a>
+            <a th:unless="${b.isPending()}" class="btn btn-secondary" th:href="@{/me/booking/{id}(id=${b.bookingId})}">Lihat</a>
+          </div>
+        </div>
+        <div class="stub"><svg aria-hidden="true"><use th:href="'#i-' + ${b.sportIcon()}"/></svg><span th:text="${b.sportIcon()}">surf</span></div>
+      </article>
+      <div class="card empty" th:if="${rows.isEmpty()}">
+        <p th:text="${tab.name() == 'UPCOMING'} ? 'Belum ada booking yang akan datang.' : 'Belum ada booking di sini.'">Belum ada booking.</p>
+        <a class="btn btn-primary" th:href="@{/paket}">Lihat paket</a>
+      </div>
+    </div>
   </main>
 </body>
 </html>

@@ -10,6 +10,20 @@ public final class Roles {
 
     private Roles() {}
 
+    // Whether this role may open a path: each area belongs to one role, everything else is open.
+    public static boolean mayOpen(String role, String path) {
+        if (path.startsWith("/admin")) {
+            return ADMIN.equals(role);
+        }
+        if (path.startsWith("/coach/")) {
+            return COACH.equals(role);
+        }
+        if (path.startsWith("/me/")) {
+            return CUSTOMER.equals(role);
+        }
+        return true;
+    }
+
     public static String homeOf(String role) {
         return switch (role) {
             case ADMIN -> "/admin";

@@ -38,6 +38,7 @@ services:
       WEBHOOK_SECRET: ${WEBHOOK_SECRET:-dev-only-webhook-secret-not-for-prod}
       PAYMENT_CALLBACK_URL: http://backend:8090/payment/webhook
       COACHBOOK_ADMIN_EMAILS: ${COACHBOOK_ADMIN_EMAILS:-}
+      PAYMENT_RETURN_URL: http://localhost:${FRONTEND_PORT:-8080}/me/booking
       JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=50 -XX:+UseSerialGC -Xss512k
     ports:
       - "${BACKEND_PORT:-8090}:8090"

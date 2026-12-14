@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('CoachBook: profil saya')}"></head>
+<body data-sport="skate">
+  <th:block th:replace="~{fragments/icons :: icons}"></th:block>
+  <header th:replace="~{fragments/layout :: topbar}"></header>
+  <main class="page">
+    <div class="page-head"><div><h1 class="display">Profil saya</h1><p>Data ini dipakai coach untuk menghubungimu.</p></div></div>
+    <th:block th:replace="~{fragments/admin :: messages}"></th:block>
+    <form class="card card-pad" style="max-width:40rem" th:action="@{/me/profil}" method="post">
+      <div class="field" th:if="${customer.customerNumber}"><label for="customerNumber">Nomor pelanggan</label><input id="customerNumber" class="input" readonly th:value="${customer.customerNumber}"></div>
+      <div class="field"><label for="email">Email</label><input id="email" class="input" readonly th:value="${customer.email}"><span class="hint">Email ini dari akun Google dan tidak bisa diubah.</span></div>
+      <div class="field"><label for="customerName">Nama</label><input id="customerName" name="customerName" class="input" required maxlength="100" th:value="${customer.customerName}"></div>
+      <div class="row-2">
+        <div class="field"><label for="phoneNumber">Nomor HP</label><input id="phoneNumber" name="phoneNumber" class="input" inputmode="numeric" th:value="${customer.phoneNumber}"><span class="hint">Wajib diisi sebelum booking pertama.</span></div>
+        <div class="field"><label for="gender">Jenis kelamin</label>
+          <select id="gender" name="gender" class="input">
+            <option value="">Tidak diisi</option>
+            <option value="L" th:selected="${customer.gender == 'L'}">Laki-laki</option>
+            <option value="P" th:selected="${customer.gender == 'P'}">Perempuan</option>
+          </select></div>
+      </div>
+      <div class="field"><label for="dateOfBirth">Tanggal lahir</label><input id="dateOfBirth" name="dateOfBirth" class="input" type="date" th:value="${customer.dateOfBirth}"></div>
+      <div class="field"><label for="address">Alamat</label><input id="address" name="address" class="input" th:value="${customer.address}"></div>
+      <button class="btn btn-primary" type="submit">Simpan profil</button>
+    </form>
+  </main>
+</body>
+</html>

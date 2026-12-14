@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('CoachBook: buat booking')}"></head>
+<body th:attr="data-sport=${sport != null} ? ${sport} : 'surf'">
+  <th:block th:replace="~{fragments/icons :: icons}"></th:block>
+  <header th:replace="~{fragments/layout :: topbar}"></header>
+  <main class="page">
+    <div class="page-head"><div><h1 class="display">Buat booking</h1><p>Pilih tanggal dan jam. Jam yang sudah diambil orang lain tidak bisa dipilih.</p></div></div>
+    <th:block th:replace="~{fragments/admin :: messages}"></th:block>
+    <p class="note error-box" th:if="${phoneMissing}">Isi nomor HP di <a th:href="@{/me/profil}">profilmu</a> dulu sebelum booking, supaya coach bisa menghubungimu.</p>
+    <div class="split" th:if="${pkg != null}">
+      <div>
+        <div class="pkgsum card">
+          <div><h2 th:text="${pkg.packageName}">Surfing pemula</h2><p th:text="${pkg.coach.coachName} + ', ' + ${pkg.venue.venueName} + '. ' + ${pkg.durationMinutes} + ' menit, maksimal ' + ${pkg.maxParticipants} + ' orang.'">Coach Made, Pantai Batu Bolong.</p></div>
+          <span class="sticker" th:classappend="${pkg.sport.icon}"><svg class="icon"><use th:href="'#i-' + ${pkg.sport.icon}"/></svg><span th:text="${pkg.sport.sportName}">Surf</span></span>
+        </div>
+        <form class="card card-pad" th:action="@{/me/booking/baru}" method="get" style="margin-bottom:1.2rem">
+          <input type="hidden" name="packageId" th:value="${pkg.packageId}">
+          <div class="field"><label for="date">Tanggal</label><input id="date" name="date" class="input" type="date" required th:value="${date}"></div>
+          <button class="btn btn-secondary" type="submit">Lihat jam kosong</button>
+        </form>
+        <form class="card card-pad" th:if="${slots != null}" th:action="@{/me/booking/simpan}" method="post" id="booking-form">
+          <input type="hidden" name="packageId" th:value="${pkg.packageId}">
+          <input type="hidden" name="date" th:value="${date}">
+          <p class="muted" th:if="${slots.isEmpty()}">Tidak ada jam yang bisa dipilih di hari ini: coach atau lapangan tidak bekerja. Coba hari lain.</p>
+          <fieldset class="slots" th:unless="${slots.isEmpty()}">
+            <legend>Jam mulai (jam yang terisi tidak bisa dipilih)</legend>
+            <label th:each="slot : ${slots}"><input type="radio" name="startTime" th:value="${slot.startTime}" th:disabled="${!slot.available}"><span th:text="${slot.startTime} + ' - ' + ${slot.endTime}">07:00 - 08:30</span><small th:text="${slot.available} ? 'kosong' : 'terisi'">kosong</small></label>
+          </fieldset>
+          <div class="row-2">
+            <div class="field"><label for="participants">Jumlah peserta</label><input id="participants" name="participants" class="input" type="number" min="1" th:max="${pkg.maxParticipants}" value="1" required><span class="hint" th:text="'Paket ini maksimal ' + ${pkg.maxParticipants} + ' orang'">maksimal 2 orang</span></div>
+          </div>
+          <div class="field"><label for="notes">Catatan untuk coach</label><textarea id="notes" name="notes" class="input" rows="3" maxlength="500" placeholder="Contoh: belum pernah surfing, butuh papan sewaan"></textarea></div>
+          <button class="btn btn-primary" type="submit" th:disabled="${slots.isEmpty() or phoneMissing}">Lanjut ke pembayaran</button>
+        </form>
+      </div>
+      <aside class="summary card">
+        <h2 class="display">Ringkasan</h2>
+        <dl>
+          <dt>Tanggal</dt><dd th:text="${date != null and !#strings.isEmpty(date)} ? ${@fmt.date(date)} : 'belum dipilih'">Sab, 10 Jan 2027</dd>
+          <dt>Durasi</dt><dd th:text="${pkg.durationMinutes} + ' menit'">90 menit</dd>
+          <dt>Pemesan</dt><dd th:text="${me.displayName}">Raka Pratama</dd>
+        </dl>
+        <div class="total"><span>Total</span><span class="price" th:text="${@fmt.rupiah(pkg.price)}">Rp350.000</span></div>
+        <p class="muted" style="font-size:.82rem;margin:0">Jam selesai dihitung dari durasi paket. Harga per sesi, tidak dikali jumlah peserta.</p>
+      </aside>
+    </div>
+    <p th:if="${pkg == null}"><a class="btn btn-secondary" th:href="@{/paket}">Kembali ke paket</a></p>
+  </main>
+</body>
+</html>

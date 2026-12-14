@@ -24,7 +24,8 @@
       <th:block th:if="${me != null}">
         <a th:if="${me.role == 'ADMIN'}" th:href="@{/admin}">Admin</a>
         <a th:if="${me.role == 'COACH'}" th:href="@{/coach/jadwal}">Jadwal coach</a>
-        <span class="avatar" th:text="${me.initials}" th:title="${me.displayName}">RP</span>
+        <a th:if="${me.role == 'CUSTOMER'}" class="avatar" th:href="@{/me/profil}" th:text="${me.initials}" th:title="${me.displayName} + ', profil saya'">RP</a>
+        <span th:unless="${me.role == 'CUSTOMER'}" class="avatar" th:text="${me.initials}" th:title="${me.displayName}">RP</span>
         <form class="inline" th:action="@{/logout}" method="post"><button class="btn btn-ghost on-dark-link" type="submit">Keluar</button></form>
       </th:block>
       <a th:if="${me == null}" class="btn btn-primary" style="margin-left:.5rem" th:href="@{/login}">Masuk</a>

@@ -1,8 +1,12 @@
 package com.coachbook.frontend.process;
 
 import com.coachbook.frontend.backend.BackendClient;
+import com.coachbook.frontend.master.Json;
+import com.coachbook.frontend.transaction.TrainingPackage;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -15,12 +19,52 @@ public class CatalogProcess {
     public record SportCard(Long sportId, String name, String icon, int packages, int coaches) {}
 
     private final BackendClient backend;
+    private final ObjectMapper mapper;
 
-    public CatalogProcess(BackendClient backend) {
+    public CatalogProcess(BackendClient backend, ObjectMapper mapper) {
         this.backend = backend;
+        this.mapper = mapper;
     }
 
     // Only sports a visitor can actually book: at least one active package.
+    public List<TrainingPackage> packages(String sportIcon, String city, String sort) {
+        Comparator<TrainingPackage> order = switch (sort == null ? "" : sort) {
+            case "durasi" -> Comparator.comparing(TrainingPackage::durationMinutes);
+            case "rating" ->
+                Comparator.comparing((TrainingPackage p) ->
+                                p.coach().rating() == null ? 0 : p.coach().rating())
+                        .reversed();
+            default -> Comparator.comparing(TrainingPackage::price);
+        };
+        return all().stream()
+                .filter(p -> sportIcon == null
+                        || sportIcon.isBlank()
+                        || sportIcon.equals(p.sport().icon()))
+                .filter(p ->
+                        city == null || city.isBlank() || city.equals(p.venue().city()))
+                .sorted(order)
+                .toList();
+    }
+
+    public List<String> cities() {
+        return all().stream()
+                .map(p -> p.venue().city())
+                .filter(city -> city != null && !city.isBlank())
+                .distinct()
+                .sorted()
+                .toList();
+    }
+
+    public TrainingPackage packageById(Long packageId) {
+        return Json.first(
+                mapper, backend.get("/package/getById/" + packageId), "trainingPackage", TrainingPackage.class);
+    }
+
+    private List<TrainingPackage> all() {
+        return Json.list(
+                mapper, backend.get("/package/getAll?activeOnly=true"), "trainingPackage", TrainingPackage.class);
+    }
+
     public List<SportCard> sportCards() {
         JsonNode sports = backend.get("/sport/getAll").path("sport");
         JsonNode packages = backend.get("/package/getAll?activeOnly=true").path("trainingPackage");

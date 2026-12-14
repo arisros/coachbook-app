@@ -6,7 +6,9 @@ import com.coachbook.frontend.master.Json;
 import com.coachbook.frontend.transaction.PaymentEventView;
 import com.coachbook.frontend.transaction.PaymentView;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -31,7 +33,7 @@ public class PaymentProcess {
                         q,
                         p.paymentNumber(),
                         p.booking().bookingNumber(),
-                        p.booking().customer().customerName()))
+                        p.booking().customerName()))
                 .toList();
     }
 
@@ -48,6 +50,16 @@ public class PaymentProcess {
     public List<PaymentEventView> events(Long paymentId) {
         return Json.list(
                 mapper, backend.get("/payment/" + paymentId + "/events"), "paymentEvent", PaymentEventView.class);
+    }
+
+    // Pay a booking: the backend returns the payment that is still open, or starts a new attempt after a failed one.
+    public PaymentView pay(Long bookingId, String method) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("booking", Map.of("bookingId", bookingId));
+        if (method != null && !method.isBlank()) {
+            body.put("method", method);
+        }
+        return Json.first(mapper, backend.post("/payment/add", body), "payment", PaymentView.class);
     }
 
     // Asks mockpay directly, for a payment whose webhook never arrived.

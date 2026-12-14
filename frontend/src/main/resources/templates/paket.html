@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('CoachBook: paket')}"></head>
+<body th:attr="data-sport=${#strings.isEmpty(sport)} ? 'surf' : ${sport}">
+  <th:block th:replace="~{fragments/icons :: icons}"></th:block>
+  <header th:replace="~{fragments/layout :: topbar}"></header>
+  <section class="band head on-dark">
+    <div class="inner">
+      <h1 class="display" th:text="${#strings.isEmpty(sport)} ? 'Semua paket' : 'Paket ' + ${sport}">Semua paket</h1>
+      <p th:text="${packages.size()} + ' paket aktif di ' + ${venueCount} + ' tempat latihan'">3 paket aktif di 2 tempat latihan</p>
+      <div class="modes" role="group" aria-label="Pilih olahraga">
+        <a th:href="@{/paket}" th:attr="aria-current=${#strings.isEmpty(sport)} ? 'true'">Semua</a>
+        <a th:each="key : ${ {'surf','skate','soccer','swim'} }" th:href="@{/paket(sport=${key},city=${city},sort=${sort})}" th:attr="aria-current=${key == sport} ? 'true'"><svg class="icon"><use th:href="'#i-' + ${key}"/></svg><span th:text="${key}">surf</span></a>
+      </div>
+    </div>
+  </section>
+  <main class="page">
+    <p th:replace="~{fragments/layout :: backendError}"></p>
+    <form class="filters" th:action="@{/paket}" method="get">
+      <input type="hidden" name="sport" th:value="${sport}">
+      <div class="field"><label for="city">Kota</label>
+        <select id="city" name="city" class="input" onchange="this.form.submit()">
+          <option value="">Semua kota</option>
+          <option th:each="c : ${cities}" th:value="${c}" th:text="${c}" th:selected="${c == city}">Badung</option>
+        </select></div>
+      <div class="field"><label for="sort">Urutkan</label>
+        <select id="sort" name="sort" class="input" onchange="this.form.submit()">
+          <option value="harga" th:selected="${sort == 'harga'}">Harga terendah</option>
+          <option value="durasi" th:selected="${sort == 'durasi'}">Durasi terpendek</option>
+          <option value="rating" th:selected="${sort == 'rating'}">Rating coach</option>
+        </select></div>
+      <noscript><button class="btn btn-secondary" type="submit">Terapkan</button></noscript>
+    </form>
+    <div class="grid">
+      <article class="pkg card" th:each="p : ${packages}" th:attr="data-sport=${p.sport.icon}">
+        <div class="top"><h2 th:text="${p.packageName}">Surfing pemula</h2><span class="sticker" th:classappend="${p.sport.icon}"><svg class="icon"><use th:href="'#i-' + ${p.sport.icon}"/></svg><span th:text="${p.sport.sportName}">Surf</span></span></div>
+        <dl>
+          <dt>Coach</dt><dd th:text="${p.coach.coachName} + (${p.coach.rating} != null ? ', rating ' + ${#numbers.formatDecimal(p.coach.rating, 1, 1)} : '')">Coach Made, rating 4,9</dd>
+          <dt>Tempat</dt><dd th:text="${p.venue.venueName} + (${p.venue.city} != null ? ', ' + ${p.venue.city} : '')">Pantai Batu Bolong</dd>
+          <dt>Durasi</dt><dd th:text="${p.durationMinutes} + ' menit'">90 menit</dd>
+          <dt>Peserta</dt><dd th:text="'maksimal ' + ${p.maxParticipants} + ' orang'">maksimal 2 orang</dd>
+        </dl>
+        <div class="foot">
+          <span class="price"><span th:text="${@fmt.rupiah(p.price)}">Rp350.000</span> <small>per sesi</small></span>
+          <a th:if="${me == null or me.role == 'CUSTOMER'}" class="btn btn-primary" th:href="@{/me/booking/baru(packageId=${p.packageId})}">Pesan</a>
+        </div>
+      </article>
+      <p class="note" th:if="${packages.isEmpty()}">Belum ada paket yang cocok dengan pilihanmu.</p>
+    </div>
+  </main>
+</body>
+</html>

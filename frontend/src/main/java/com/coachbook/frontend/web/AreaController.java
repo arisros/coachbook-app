@@ -16,12 +16,6 @@ public class AreaController {
         this.dashboardProcess = dashboardProcess;
     }
 
-    @GetMapping("/me/booking")
-    public String customerHome(Model model) {
-        addOwnBookings(model);
-        return "me/booking";
-    }
-
     @GetMapping("/coach/jadwal")
     public String coachHome(Model model) {
         model.addAttribute("menu", Menus.coach());

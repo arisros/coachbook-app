@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('CoachBook: tagihan booking')}"></head>
+<body th:attr="data-sport=${sport}">
+  <th:block th:replace="~{fragments/icons :: icons}"></th:block>
+  <header th:replace="~{fragments/layout :: topbar}"></header>
+  <main class="page">
+    <div class="wrap">
+      <th:block th:replace="~{fragments/admin :: messages}"></th:block>
+      <article class="bill card">
+        <div class="head band on-dark">
+          <div class="no" th:text="${booking.bookingNumber}">BKG-20270110-0001</div>
+          <h1 class="display" th:text="${booking.isPending()} ? 'Tagihan booking' : 'Booking'">Tagihan booking</h1>
+          <span class="status" th:classappend="${booking.statusLabel.css}" th:text="${booking.statusLabel.text}">Menunggu bayar</span>
+        </div>
+        <div class="body">
+          <div class="clock" th:if="${open != null and booking.isPending()}">
+            <span>Bayar sebelum <b style="font-size:1rem;font-stretch:100%" th:text="${#strings.substring(open.expiresAt, 11, 16)}">14:47</b>, atau slot dibuka untuk orang lain</span>
+            <b data-seconds-left th:attr="data-seconds-left=${secondsLeft}">15:00</b>
+          </div>
+          <p class="note error-box" th:if="${booking.status == 'EXPIRED'}">Waktu pembayaran habis dan slotnya sudah dibuka lagi. Buat booking baru dari daftar paket.</p>
+          <p class="note error-box" th:if="${booking.status == 'CANCELLED'}">Booking ini dibatalkan<span th:if="${booking.cancelledReason}" th:text="': ' + ${booking.cancelledReason}"></span>.</p>
+
+          <dl class="lines">
+            <dt>Paket</dt><dd th:text="${booking.trainingPackage.packageName}">Surfing pemula</dd>
+            <dt>Coach</dt><dd th:text="${booking.coach.coachName}">Coach Made</dd>
+            <dt>Tempat</dt><dd th:text="${booking.venue.venueName} + (${booking.venue.city} != null ? ', ' + ${booking.venue.city} : '')">Pantai Batu Bolong, Badung</dd>
+            <dt>Jadwal</dt><dd th:text="${@fmt.date(booking.bookingDate)} + ', ' + ${@fmt.range(booking.startTime, booking.endTime)}">Sab, 10 Jan 2027, 07:00 sampai 08:30</dd>
+            <dt>Peserta</dt><dd th:text="${booking.participants} + ' orang'">1 orang</dd>
+            <dt th:if="${booking.notes}">Catatan</dt><dd th:if="${booking.notes}" th:text="${booking.notes}">catatan</dd>
+          </dl>
+          <div class="total"><span>Total</span><span class="price" th:text="${@fmt.rupiah(booking.totalPrice)}">Rp350.000</span></div>
+
+          <th:block th:if="${booking.isPending()}">
+            <a th:if="${open != null and open.checkoutUrl != null}" class="btn btn-primary btn-block" th:href="${open.checkoutUrl}">Bayar di MockPay</a>
+            <form th:if="${open == null}" th:action="@{/me/booking/{id}/bayar(id=${booking.bookingId})}" method="post">
+              <fieldset class="methods">
+                <legend style="font-weight:700;margin-bottom:.5rem">Metode pembayaran</legend>
+                <label><input type="radio" name="method" value="QRIS" checked><span>QRIS</span></label>
+                <label><input type="radio" name="method" value="VA"><span>Virtual account</span></label>
+                <label><input type="radio" name="method" value="EWALLET"><span>E-wallet</span></label>
+              </fieldset>
+              <button class="btn btn-primary btn-block" type="submit" th:disabled="${attempts >= 3}">Bayar di MockPay</button>
+              <p class="muted" style="text-align:center;font-size:.85rem" th:if="${attempts >= 3}">Sudah 3 kali mencoba. Buat booking baru.</p>
+            </form>
+            <form th:if="${open != null and open.checkoutUrl == null}" th:action="@{/me/booking/{id}/bayar(id=${booking.bookingId})}" method="post" style="margin-top:.6rem">
+              <p class="muted" style="font-size:.9rem">Halaman bayar belum siap.</p>
+              <button class="btn btn-primary btn-block" type="submit">Coba lagi</button>
+            </form>
+            <form th:if="${open != null}" th:action="@{/me/booking/{id}/cek(id=${booking.bookingId})}" method="post" style="text-align:center;margin-top:.6rem">
+              <input type="hidden" name="paymentId" th:value="${open.paymentId}">
+              <button class="btn btn-ghost" type="submit">Sudah bayar tapi belum terkonfirmasi? Cek status</button>
+            </form>
+            <form th:action="@{/me/booking/{id}/batal(id=${booking.bookingId})}" method="post" style="text-align:center;margin-top:.4rem">
+              <button class="btn btn-ghost" type="submit">Batalkan booking</button>
+            </form>
+          </th:block>
+
+          <p class="note" th:if="${booking.isConfirmed()}">Pembayaran diterima. Tunjukkan nomor <b th:text="${booking.bookingNumber}">BKG</b> ke coach saat datang.</p>
+
+          <ol class="timeline" aria-label="Status booking" th:if="${booking.status == 'PENDING_PAYMENT' or booking.status == 'CONFIRMED' or booking.status == 'COMPLETED'}">
+            <li class="done">Booking dibuat</li>
+            <li th:classappend="${booking.isPending()} ? 'now' : 'done'">Menunggu bayar</li>
+            <li th:classappend="${booking.isConfirmed()} ? 'now' : (${booking.status == 'COMPLETED'} ? 'done' : '')">Terkonfirmasi</li>
+            <li th:classappend="${booking.status == 'COMPLETED'} ? 'now'">Selesai latihan</li>
+          </ol>
+        </div>
+      </article>
+      <p style="margin-top:1rem"><a class="btn btn-secondary" th:href="@{/me/booking}">Booking saya</a></p>
+    </div>
+  </main>
+  <script th:src="@{/js/countdown.js}"></script>
+</body>
+</html>

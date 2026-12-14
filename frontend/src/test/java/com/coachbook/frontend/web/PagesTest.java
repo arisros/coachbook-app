@@ -57,7 +57,15 @@ class PagesTest {
         when(backend.get("/customer/getAll")).thenReturn(read("{\"customer\":[{},{},{},{},{}]}"));
         when(backend.get("/package/getAll")).thenReturn(read("{\"trainingPackage\":[{},{}]}"));
         when(backend.get("/booking/getAll"))
-                .thenReturn(read("{\"booking\":[{\"status\":\"PENDING_PAYMENT\"},{\"status\":\"CONFIRMED\"}]}"));
+                .thenReturn(read("{\"booking\":["
+                        + "{\"bookingId\":1,\"bookingNumber\":\"BKG-20270109-0001\",\"bookingDate\":\"2027-01-09\","
+                        + "\"startTime\":\"07:00\",\"endTime\":\"08:30\",\"status\":\"PENDING_PAYMENT\","
+                        + "\"trainingPackage\":{\"packageId\":1,\"packageName\":\"Surfing pemula\"},"
+                        + "\"coach\":{\"coachName\":\"Coach Made\"},\"venue\":{\"venueName\":\"Pantai\"}},"
+                        + "{\"bookingId\":2,\"bookingNumber\":\"BKG-20270110-0002\",\"bookingDate\":\"2027-01-10\","
+                        + "\"startTime\":\"09:00\",\"endTime\":\"10:00\",\"status\":\"CONFIRMED\","
+                        + "\"trainingPackage\":{\"packageId\":4,\"packageName\":\"Skateboard dasar\"},"
+                        + "\"coach\":{\"coachName\":\"Coach Dimas\"},\"venue\":{\"venueName\":\"Skatepark\"}}]}"));
         when(backend.get("/payment/getAll?status=REFUND_DUE")).thenReturn(read("{\"payment\":[{}]}"));
     }
 

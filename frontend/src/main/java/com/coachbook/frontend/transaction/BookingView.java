@@ -23,6 +23,10 @@ public record BookingView(
         String notes,
         String cancelledReason) {
 
+    public String customerName() {
+        return customer == null ? null : customer.customerName();
+    }
+
     public StatusLabel.Label statusLabel() {
         return StatusLabel.booking(status);
     }
@@ -42,6 +46,12 @@ public record BookingView(
 
     public boolean canCancel() {
         return isPending() || isConfirmed();
+    }
+
+    public String sportIcon() {
+        return trainingPackage == null || trainingPackage.sport() == null
+                ? "skate"
+                : trainingPackage.sport().icon();
     }
 
     public boolean canMove() {
