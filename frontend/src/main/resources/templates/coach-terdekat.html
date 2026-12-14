@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('CoachBook: coach terdekat')}">
+</head>
+<body data-sport="soccer">
+  <th:block th:replace="~{fragments/icons :: icons}"></th:block>
+  <header th:replace="~{fragments/layout :: topbar}"></header>
+  <main class="page">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+    <div class="page-head"><div><h1 class="display">Coach terdekat</h1><p>Pilih tempat yang paling dekat dengan kamu, CoachBook urutkan coach berdasarkan jarak.</p></div></div>
+    <th:block th:replace="~{fragments/admin :: messages}"></th:block>
+    <form class="search" th:action="@{/coach-terdekat}" method="get">
+      <div th:replace="~{fragments/admin :: picker('Dari tempat', 'venueLabel', 'venueId', ${venueLabel}, ${venueId}, ${venues}, true)}"></div>
+      <div class="field"><label for="sportId">Olahraga</label>
+        <select id="sportId" name="sportId" class="input">
+          <option value="">Semua olahraga</option>
+          <option th:each="s : ${sports}" th:value="${s.sportId}" th:text="${s.sportName}" th:selected="${s.sportId == sportId}">Surfing</option>
+        </select></div>
+      <button class="btn btn-primary" type="submit">Cari</button>
+    </form>
+    <p class="note" th:if="${venueId == null}">Pilih tempat awal untuk melihat coach yang paling dekat. Hanya lapangan yang sudah punya koordinat yang bisa dipilih.</p>
+    <div class="nearby" th:if="${rows != null}">
+      <div class="list">
+        <article class="coachrow card" th:each="row, it : ${rows}" th:classappend="${row.distanceKm < 0.05} ? 'near'">
+          <div class="rank" th:text="${it.count}">1</div>
+          <div>
+            <h3 th:text="${row.coach.coachName}">Coach Bayu</h3>
+            <p th:text="${row.trainingPackage.packageName} + ', ' + ${row.trainingPackage.venue.venueName}">Minisoccer taktik, Arena Kemang</p>
+            <p><a th:if="${me == null or me.role == 'CUSTOMER'}" th:href="@{/me/booking/baru(packageId=${row.trainingPackage.packageId})}">Pesan paket ini</a></p>
+          </div>
+          <div class="km"><b th:text="${row.distanceKm < 0.05} ? '0 km' : ${#numbers.formatDecimal(row.distanceKm, 1, 'POINT', 1, 'COMMA')} + ' km'">14,2 km</b><small th:text="${row.distanceKm < 0.05} ? 'di tempat ini' : 'dari ' + ${origin.venueName}">dari Arena Kemang</small></div>
+        </article>
+        <p class="note" th:if="${rows.isEmpty()}">Belum ada coach dengan paket aktif untuk pilihan ini.</p>
+        <p class="note" style="margin:0" th:unless="${rows.isEmpty()}">Jarak garis lurus. Hanya coach yang punya paket aktif yang ditampilkan.</p>
+      </div>
+      <div id="map" class="card" role="img" aria-label="Peta posisi tempat latihan" th:attr="data-points=${mapJson}">Memuat peta</div>
+    </div>
+  </main>
+  <th:block th:replace="~{fragments/admin :: pickerScript}"></th:block>
+  <script th:if="${rows != null}" src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script th:if="${rows != null}" th:src="@{/js/nearest-map.js}"></script>
+</body>
+</html>

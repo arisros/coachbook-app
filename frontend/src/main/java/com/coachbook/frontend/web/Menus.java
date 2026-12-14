@@ -40,7 +40,7 @@ public final class Menus {
     public static List<Item> topbar() {
         return List.of(
                 new Item("packages", "Paket", "i-box", "/paket", true),
-                new Item("nearest", "Coach terdekat", "i-pin", "/coach-terdekat", false),
+                new Item("nearest", "Coach terdekat", "i-pin", "/coach-terdekat", true),
                 new Item("bookings", "Booking saya", "i-ticket", "/me/booking", true));
     }
 }

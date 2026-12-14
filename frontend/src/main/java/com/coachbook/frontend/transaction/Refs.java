@@ -7,7 +7,7 @@ public final class Refs {
 
     public record SportRef(Long sportId, String sportName, String icon) {}
 
-    public record VenueRef(Long venueId, String venueName, String city) {}
+    public record VenueRef(Long venueId, String venueName, String city, Double latitude, Double longitude) {}
 
     public record CustomerRef(Long customerId, String customerNumber, String customerName) {}
 

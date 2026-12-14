@@ -229,3 +229,22 @@ ol.timeline li.now { border-color: var(--accent); color: var(--ink); font-weight
 .avail li:last-child { border: 0; }
 .cols.week { grid-template-columns: 1fr 18rem; }
 @media (max-width: 1100px) { .days { grid-template-columns: repeat(4, 1fr); } .session { grid-template-columns: 1fr; } }
+
+/* nearest coach */
+.search { display: flex; gap: .8rem; align-items: end; flex-wrap: wrap; margin-bottom: 1.2rem; }
+.search .field { margin: 0; min-width: 16rem; }
+.nearby { display: grid; grid-template-columns: 24rem 1fr; gap: 1.2rem; align-items: start; }
+.nearby .list { display: grid; gap: .7rem; }
+.coachrow { display: grid; grid-template-columns: 2.2rem 1fr auto; gap: .8rem; align-items: center; padding: .8rem 1rem; }
+.coachrow .rank { font-weight: 900; font-stretch: 125%; font-size: 1.3rem; }
+.coachrow h3 { margin: 0; font-size: 1.05rem; }
+.coachrow p { margin: 0; color: var(--muted); font-size: .88rem; }
+.coachrow .km { text-align: right; }
+.coachrow .km b { display: block; font-weight: 900; font-stretch: 112%; font-size: 1.1rem; }
+.coachrow .km small { color: var(--muted); font-size: .75rem; }
+.coachrow.near { background: var(--accent); }
+.coachrow.near p, .coachrow.near .km small { color: var(--ink); }
+#map { height: 30rem; background: var(--concrete); display: grid; place-items: center; color: var(--muted); }
+.pin { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--ink); background: var(--paper); color: var(--ink); font: 900 .85rem var(--font); box-shadow: 2px 2px 0 var(--ink); }
+.pin.origin { background: var(--ink); width: 18px; height: 18px; margin: 6px; box-shadow: 0 0 0 4px var(--accent); }
+@media (max-width: 960px) { .nearby { grid-template-columns: 1fr; } }
