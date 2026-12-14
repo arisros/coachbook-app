@@ -125,3 +125,10 @@ textarea.input { resize: vertical; }
 .payload { font: 500 .8rem ui-monospace, Menlo, monospace; background: var(--concrete); padding: .5rem; overflow-x: auto; margin: .4rem 0 0; }
 .modes a { color: var(--paper); }
 .price { font-variant-numeric: tabular-nums; }
+
+/* Body text one step wider than normal so it sits next to the expanded display headings. The font shorthand in
+   coachbook.css resets font-stretch on controls, so they are listed here, after it. */
+:root { --stretch: 108%; }
+body { font-stretch: var(--stretch); }
+button, input, select, textarea, .btn, .google, .modes a, .modes button, .pick button, .side-logout button, .status, .sticker { font-stretch: var(--stretch); }
+.hero p { color: #d6d6d1; }

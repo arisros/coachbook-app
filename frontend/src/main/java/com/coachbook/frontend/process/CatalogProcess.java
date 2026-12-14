@@ -20,6 +20,7 @@ public class CatalogProcess {
         this.backend = backend;
     }
 
+    // Only sports a visitor can actually book: at least one active package.
     public List<SportCard> sportCards() {
         JsonNode sports = backend.get("/sport/getAll").path("sport");
         JsonNode packages = backend.get("/package/getAll?activeOnly=true").path("trainingPackage");
@@ -36,6 +37,9 @@ public class CatalogProcess {
                     count++;
                     coaches.add(trainingPackage.path("coach").path("coachId").asLong());
                 }
+            }
+            if (count == 0) {
+                continue;
             }
             cards.add(new SportCard(
                     sportId,
