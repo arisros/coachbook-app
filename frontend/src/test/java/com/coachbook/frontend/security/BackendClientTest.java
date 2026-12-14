@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.coachbook.frontend.FrontendProperties;
 import com.coachbook.frontend.backend.BackendClient;
 import com.coachbook.frontend.backend.BackendException;
+import com.coachbook.frontend.backend.BackendPath;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
@@ -28,6 +29,7 @@ class BackendClientTest {
 
     private HttpServer server;
     private final AtomicReference<String> authorization = new AtomicReference<>();
+    private final AtomicReference<String> requestUri = new AtomicReference<>();
     private int status = 200;
     private String answer = "{}";
     private BackendClient client;
@@ -37,6 +39,8 @@ class BackendClientTest {
         server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.createContext("/", exchange -> {
             authorization.set(exchange.getRequestHeaders().getFirst("Authorization"));
+            requestUri.set(exchange.getRequestURI().getRawPath() + "?"
+                    + exchange.getRequestURI().getRawQuery());
             byte[] body = answer.getBytes(StandardCharsets.UTF_8);
             exchange.getResponseHeaders().add("Content-Type", "application/json");
             exchange.sendResponseHeaders(status, body.length);
@@ -98,6 +102,15 @@ class BackendClientTest {
 
         assertEquals("SYSTEM", sentToken().getClaimAsString("role"));
         assertEquals(new Identity("COACH", "made@example.com", "Coach Made", null, 1L), identity);
+    }
+
+    @Test
+    void testAnEncodedPathIsNotEncodedAgain() {
+        String path = BackendPath.of("/booking/updateStatus/5", "status", "CANCELLED", "reason", "a & b%", "gone", " ");
+
+        client.put(path, null);
+
+        assertEquals("/booking/updateStatus/5?status=CANCELLED&reason=a%20%26%20b%25", requestUri.get());
     }
 
     @Test

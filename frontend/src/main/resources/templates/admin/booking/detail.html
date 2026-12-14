@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin CoachBook: detail booking')}"></head>
+<body data-sport="skate">
+  <th:block th:replace="~{fragments/icons :: icons}"></th:block>
+  <div class="shell">
+    <aside th:replace="~{fragments/layout :: sidebar(${menu}, ${page})}"></aside>
+    <div class="main">
+      <header class="band on-dark"><div class="row"><div><h1 class="display" th:text="${booking.bookingNumber}">BKG-20270110-0001</h1><p><span th:text="${booking.customer.customerName}">Raka</span>, <span th:text="${booking.trainingPackage.packageName}">Surfing pemula</span></p></div><span class="status" th:classappend="${booking.statusLabel.css}" th:text="${booking.statusLabel.text}">Terkonfirmasi</span></div></header>
+      <div class="content stack">
+        <th:block th:replace="~{fragments/admin :: messages}"></th:block>
+        <div class="cols">
+          <section class="card card-pad">
+            <h2 class="display">Sesi</h2>
+            <dl class="facts">
+              <dt>Pelanggan</dt><dd th:text="${booking.customer.customerName} + ' (' + ${booking.customer.customerNumber} + ')'">Raka</dd>
+              <dt>Paket</dt><dd th:text="${booking.trainingPackage.packageName}">Surfing pemula</dd>
+              <dt>Coach</dt><dd th:text="${booking.coach.coachName}">Coach Made</dd>
+              <dt>Lapangan</dt><dd th:text="${booking.venue.venueName}">Pantai Batu Bolong</dd>
+              <dt>Tanggal</dt><dd th:text="${booking.bookingDate}">2027-01-10</dd>
+              <dt>Jam</dt><dd th:text="${booking.startTime} + ' sampai ' + ${booking.endTime} + ' (' + ${booking.durationMinutes} + ' menit)'">07:00 sampai 08:30</dd>
+              <dt>Peserta</dt><dd th:text="${booking.participants}">1</dd>
+              <dt>Total</dt><dd class="price" th:text="'Rp' + ${#numbers.formatInteger(booking.totalPrice, 1, 'POINT')}">Rp350.000</dd>
+              <dt th:if="${booking.notes}">Catatan</dt><dd th:if="${booking.notes}" th:text="${booking.notes}">catatan</dd>
+              <dt th:if="${booking.cancelledReason}">Alasan batal</dt><dd th:if="${booking.cancelledReason}" th:text="${booking.cancelledReason}">alasan</dd>
+            </dl>
+          </section>
+          <section class="stack">
+            <form class="card card-pad" th:if="${booking.canMove()}" th:action="@{/admin/booking/{id}/pindah(id=${booking.bookingId})}" method="post">
+              <h2 class="display">Pindah jadwal</h2>
+              <div class="row-2">
+                <div class="field"><label for="date">Tanggal</label><input id="date" name="date" class="input" type="date" required th:value="${booking.bookingDate}"></div>
+                <div class="field"><label for="startTime">Jam mulai</label><input id="startTime" name="startTime" class="input" type="time" step="1800" required th:value="${booking.startTime}"></div>
+              </div>
+              <div class="row-2">
+                <div class="field"><label for="participants">Peserta</label><input id="participants" name="participants" class="input" type="number" min="1" required th:value="${booking.participants}"></div>
+                <div class="field"><label for="notes">Catatan</label><input id="notes" name="notes" class="input" maxlength="500" th:value="${booking.notes}"></div>
+              </div>
+              <button class="btn btn-primary" type="submit">Simpan jadwal</button>
+            </form>
+            <div class="card card-pad" th:if="${booking.canCancel() or booking.isConfirmed()}">
+              <h2 class="display">Status</h2>
+              <form class="inline-form" th:if="${booking.canCancel()}" th:action="@{/admin/booking/{id}/status(id=${booking.bookingId})}" method="post">
+                <input type="hidden" name="status" value="CANCELLED">
+                <div class="field"><label for="reason">Alasan batal</label><input id="reason" name="reason" class="input" maxlength="255"></div>
+                <button class="btn btn-secondary" type="submit">Batalkan booking</button>
+              </form>
+              <form class="inline-form" th:if="${booking.isConfirmed()}" style="margin-top:.8rem" th:action="@{/admin/booking/{id}/status(id=${booking.bookingId})}" method="post">
+                <input type="hidden" name="status" value="COMPLETED">
+                <button class="btn btn-secondary" type="submit">Tandai selesai</button>
+                <span class="hint">Hanya bisa setelah jam mulai.</span>
+              </form>
+            </div>
+          </section>
+        </div>
+
+        <section class="card card-pad">
+          <h2 class="display">Pembayaran</h2>
+          <table class="table">
+            <thead><tr><th>Nomor</th><th>Nominal</th><th>Metode</th><th>Status</th><th>Berlaku sampai</th><th>Aksi</th></tr></thead>
+            <tbody>
+              <tr th:each="p : ${payments}">
+                <td th:text="${p.paymentNumber}">PAY-20261215-0001</td>
+                <td class="price" th:text="'Rp' + ${#numbers.formatInteger(p.amount, 1, 'POINT')}">Rp350.000</td>
+                <td th:text="${p.method}">QRIS</td>
+                <td><span class="status" th:classappend="${p.statusLabel.css}" th:text="${p.statusLabel.text}">Dibayar</span></td>
+                <td th:text="${#strings.replace(p.expiresAt, 'T', ' ')}">2026-12-15 10:15:00</td>
+                <td><div class="actions">
+                  <a class="btn btn-secondary" th:href="@{/admin/pembayaran/{id}(id=${p.paymentId})}">Detail</a>
+                  <a class="btn btn-secondary" th:if="${p.isOpen() and p.checkoutUrl != null}" th:href="${p.checkoutUrl}" target="_blank" rel="noopener">Halaman bayar</a>
+                </div></td>
+              </tr>
+              <tr th:if="${payments.isEmpty()}"><td colspan="6" class="muted">Belum ada pembayaran.</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <div class="form-foot" style="justify-content:space-between">
+          <a class="btn btn-secondary" th:href="@{/admin/booking}">Kembali ke daftar</a>
+          <button th:if="${booking.canDelete()}" class="btn btn-danger-fill" type="button" th:attr="data-delete-url=@{/admin/booking/{id}/hapus(id=${booking.bookingId})},data-delete-name=${booking.bookingNumber + ', ' + booking.customer.customerName}">Hapus booking</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <dialog th:replace="~{fragments/admin :: deleteDialog}"></dialog>
+  <th:block th:replace="~{fragments/admin :: scripts}"></th:block>
+</body>
+</html>

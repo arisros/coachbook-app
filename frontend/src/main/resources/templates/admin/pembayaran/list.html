@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin CoachBook: pembayaran')}"></head>
+<body data-sport="swim">
+  <th:block th:replace="~{fragments/icons :: icons}"></th:block>
+  <div class="shell">
+    <aside th:replace="~{fragments/layout :: sidebar(${menu}, ${page})}"></aside>
+    <div class="main">
+      <header class="band on-dark"><div class="row"><div><h1 class="display">Pembayaran</h1><p>Transaksi 3: tagihan dan hasilnya dari mockpay. Payment hanya berubah lewat hasil dari gateway.</p></div></div></header>
+      <div class="content">
+        <th:block th:replace="~{fragments/admin :: messages}"></th:block>
+        <form class="toolbar" th:action="@{/admin/pembayaran}" method="get">
+          <div class="field"><label for="status">Status</label>
+            <select id="status" name="status" class="input">
+              <option value="">Semua status</option>
+              <option th:each="s : ${ {'PENDING','PAID','FAILED','EXPIRED','REFUND_DUE'} }" th:value="${s}" th:selected="${s == status}" th:text="${s == 'PENDING' ? 'Menunggu' : s == 'PAID' ? 'Dibayar' : s == 'FAILED' ? 'Gagal' : s == 'EXPIRED' ? 'Kedaluwarsa' : 'Perlu refund'}">Semua</option>
+            </select></div>
+          <div class="field"><label for="q">Cari</label><input id="q" name="q" class="input" placeholder="Nomor payment, booking, atau pelanggan" th:value="${q}"></div>
+          <button class="btn btn-secondary" type="submit">Cari</button>
+        </form>
+        <table class="table">
+          <thead><tr><th>Nomor</th><th>Booking</th><th>Pelanggan</th><th>Nominal</th><th>Metode</th><th>Status</th><th>Aksi</th></tr></thead>
+          <tbody>
+            <tr th:each="p : ${rows}">
+              <td th:text="${p.paymentNumber}">PAY-20261215-0001</td>
+              <td><a th:href="@{/admin/booking/{id}(id=${p.booking.bookingId})}" th:text="${p.booking.bookingNumber}">BKG-20270110-0001</a></td>
+              <td th:text="${p.booking.customer.customerName}">Raka Pratama</td>
+              <td class="price" th:text="'Rp' + ${#numbers.formatInteger(p.amount, 1, 'POINT')}">Rp350.000</td>
+              <td th:text="${p.method}">QRIS</td>
+              <td><span class="status" th:classappend="${p.statusLabel.css}" th:text="${p.statusLabel.text}">Dibayar</span></td>
+              <td><div class="actions"><a class="btn btn-secondary" th:href="@{/admin/pembayaran/{id}(id=${p.paymentId})}">Detail</a></div></td>
+            </tr>
+            <tr th:if="${rows.isEmpty()}"><td colspan="7" class="muted">Belum ada pembayaran yang cocok.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

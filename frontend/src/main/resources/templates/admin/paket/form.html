@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin CoachBook: form paket')}"></head>
+<body data-sport="surf">
+  <th:block th:replace="~{fragments/icons :: icons}"></th:block>
+  <div class="shell">
+    <aside th:replace="~{fragments/layout :: sidebar(${menu}, ${page})}"></aside>
+    <div class="main">
+      <header class="band on-dark"><div class="row"><div><h1 class="display" th:text="${form.packageId == null} ? 'Tambah paket' : 'Edit paket'">Edit paket</h1><p th:text="${form.packageName}">Surfing pemula</p></div></div></header>
+      <form class="content" th:action="@{/admin/paket/simpan}" method="post">
+        <th:block th:replace="~{fragments/admin :: messages}"></th:block>
+        <input type="hidden" name="packageId" th:value="${form.packageId}">
+        <section class="card card-pad" style="max-width:40rem">
+          <h2 class="display">Isi paket</h2>
+          <div th:replace="~{fragments/admin :: picker('Coach', 'coachLabel', 'coachId', ${form.coachLabel}, ${form.coachId}, ${coaches}, true)}"></div>
+          <div th:replace="~{fragments/admin :: picker('Olahraga', 'sportLabel', 'sportId', ${form.sportLabel}, ${form.sportId}, ${sports}, true)}"></div>
+          <div th:replace="~{fragments/admin :: picker('Lapangan', 'venueLabel', 'venueId', ${form.venueLabel}, ${form.venueId}, ${venues}, true)}"></div>
+          <div class="field"><label for="packageName">Nama paket</label><input id="packageName" name="packageName" class="input" required maxlength="100" placeholder="Contoh: Surfing anak" th:value="${form.packageName}"></div>
+          <div class="row-2">
+            <div class="field"><label for="durationMinutes">Durasi (menit)</label><input id="durationMinutes" name="durationMinutes" class="input" type="number" min="30" max="240" step="15" required th:value="${form.durationMinutes}"><span class="hint">30 sampai 240, kelipatan 15.</span></div>
+            <div class="field"><label for="maxParticipants">Maksimal peserta</label><input id="maxParticipants" name="maxParticipants" class="input" type="number" min="1" required th:value="${form.maxParticipants}"><span class="hint">Tidak boleh melebihi batas pemain olahraganya.</span></div>
+          </div>
+          <div class="field"><label for="price">Harga per sesi (Rp)</label><input id="price" name="price" class="input" type="number" min="1" step="1" required inputmode="numeric" th:value="${form.price}"></div>
+          <label class="toggle"><input type="checkbox" name="active" value="true" th:checked="${form.active}"> Aktif, bisa dibooking</label>
+        </section>
+        <div class="form-foot" style="max-width:40rem"><a class="btn btn-secondary" th:href="@{/admin/paket}">Batal</a><button class="btn btn-primary" type="submit">Simpan paket</button></div>
+      </form>
+    </div>
+  </div>
+  <th:block th:replace="~{fragments/admin :: pickerScript}"></th:block>
+</body>
+</html>

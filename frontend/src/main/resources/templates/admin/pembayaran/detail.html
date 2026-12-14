@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin CoachBook: detail pembayaran')}"></head>
+<body data-sport="swim">
+  <th:block th:replace="~{fragments/icons :: icons}"></th:block>
+  <div class="shell">
+    <aside th:replace="~{fragments/layout :: sidebar(${menu}, ${page})}"></aside>
+    <div class="main">
+      <header class="band on-dark"><div class="row"><div><h1 class="display" th:text="${payment.paymentNumber}">PAY-20261215-0001</h1><p>Booking <span th:text="${payment.booking.bookingNumber}">BKG-20270110-0001</span></p></div><span class="status" th:classappend="${payment.statusLabel.css}" th:text="${payment.statusLabel.text}">Dibayar</span></div></header>
+      <div class="content stack">
+        <th:block th:replace="~{fragments/admin :: messages}"></th:block>
+        <div class="cols">
+          <section class="card card-pad">
+            <h2 class="display">Tagihan</h2>
+            <dl class="facts">
+              <dt>Pelanggan</dt><dd th:text="${payment.booking.customer.customerName}">Raka</dd>
+              <dt>Booking</dt><dd><a th:href="@{/admin/booking/{id}(id=${payment.booking.bookingId})}" th:text="${payment.booking.bookingNumber}">BKG</a></dd>
+              <dt>Nominal</dt><dd class="price" th:text="'Rp' + ${#numbers.formatInteger(payment.amount, 1, 'POINT')}">Rp350.000</dd>
+              <dt>Metode</dt><dd th:text="${payment.method}">QRIS</dd>
+              <dt>ID di mockpay</dt><dd th:text="${payment.providerRef} ?: 'belum ada'">mp_abc</dd>
+              <dt>Berlaku sampai</dt><dd th:text="${#strings.replace(payment.expiresAt, 'T', ' ')}">2026-12-15 10:15:00</dd>
+              <dt th:if="${payment.paidAt}">Dibayar</dt><dd th:if="${payment.paidAt}" th:text="${#strings.replace(payment.paidAt, 'T', ' ')}">2026-12-15 10:05:00</dd>
+            </dl>
+            <p style="margin:1rem 0 0" th:if="${payment.isOpen() and payment.checkoutUrl != null}"><a class="btn btn-secondary" th:href="${payment.checkoutUrl}" target="_blank" rel="noopener">Buka halaman bayar mockpay</a></p>
+          </section>
+          <section class="card card-pad">
+            <h2 class="display">Cek status</h2>
+            <p class="muted" style="margin-top:0">Untuk pembayaran yang sudah dibayar tetapi webhook-nya tidak sampai: CoachBook bertanya langsung ke mockpay dan memproses jawabannya seperti webhook.</p>
+            <form th:action="@{/admin/pembayaran/{id}/cek(id=${payment.paymentId})}" method="post"><button class="btn btn-primary" type="submit" th:disabled="${payment.providerRef == null}">Cek status ke mockpay</button></form>
+          </section>
+        </div>
+        <section class="card card-pad">
+          <h2 class="display">Riwayat event</h2>
+          <table class="table">
+            <thead><tr><th>Diterima</th><th>Jenis</th><th>Sumber</th><th>Hasil</th><th>Event</th></tr></thead>
+            <tbody>
+              <tr th:each="e : ${events}">
+                <td th:text="${#strings.replace(e.receivedAt, 'T', ' ')}">2026-12-15 10:05:00</td>
+                <td th:text="${e.type}">payment.paid</td>
+                <td th:text="${e.source}">WEBHOOK</td>
+                <td th:text="${e.outcome}">APPLIED</td>
+                <td><span th:text="${e.eventId}">evt_1</span><details><summary>isi asli</summary><pre class="payload" th:text="${e.rawPayload}">{}</pre></details></td>
+              </tr>
+              <tr th:if="${events.isEmpty()}"><td colspan="5" class="muted">Belum ada event dari gateway.</td></tr>
+            </tbody>
+          </table>
+        </section>
+        <div class="form-foot" style="justify-content:flex-start"><a class="btn btn-secondary" th:href="@{/admin/pembayaran}">Kembali ke daftar</a></div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

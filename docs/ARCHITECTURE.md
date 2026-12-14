@@ -244,7 +244,7 @@ Setiap perubahan status penting (`booking.confirmed`, `booking.cancelled`, `book
 | Publik | `/`, `/paket`, `/coach-terdekat`, `/login` | beranda, katalog paket per olahraga (mode B+), coach terdekat dengan peta |
 | Customer | `/me/booking`, `/me/booking/baru`, `/me/booking/{id}`, `/me/profil` | booking saya (tiket), buat booking, tagihan dan status bayar, profil |
 | Coach | `/coach/jadwal`, `/coach/paket` | jadwal per hari, tandai selesai, paket milik sendiri |
-| Admin | `/admin/**` | dashboard; CRUD Sport, Venue, Coach (dengan jadwal mingguan), Customer di `/admin/sport`, `/admin/venue`, `/admin/coach`, `/admin/customer` (`/baru`, `/{id}/ubah`, `/{id}/hapus`); TrainingPackage, Booking, daftar Payment menyusul |
+| Admin | `/admin/**` | dashboard; CRUD Sport, Venue, Coach (dengan jadwal mingguan), Customer di `/admin/sport`, `/admin/venue`, `/admin/coach`, `/admin/customer` (`/baru`, `/{id}/ubah`, `/{id}/hapus`); `/admin/paket`, `/admin/booking` (+ `/baru`, `/{id}`), `/admin/pembayaran` (+ `/{id}`) |
 
 Syarat rubrik (form dengan datalist, tabel relasi, modal hapus, notifikasi) dipenuhi di area admin, persis seperti tugas Pertemuan 11 sampai 14.
 

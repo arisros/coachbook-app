@@ -22,5 +22,14 @@
 
 <th:block th:fragment="scripts"><script th:src="@{/js/admin.js}"></script></th:block>
 
+<div class="field" th:fragment="picker(label, field, idField, textValue, idValue, options, required)">
+  <label th:for="${field}" th:text="${label}">Coach</label>
+  <input th:id="${field}" th:name="${field}" class="input" autocomplete="off" th:required="${required}" th:value="${textValue}" th:attr="list=${field + '-list'},data-picker=${idField}">
+  <input type="hidden" th:id="${idField}" th:name="${idField}" th:value="${idValue}">
+  <datalist th:id="${field + '-list'}"><option th:each="o : ${options}" th:value="${o.label}" th:attr="data-id=${o.id}"></option></datalist>
+</div>
+
+<th:block th:fragment="pickerScript"><script th:src="@{/js/picker.js}"></script></th:block>
+
 </body>
 </html>

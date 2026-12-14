@@ -22,7 +22,8 @@ Aplikasi web pemesanan pelatih olahraga berbasis Spring Boot dan Thymeleaf. Proy
 | Coach terdekat (backend) | selesai |
 | Frontend: layout, login Google, peran, mode demo | selesai |
 | Frontend admin: 4 master (olahraga, lapangan, coach dengan jadwal mingguan, pelanggan) | selesai |
-| Frontend admin: paket, booking, pembayaran; area customer dan coach; peta | berikutnya |
+| Frontend admin: paket latihan, booking, pembayaran | selesai |
+| Frontend: area customer, area coach, coach terdekat dengan peta | berikutnya |
 
 ## Menjalankan
 
@@ -103,6 +104,18 @@ Pengguna memilih mode Pelanggan atau Coach dulu, lalu Google. Email admin selalu
 | `.../baru`, `.../{id}/ubah` | form; isian wajib ditandai di HTML, aturan lainnya diperiksa backend dan pesannya tampil di atas form dengan isian yang tetap terisi |
 
 Jadwal mingguan coach diisi satu baris per hari, misalnya `06:00-11:00, 15:00-18:00`, dan dikosongkan untuk hari libur. Coach disimpan lebih dulu, lalu jadwalnya; jika jadwal ditolak (misalnya bentrok) form dibuka lagi pada coach yang sudah tersimpan dengan pesan dan jam yang tadi diketik. Hapus data yang masih dipakai (olahraga, lapangan, coach, atau pelanggan dengan booking) ditolak backend dan alasannya tampil sebagai pesan.
+
+### Halaman admin transaksi
+
+| URL | Isi |
+|---|---|
+| `/admin/paket` | daftar paket dengan filter olahraga; form memakai kotak ketik dengan daftar (coach, olahraga, lapangan) yang mengirim id-nya |
+| `/admin/booking` | daftar dengan filter tanggal, status, dan pelanggan; tombol Tandai selesai dan Hapus muncul hanya jika status mengizinkan |
+| `/admin/booking/baru` | dua langkah: pilih pelanggan, paket, dan hari; lalu pilih jam dari slot kosong (jam yang terisi tidak bisa dipilih) |
+| `/admin/booking/{id}` | detail, pindah jadwal, batalkan dengan alasan, tandai selesai, hapus, dan riwayat pembayarannya |
+| `/admin/pembayaran` | daftar dengan filter status (termasuk "Perlu refund"); detail menampilkan riwayat event webhook dan cek status beserta isi aslinya, dan tombol Cek status ke mockpay |
+
+Pembayaran tidak bisa diubah atau dihapus dari sini; ia berubah hanya lewat hasil dari mockpay.
 
 ## Token dan pengujian endpoint
 

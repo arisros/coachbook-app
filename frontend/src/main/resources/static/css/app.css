@@ -105,3 +105,23 @@ tr.inactive td { color: var(--muted); }
 .days .field { margin-bottom: .6rem; }
 textarea.input { resize: vertical; }
 @media (max-width: 1100px) { .cols, .row-3 { grid-template-columns: 1fr; } }
+
+/* admin transactions */
+.slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: .5rem; border: 0; padding: 0; margin: 0 0 1rem; }
+.slots legend { font-weight: 700; margin-bottom: .4rem; }
+.slots label { display: grid; gap: .1rem; padding: .55rem .6rem; border: 2px solid var(--ink); border-radius: 4px; background: #fff; cursor: pointer; font-weight: 700; }
+.slots label small { font-weight: 500; font-size: .75rem; color: var(--muted); }
+.slots input { position: absolute; opacity: 0; }
+.slots label:has(input:checked) { background: var(--accent); box-shadow: 3px 3px 0 var(--ink); }
+.slots label:has(input:checked) small { color: var(--ink); }
+.slots label:has(input:focus-visible) { outline: 3px solid var(--ink); outline-offset: 3px; }
+.slots label:has(input:disabled) { background: var(--concrete); border-style: dashed; color: var(--muted); cursor: not-allowed; }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: .35rem 1.2rem; margin: 0; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.stack { display: grid; gap: 1.2rem; }
+.inline-form { display: flex; gap: .5rem; flex-wrap: wrap; align-items: end; }
+.inline-form .field { margin: 0; }
+.payload { font: 500 .8rem ui-monospace, Menlo, monospace; background: var(--concrete); padding: .5rem; overflow-x: auto; margin: .4rem 0 0; }
+.modes a { color: var(--paper); }
+.price { font-variant-numeric: tabular-nums; }

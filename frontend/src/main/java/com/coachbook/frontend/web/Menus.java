@@ -24,9 +24,9 @@ public final class Menus {
                 new Group(
                         "Transaksi",
                         List.of(
-                                new Item("package", "Paket latihan", "i-box", "/admin/paket", false),
-                                new Item("booking", "Booking", "i-ticket", "/admin/booking", false),
-                                new Item("payment", "Pembayaran", "i-card", "/admin/pembayaran", false))));
+                                new Item("package", "Paket latihan", "i-box", "/admin/paket", true),
+                                new Item("booking", "Booking", "i-ticket", "/admin/booking", true),
+                                new Item("payment", "Pembayaran", "i-card", "/admin/pembayaran", true))));
     }
 
     public static List<Group> coach() {

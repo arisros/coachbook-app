@@ -7,6 +7,7 @@ import com.coachbook.frontend.security.JwtIssuer;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.net.URI;
 import java.time.Duration;
 import java.util.Map;
 import org.springframework.boot.web.client.RestTemplateBuilder;
@@ -20,6 +21,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpStatusCodeException;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.web.util.UriComponentsBuilder;
 
 // The only door from the frontend to the backend: every call carries a fresh JWT built from the person in the session.
 @Component
@@ -88,8 +90,12 @@ public class BackendClient {
         headers.setBearerAuth(token);
         headers.setContentType(MediaType.APPLICATION_JSON);
         try {
+            // The path is already encoded (see BackendPath); a URI object is sent as it is.
+            URI uri = UriComponentsBuilder.fromUriString(properties.backendUrl() + path)
+                    .build(true)
+                    .toUri();
             JsonNode answer = restTemplate
-                    .exchange(properties.backendUrl() + path, method, new HttpEntity<>(body, headers), JsonNode.class)
+                    .exchange(uri, method, new HttpEntity<>(body, headers), JsonNode.class)
                     .getBody();
             return answer == null ? objectMapper.createObjectNode() : answer;
         } catch (HttpStatusCodeException e) {
