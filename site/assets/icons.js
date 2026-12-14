@@ -1,0 +1,13 @@
+// Inlined so pages work from file:// (Chrome blocks external <use href> there)
+document.body.insertAdjacentHTML(
+  "afterbegin",
+  `<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-surf" viewBox="0 0 32 32"><path d="M3 21c4 0 6-8 13-8 4 0 6 3 5 6-1 2-4 2-5 0 2 1 3-1 2-2-3-3-8 1-10 7-1 2-3 4-5 4z" fill="currentColor"/><path d="M2 25c5 2 10-1 15 1s10 2 13-1v4c-3 3-8 3-13 1S7 29 2 27z" fill="currentColor" opacity=".6"/></symbol>
+    <symbol id="i-skate" viewBox="0 0 32 32"><rect x="3" y="11" width="26" height="7" rx="3.5" fill="currentColor"/><circle cx="9" cy="22" r="2.6" fill="currentColor"/><circle cx="23" cy="22" r="2.6" fill="currentColor"/></symbol>
+    <symbol id="i-soccer" viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16 10l5 3.6-1.9 5.9h-6.2L11 13.6z" fill="currentColor"/><path d="M16 4v6M21 13.6l6-2M19.1 19.5l3.7 5M12.9 19.5l-3.7 5M11 13.6l-6-2" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-swim" viewBox="0 0 32 32"><circle cx="22" cy="9" r="3.2" fill="currentColor"/><path d="M5 17l7-5 6 3 4-3" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 23c3 0 3-2 6-2s3 2 6 2 3-2 6-2 3 2 6 2 3-2 4-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 32 32"><path d="M16 3c-5.5 0-10 4.3-10 9.7C6 20 16 29 16 29s10-9 10-16.3C26 7.3 21.5 3 16 3z" fill="currentColor"/><circle cx="16" cy="12.5" r="3.8" fill="#f4f4f1"/></symbol>
+    <symbol id="i-google" viewBox="0 0 32 32"><path d="M29 16.3c0-1-.1-1.9-.3-2.8H16v5.3h7.3c-.3 1.7-1.3 3.2-2.8 4.2v3.4h4.5c2.6-2.4 4-6 4-10.1z" fill="#4285f4"/><path d="M16 30c3.8 0 6.9-1.2 9.1-3.4l-4.5-3.4c-1.2.8-2.8 1.3-4.6 1.3-3.6 0-6.6-2.4-7.7-5.6H3.7v3.5C5.9 26.9 10.6 30 16 30z" fill="#34a853"/><path d="M8.3 18.9c-.3-.8-.4-1.7-.4-2.9s.2-2 .4-2.9V9.6H3.7C2.6 11.5 2 13.7 2 16s.6 4.5 1.7 6.4z" fill="#fbbc05"/><path d="M16 7.6c2 0 3.8.7 5.2 2.1l3.9-3.9C22.9 3.7 19.8 2 16 2 10.6 2 5.9 5.1 3.7 9.6l4.6 3.5C9.4 10 12.4 7.6 16 7.6z" fill="#ea4335"/></symbol>
+    <symbol id="logo-mark" viewBox="0 0 64 64"><g transform="rotate(-14 32 32)"><rect x="4" y="19" width="56" height="26" rx="13" stroke="currentColor" stroke-width="3"/><circle cx="13.5" cy="32" r="1.8" fill="#1e1e24"/><circle cx="50.5" cy="32" r="1.8" fill="#1e1e24"/><text x="32" y="38.5" text-anchor="middle" font-family="Archivo" font-weight="900" font-size="17" font-stretch="125%" fill="#1e1e24">CB</text></g></symbol>
+  </svg>`
+);

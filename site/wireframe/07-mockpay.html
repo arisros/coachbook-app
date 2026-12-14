@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MockPay: bayar CoachBook</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: #eef1f6; color: #1a2233; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; display: grid; place-items: center; padding: 2rem 1rem; }
+    .sheet { width: min(25rem, 100%); background: #fff; border-radius: 14px; box-shadow: 0 10px 30px -12px rgba(26, 34, 51, .35); overflow: hidden; }
+    .top { padding: 1rem 1.3rem; border-bottom: 1px solid #e3e8ef; display: flex; justify-content: space-between; align-items: center; }
+    .top b { font-size: 1.05rem; letter-spacing: -.01em; }
+    .top span { font-size: .78rem; background: #fff4d6; color: #7a5600; padding: .15rem .5rem; border-radius: 999px; font-weight: 600; }
+    .body { padding: 1.3rem; }
+    .merchant { color: #5b6577; font-size: .88rem; }
+    .amount { font-size: 2.1rem; font-weight: 700; margin: .2rem 0 1rem; letter-spacing: -.02em; }
+    .qr { width: 11rem; height: 11rem; margin: 0 auto 1rem; display: block; }
+    dl { margin: 0 0 1.2rem; display: grid; grid-template-columns: auto 1fr; gap: .3rem .8rem; font-size: .88rem; }
+    dt { color: #5b6577; }
+    dd { margin: 0; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .btn { display: block; width: 100%; padding: .8rem; border-radius: 10px; font: 600 1rem system-ui, sans-serif; text-align: center; text-decoration: none; cursor: pointer; border: 0; }
+    .pay { background: #2457d6; color: #fff; margin-bottom: .6rem; }
+    .fail { background: #fff; color: #b3261e; border: 1px solid #f0c4c1; }
+    .foot { padding: .9rem 1.3rem; background: #f6f8fb; color: #5b6577; font-size: .8rem; }
+    :focus-visible { outline: 3px solid #2457d6; outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <main class="sheet">
+    <div class="top"><b>MockPay</b><span>Mode simulasi</span></div>
+    <div class="body">
+      <div class="merchant">Pembayaran untuk CoachBook</div>
+      <div class="amount">Rp350.000</div>
+      <svg class="qr" viewBox="0 0 21 21" role="img" aria-label="Kode QRIS simulasi" shape-rendering="crispEdges">
+        <rect width="21" height="21" fill="#fff"/>
+        <path fill="#1a2233" d="M0 0h7v7H0zM14 0h7v7h-7zM0 14h7v7H0z"/>
+        <path fill="#fff" d="M1 1h5v5H1zM15 1h5v5h-5zM1 15h5v5H1z"/>
+        <path fill="#1a2233" d="M2 2h3v3H2zM16 2h3v3h-3zM2 16h3v3H2zM8 1h1v2H8zM10 0h2v1h-2zM9 4h2v2H9zM12 3h1v3h-1zM8 8h3v1H8zM13 8h2v2h-2zM16 9h3v1h-3zM0 9h2v2H0zM3 8h2v2H3zM9 10h1v3H9zM11 11h3v1h-3zM15 12h2v3h-2zM18 11h3v2h-3zM8 14h2v2H8zM11 14h1v4h-1zM13 16h3v1h-3zM17 17h2v2h-2zM14 19h2v2h-2zM8 18h2v3H8zM19 14h2v2h-2z"/>
+      </svg>
+      <dl>
+        <dt>Metode</dt><dd>QRIS</dd>
+        <dt>ID tagihan</dt><dd>mp_7Q2K9X</dd>
+        <dt>Referensi</dt><dd>BKG-20270110-001</dd>
+        <dt>Berlaku sampai</dt><dd>14.47</dd>
+      </dl>
+      <a class="btn pay" href="08-booking-saya.html">Bayar sekarang</a>
+      <button class="btn fail" type="button">Gagalkan pembayaran</button>
+    </div>
+    <div class="foot">Simulasi, tidak ada uang yang berpindah. Hasilnya dikirim ke CoachBook lewat webhook bertanda tangan.</div>
+  </main>
+
+  <aside style="position:fixed;right:1rem;bottom:1rem;max-width:20rem;background:#fffbe0;border:2px solid #1e1e24;box-shadow:4px 4px 0 #1e1e24;padding:.8rem 1rem;font:14px/1.5 system-ui,sans-serif">
+    <b style="display:block;margin-bottom:.25rem">Wireframe 7 dari 8: MockPay</b>
+    Sengaja tidak memakai gaya CoachBook, karena ini sistem lain (gateway). Bayar: MockPay mengirim <code>payment.paid</code>, CoachBook menandai payment PAID dan booking CONFIRMED.
+    <br><a href="06-tagihan.html">Sebelumnya</a> | <a href="08-booking-saya.html">Berikutnya: booking saya</a>
+  </aside>
+</body>
+</html>

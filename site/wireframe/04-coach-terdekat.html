@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CoachBook: coach terdekat</title>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/coachbook.css">
+  <style>
+    .search { display: grid; grid-template-columns: 1.4fr 1fr auto; gap: 1rem; align-items: end; margin-bottom: 1.3rem; }
+    .search .field { margin: 0; }
+    .split { display: grid; grid-template-columns: 24rem 1fr; gap: 1.2rem; align-items: start; }
+    .list { display: grid; gap: .7rem; }
+    .coach { display: grid; grid-template-columns: auto 1fr auto; gap: .9rem; align-items: center; padding: .9rem 1rem; }
+    .coach .rank { width: 2.2rem; height: 2.2rem; display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 50%; font-weight: 900; background: var(--paper); }
+    .coach.near .rank { background: var(--accent); }
+    .coach h3 { margin: 0; font-size: 1.05rem; }
+    .coach p { margin: .1rem 0 0; font-size: .85rem; color: var(--muted); }
+    .coach .km { text-align: right; }
+    .coach .km b { display: block; font-weight: 900; font-stretch: 125%; font-size: 1.3rem; line-height: 1; }
+    .coach .km small { color: var(--muted); font-size: .78rem; }
+    .map { position: relative; min-height: 30rem; overflow: hidden; background: #e3e2dc; }
+    .map svg.streets { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .pin { position: absolute; transform: translate(-50%, -100%); display: grid; justify-items: center; gap: .2rem; }
+    .pin svg { width: 34px; height: 34px; color: var(--ink); }
+    .pin.ref svg { color: var(--accent); filter: drop-shadow(2px 2px 0 var(--ink)); width: 44px; height: 44px; }
+    .pin span { background: var(--paper); border: 2px solid var(--ink); padding: .05rem .4rem; font-size: .75rem; font-weight: 700; white-space: nowrap; }
+    .map .legend { position: absolute; left: 1rem; bottom: 1rem; }
+    @media (max-width: 900px) { .split, .search { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body data-sport="soccer">
+  <script src="../assets/icons.js"></script>
+
+  <header class="topbar">
+    <div class="inner">
+      <a class="brand" href="01-beranda.html"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#logo-mark"/></svg>Coachbook</a>
+      <nav>
+        <a href="03-paket.html">Paket</a>
+        <a class="on" href="04-coach-terdekat.html">Coach terdekat</a>
+        <a href="08-booking-saya.html">Booking saya</a>
+        <span class="avatar" title="Raka Pratama">RP</span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="page-head">
+      <div>
+        <h1 class="display">Coach terdekat</h1>
+        <p>Pilih tempat yang paling dekat dengan kamu, CoachBook urutkan coach berdasarkan jarak.</p>
+      </div>
+    </div>
+
+    <form class="search" onsubmit="return false">
+      <div class="field">
+        <label for="venue">Dari tempat</label>
+        <input id="venue" class="input" list="venues" value="Arena Kemang, Jakarta Selatan">
+        <datalist id="venues"><option value="Arena Kemang, Jakarta Selatan"><option value="Skatepark Kuningan, Jakarta Selatan"><option value="Kolam Senayan, Jakarta Pusat"></datalist>
+      </div>
+      <div class="field">
+        <label for="sport">Olahraga</label>
+        <select id="sport" class="input"><option>Minisoccer</option><option>Semua olahraga</option><option>Skateboard</option><option>Renang</option><option>Surfing</option></select>
+      </div>
+      <button class="btn btn-primary" type="submit">Cari</button>
+    </form>
+
+    <div class="split">
+      <div class="list">
+        <article class="coach card near"><div class="rank">1</div><div><h3>Coach Bayu</h3><p>Minisoccer taktik, Arena Kemang</p></div><div class="km"><b>0 km</b><small>di tempat ini</small></div></article>
+        <article class="coach card"><div class="rank">2</div><div><h3>Coach Rendy</h3><p>Kiper muda, Arena Cibubur</p></div><div class="km"><b>14,2 km</b><small>dari Arena Kemang</small></div></article>
+        <article class="coach card"><div class="rank">3</div><div><h3>Coach Fajar</h3><p>Minisoccer anak, Arena Bintaro</p></div><div class="km"><b>15,8 km</b><small>dari Arena Kemang</small></div></article>
+        <p class="note" style="margin:0">Hanya coach yang punya paket aktif untuk olahraga ini yang ditampilkan.</p>
+      </div>
+
+      <div class="map card" role="img" aria-label="Peta posisi tempat latihan">
+        <svg class="streets" viewBox="0 0 600 480" preserveAspectRatio="none" aria-hidden="true">
+          <g stroke="#f4f4f1" stroke-width="10" fill="none"><path d="M0 120h600M0 300h600M150 0v480M420 0v480"/><path d="M0 420 600 40" stroke-width="16"/></g>
+          <g stroke="#c4c4be" stroke-width="3" fill="none"><path d="M0 200h600M0 380h600M60 0v480M280 0v480M520 0v480"/></g>
+          <path d="M470 330c40 10 80 40 130 30v120H440c10-60 0-110 30-150z" fill="#bfe3c6"/>
+        </svg>
+        <div class="pin ref" style="left:33%;top:52%"><svg aria-hidden="true"><use href="#i-pin"/></svg><span>Arena Kemang</span></div>
+        <div class="pin" style="left:78%;top:78%"><svg aria-hidden="true"><use href="#i-pin"/></svg><span>Arena Cibubur</span></div>
+        <div class="pin" style="left:12%;top:86%"><svg aria-hidden="true"><use href="#i-pin"/></svg><span>Arena Bintaro</span></div>
+        <div class="legend note">Peta asli: Leaflet dan OpenStreetMap</div>
+      </div>
+    </div>
+  </main>
+
+  <aside class="wf-note">
+    <b>Wireframe 4 dari 8: coach terdekat</b>
+    <code>GET /coach/nearest?venueId=&amp;sportId=</code>. Jarak dihitung di backend dengan rumus haversine dari latitude dan longitude venue (data UTS), jadi daftar tetap muncul walau peta gagal dimuat.
+    <br><a href="03-paket.html">Sebelumnya</a> | <a href="05-buat-booking.html">Berikutnya: buat booking</a>
+  </aside>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CoachBook: tagihan</title>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/coachbook.css">
+  <style>
+    .wrap { max-width: 46rem; margin: 0 auto; }
+    .bill { overflow: hidden; }
+    .bill .head { padding: 1.4rem 1.4rem 1.2rem; }
+    .bill .head .no { color: #c9c9c4; font-size: .9rem; }
+    .bill .head h1 { margin: .2rem 0 .7rem; font-size: 2.2rem; }
+    .bill .head .status { border-color: var(--paper); background: transparent; color: var(--paper); }
+    .bill .body { padding: 1.3rem 1.4rem; }
+    .clock { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; border: 2px dashed var(--ink); padding: .8rem 1rem; margin-bottom: 1.2rem; }
+    .clock b { font-weight: 900; font-stretch: 125%; font-size: 1.8rem; font-variant-numeric: tabular-nums; }
+    dl.lines { margin: 0 0 1.2rem; display: grid; grid-template-columns: auto 1fr; gap: .45rem 1rem; }
+    dl.lines dt { color: var(--muted); }
+    dl.lines dd { margin: 0; text-align: right; font-weight: 600; }
+    .total { display: flex; justify-content: space-between; align-items: baseline; border-top: 2px solid var(--ink); padding-top: .8rem; margin-bottom: 1.2rem; }
+    .total .price { font-size: 1.9rem; }
+    .methods { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; margin-bottom: 1.2rem; }
+    .methods label { border: 2px solid var(--ink); border-radius: 3px; padding: .7rem; background: #fff; font-weight: 700; display: flex; gap: .5rem; align-items: center; cursor: pointer; }
+    .methods input:checked + span { text-decoration: underline; text-decoration-thickness: 3px; text-decoration-color: var(--accent); }
+    .methods label:has(input:checked) { background: var(--accent); box-shadow: 3px 3px 0 var(--ink); }
+    ol.timeline { list-style: none; margin: 1.6rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: .4rem; counter-reset: s; }
+    ol.timeline li { border-top: 4px solid var(--line); padding-top: .4rem; font-size: .82rem; color: var(--muted); counter-increment: s; }
+    ol.timeline li::before { content: counter(s) ". "; font-weight: 800; }
+    ol.timeline li.done { border-color: var(--ink); color: var(--ink); font-weight: 700; }
+    ol.timeline li.now { border-color: var(--accent); color: var(--ink); font-weight: 800; }
+    @media (max-width: 620px) { .methods, ol.timeline { grid-template-columns: 1fr 1fr; } }
+  </style>
+</head>
+<body data-sport="surf">
+  <script src="../assets/icons.js"></script>
+
+  <header class="topbar">
+    <div class="inner">
+      <a class="brand" href="01-beranda.html"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#logo-mark"/></svg>Coachbook</a>
+      <nav>
+        <a href="03-paket.html">Paket</a>
+        <a href="04-coach-terdekat.html">Coach terdekat</a>
+        <a class="on" href="08-booking-saya.html">Booking saya</a>
+        <span class="avatar" title="Raka Pratama">RP</span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="wrap">
+      <article class="bill card">
+        <div class="head band on-dark">
+          <div class="no">BKG-20270110-001</div>
+          <h1 class="display">Tagihan booking</h1>
+          <span class="status st-pending">Menunggu pembayaran</span>
+        </div>
+        <div class="body">
+          <div class="clock"><span>Bayar sebelum 14.47, atau slot dibuka untuk orang lain</span><b>14:59</b></div>
+
+          <dl class="lines">
+            <dt>Paket</dt><dd>Surfing pemula</dd>
+            <dt>Coach</dt><dd>Coach Made</dd>
+            <dt>Tempat</dt><dd>Pantai Batu Bolong, Badung</dd>
+            <dt>Jadwal</dt><dd>Sab, 10 Jan 2027, 07.00 sampai 08.30</dd>
+            <dt>Peserta</dt><dd>1 orang</dd>
+          </dl>
+          <div class="total"><span>Total</span><span class="price">Rp350.000</span></div>
+
+          <fieldset style="border:0;padding:0;margin:0">
+            <legend style="font-weight:700;margin-bottom:.5rem">Metode pembayaran</legend>
+            <div class="methods">
+              <label><input type="radio" name="m" checked><span>QRIS</span></label>
+              <label><input type="radio" name="m"><span>Virtual account</span></label>
+              <label><input type="radio" name="m"><span>E-wallet</span></label>
+            </div>
+          </fieldset>
+
+          <a class="btn btn-primary btn-block" href="07-mockpay.html">Bayar di MockPay</a>
+          <p style="text-align:center;margin:.8rem 0 0"><a class="btn btn-ghost" href="08-booking-saya.html">Batalkan booking</a></p>
+
+          <ol class="timeline" aria-label="Status booking">
+            <li class="done">Booking dibuat</li>
+            <li class="now">Menunggu bayar</li>
+            <li>Terkonfirmasi</li>
+            <li>Selesai latihan</li>
+          </ol>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <aside class="wf-note">
+    <b>Wireframe 6 dari 8: tagihan</b>
+    Payment dibuat bersama booking (status PENDING, <code>expiresAt</code> 15 menit). Tombol bayar membuka <code>checkoutUrl</code> dari mockpay. Halaman ini membaca status terbaru setiap dibuka ulang.
+    <br><a href="05-buat-booking.html">Sebelumnya</a> | <a href="07-mockpay.html">Berikutnya: MockPay</a>
+  </aside>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CoachBook: masuk</title>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/coachbook.css">
+  <style>
+    body { min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; }
+    .left { padding: 2.5rem; display: flex; flex-direction: column; justify-content: space-between; }
+    .left .brand { display: flex; align-items: center; gap: .6rem; font-weight: 900; font-stretch: 125%; text-transform: uppercase; text-decoration: none; }
+    .left .brand svg { width: 48px; height: 48px; fill: var(--accent); color: var(--paper); }
+    .left h1 { font-size: clamp(2.4rem, 5vw, 4rem); margin: 0; max-width: 12ch; }
+    .left .stickers { display: flex; gap: .6rem; flex-wrap: wrap; }
+    .right { display: grid; place-items: center; padding: 2rem; }
+    .box { width: min(26rem, 100%); padding: 2rem; }
+    .box h2 { margin: 0 0 .4rem; font-size: 1.6rem; }
+    .box p { color: var(--muted); margin: 0 0 1.4rem; }
+    .google { display: flex; align-items: center; justify-content: center; gap: .7rem; width: 100%; padding: .75rem 1rem; background: #fff; border: 2px solid var(--ink); border-radius: 3px; box-shadow: 4px 4px 0 var(--accent); font: 700 1rem var(--font); color: var(--ink); text-decoration: none; }
+    .google svg { width: 22px; height: 22px; }
+    .roles { margin: 1.4rem 0 0; padding: 0; list-style: none; display: grid; gap: .5rem; font-size: .9rem; }
+    .roles li { display: grid; grid-template-columns: 6.5rem 1fr; gap: .5rem; }
+    .roles b { font-weight: 800; }
+    @media (max-width: 860px) { body { grid-template-columns: 1fr; } .left { min-height: 40vh; } }
+  </style>
+</head>
+<body data-sport="skate">
+  <script src="../assets/icons.js"></script>
+
+  <section class="left band on-dark">
+    <a class="brand" href="01-beranda.html"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#logo-mark"/></svg>Coachbook</a>
+    <h1 class="display">Masuk, lalu langsung latihan</h1>
+    <div class="stickers">
+      <span class="sticker surf"><svg class="icon"><use href="#i-surf"/></svg>Surf</span>
+      <span class="sticker skate tilt"><svg class="icon"><use href="#i-skate"/></svg>Skate</span>
+      <span class="sticker soccer"><svg class="icon"><use href="#i-soccer"/></svg>Soccer</span>
+      <span class="sticker swim tilt"><svg class="icon"><use href="#i-swim"/></svg>Swim</span>
+    </div>
+  </section>
+
+  <section class="right">
+    <div class="box card">
+      <h2 class="display">Masuk</h2>
+      <p>Satu tombol untuk pelanggan, coach, dan admin.</p>
+      <a class="google" href="03-paket.html"><svg aria-hidden="true"><use href="#i-google"/></svg>Masuk dengan Google</a>
+      <ul class="roles">
+        <li><b>Pelanggan</b><span>Email baru otomatis dibuatkan akun pelanggan.</span></li>
+        <li><b>Coach</b><span>Pakai email yang sama dengan data coach di CoachBook.</span></li>
+        <li><b>Admin</b><span>Email yang terdaftar sebagai admin.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <aside class="wf-note">
+    <b>Wireframe 2 dari 8: masuk</b>
+    Spring Security OAuth2 login. Setelah Google mengembalikan email, frontend memanggil <code>GET /auth/resolve</code> untuk menentukan peran, lalu mengarahkan ke halaman sesuai peran.
+    <br><a href="01-beranda.html">Sebelumnya</a> | <a href="03-paket.html">Berikutnya: paket</a>
+  </aside>
+</body>
+</html>

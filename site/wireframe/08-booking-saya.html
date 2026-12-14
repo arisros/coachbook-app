@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CoachBook: booking saya</title>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/coachbook.css">
+  <style>
+    .toast { display: flex; gap: .8rem; align-items: center; justify-content: space-between; background: var(--ink); color: var(--paper); border-radius: 4px; padding: .8rem 1rem; margin-bottom: 1.2rem; box-shadow: 4px 4px 0 var(--soccer); }
+    .toast b { font-weight: 800; }
+    .tabs { display: flex; gap: .4rem; margin-bottom: 1.1rem; border-bottom: 2px solid var(--ink); }
+    .tabs a { padding: .55rem .9rem; text-decoration: none; font-weight: 700; border: 2px solid transparent; border-bottom: 0; border-radius: 4px 4px 0 0; margin-bottom: -2px; }
+    .tabs a[aria-current="page"] { background: var(--paper); border-color: var(--ink); }
+    .tickets { display: grid; gap: 1rem; }
+    .tix { display: grid; grid-template-columns: 1fr 9rem; background: var(--paper); border: 2px solid var(--ink); border-radius: 6px; position: relative; }
+    .tix .main { padding: 1rem 1.2rem; border-right: 2px dashed var(--ink); display: grid; grid-template-columns: 1fr auto; gap: .3rem 1rem; }
+    .tix .no { color: var(--muted); font-size: .82rem; }
+    .tix h2 { margin: 0; font-size: 1.25rem; grid-column: 1; }
+    .tix .meta { grid-column: 1; color: var(--muted); font-size: .9rem; }
+    .tix .when { grid-column: 1; font-weight: 800; font-stretch: 112%; font-size: 1.05rem; margin-top: .3rem; }
+    .tix .side { grid-column: 2; grid-row: 1 / span 4; display: grid; justify-items: end; align-content: space-between; gap: .6rem; }
+    .tix .stub { display: grid; place-items: center; text-align: center; gap: .3rem; padding: .8rem; background: var(--c); border-radius: 0 4px 4px 0; font-weight: 900; font-stretch: 125%; text-transform: uppercase; font-size: .85rem; }
+    .tix .stub svg { width: 38px; height: 38px; }
+    .tix::before, .tix::after { content: ""; position: absolute; right: calc(9rem - 11px); width: 20px; height: 20px; border-radius: 50%; background: var(--concrete); border: 2px solid var(--ink); }
+    .tix::before { top: -11px; clip-path: inset(50% 0 0 0); }
+    .tix::after { bottom: -11px; clip-path: inset(0 0 50% 0); }
+    .tix.dim { opacity: .6; }
+    @media (max-width: 640px) { .tix { grid-template-columns: 1fr; } .tix .main { border-right: 0; border-bottom: 2px dashed var(--ink); } .tix::before, .tix::after { display: none; } .tix .stub { border-radius: 0 0 4px 4px; } }
+  </style>
+</head>
+<body data-sport="skate">
+  <script src="../assets/icons.js"></script>
+
+  <header class="topbar">
+    <div class="inner">
+      <a class="brand" href="01-beranda.html"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#logo-mark"/></svg>Coachbook</a>
+      <nav>
+        <a href="03-paket.html">Paket</a>
+        <a href="04-coach-terdekat.html">Coach terdekat</a>
+        <a class="on" href="08-booking-saya.html">Booking saya</a>
+        <span class="avatar" title="Raka Pratama">RP</span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="toast" role="status"><span><b>Pembayaran diterima.</b> Booking BKG-20270110-001 terkonfirmasi.</span><button class="btn btn-ghost" style="color:var(--paper)" type="button">Tutup</button></div>
+
+    <div class="page-head"><div><h1 class="display">Booking saya</h1><p>Tunjukkan nomor booking ke coach saat datang.</p></div><a class="btn btn-primary" href="03-paket.html">Booking lagi</a></div>
+
+    <nav class="tabs" aria-label="Saring booking">
+      <a href="#" aria-current="page">Akan datang (2)</a>
+      <a href="#">Selesai (5)</a>
+      <a href="#">Dibatalkan (1)</a>
+    </nav>
+
+    <div class="tickets">
+      <article class="tix" style="--c:var(--surf)">
+        <div class="main">
+          <div class="no">BKG-20270110-001</div>
+          <h2>Surfing pemula</h2>
+          <div class="meta">Coach Made, Pantai Batu Bolong, Badung</div>
+          <div class="when">Sab, 10 Jan 2027, 07.00 sampai 08.30</div>
+          <div class="side"><span class="status st-confirmed">Terkonfirmasi</span><span class="price">Rp350.000</span></div>
+        </div>
+        <div class="stub"><svg aria-hidden="true"><use href="#i-surf"/></svg>Surf</div>
+      </article>
+
+      <article class="tix" style="--c:var(--skate)">
+        <div class="main">
+          <div class="no">BKG-20270114-003</div>
+          <h2>Ollie sampai kickflip</h2>
+          <div class="meta">Coach Dimas, Skatepark Kuningan, Jakarta Selatan</div>
+          <div class="when">Rab, 14 Jan 2027, 16.00 sampai 17.30</div>
+          <div class="side"><span class="status st-pending">Menunggu pembayaran</span><a class="btn btn-secondary" href="06-tagihan.html">Bayar</a></div>
+        </div>
+        <div class="stub"><svg aria-hidden="true"><use href="#i-skate"/></svg>Skate</div>
+      </article>
+    </div>
+  </main>
+
+  <aside class="wf-note">
+    <b>Wireframe 8 dari 8: booking saya</b>
+    Setiap booking tampil sebagai tiket dengan potongan warna olahraganya. Data dari <code>GET /booking/getAll</code> dengan header pengguna, jadi backend hanya mengembalikan booking milik pelanggan ini.
+    <br><a href="07-mockpay.html">Sebelumnya</a> | <a href="index.html">Semua layar</a>
+  </aside>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CoachBook: buat booking</title>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/coachbook.css">
+  <style>
+    .split { display: grid; grid-template-columns: 1fr 22rem; gap: 1.4rem; align-items: start; }
+    .pkgsum { padding: 1rem 1.2rem; margin-bottom: 1.2rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+    .pkgsum h2 { margin: 0 0 .15rem; font-size: 1.2rem; }
+    .pkgsum p { margin: 0; color: var(--muted); font-size: .9rem; }
+    .slots { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .slot { padding: .5rem .8rem; border: 2px solid var(--ink); border-radius: 3px; background: #fff; font: 700 .95rem var(--font); cursor: pointer; }
+    .slot[aria-pressed="true"] { background: var(--accent); box-shadow: 3px 3px 0 var(--ink); }
+    .slot:disabled { background: transparent; color: var(--muted); border-color: var(--muted); border-style: dashed; text-decoration: line-through; cursor: not-allowed; }
+    .summary { padding: 1.2rem; position: sticky; top: 1rem; }
+    .summary h2 { margin: 0 0 .8rem; font-size: 1.1rem; }
+    .summary dl { margin: 0 0 1rem; display: grid; grid-template-columns: auto 1fr; gap: .4rem .8rem; }
+    .summary dt { color: var(--muted); }
+    .summary dd { margin: 0; text-align: right; font-weight: 600; }
+    .summary .total { display: flex; justify-content: space-between; align-items: baseline; border-top: 2px solid var(--ink); padding-top: .8rem; margin-bottom: 1rem; }
+    .summary .total .price { font-size: 1.6rem; }
+    @media (max-width: 900px) { .split { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body data-sport="surf">
+  <script src="../assets/icons.js"></script>
+
+  <header class="topbar">
+    <div class="inner">
+      <a class="brand" href="01-beranda.html"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#logo-mark"/></svg>Coachbook</a>
+      <nav>
+        <a class="on" href="03-paket.html">Paket</a>
+        <a href="04-coach-terdekat.html">Coach terdekat</a>
+        <a href="08-booking-saya.html">Booking saya</a>
+        <span class="avatar" title="Raka Pratama">RP</span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="page-head"><div><h1 class="display">Buat booking</h1><p>Pilih tanggal dan jam. Jam yang sudah diambil orang lain tidak bisa dipilih.</p></div></div>
+
+    <div class="split">
+      <form onsubmit="return false">
+        <div class="pkgsum card">
+          <div><h2>Surfing pemula</h2><p>Coach Made, Pantai Batu Bolong. 90 menit, maks 2 orang.</p></div>
+          <span class="sticker surf"><svg class="icon"><use href="#i-surf"/></svg>Surf</span>
+        </div>
+
+        <div class="card card-pad">
+          <div class="row-2">
+            <div class="field"><label for="date">Tanggal</label><input id="date" class="input" type="date" value="2027-01-10"><span class="hint">Sabtu, 10 Januari 2027</span></div>
+            <div class="field"><label for="people">Jumlah peserta</label><input id="people" class="input" type="number" min="1" max="2" value="1"><span class="hint">Paket ini maksimal 2 orang</span></div>
+          </div>
+
+          <div class="field">
+            <label>Jam mulai</label>
+            <div class="slots" role="group" aria-label="Jam mulai">
+              <button class="slot" type="button" disabled title="Sudah dibooking">06.00</button>
+              <button class="slot" type="button" aria-pressed="true">07.00</button>
+              <button class="slot" type="button" aria-pressed="false">08.30</button>
+              <button class="slot" type="button" disabled title="Sudah dibooking">10.00</button>
+              <button class="slot" type="button" aria-pressed="false">15.00</button>
+              <button class="slot" type="button" aria-pressed="false">16.30</button>
+            </div>
+            <span class="hint">Jam dicoret sudah dibooking. Coach Made dan Pantai Batu Bolong tidak bisa dipakai dua sesi di jam yang sama.</span>
+          </div>
+
+          <div class="field"><label for="notes">Catatan untuk coach</label><textarea id="notes" class="input" rows="3" placeholder="Contoh: belum pernah surfing, butuh papan sewaan"></textarea></div>
+        </div>
+      </form>
+
+      <aside class="summary card">
+        <h2 class="display">Ringkasan</h2>
+        <dl>
+          <dt>Tanggal</dt><dd>Sab, 10 Jan 2027</dd>
+          <dt>Jam</dt><dd>07.00 sampai 08.30</dd>
+          <dt>Peserta</dt><dd>1 orang</dd>
+          <dt>Pemesan</dt><dd>Raka Pratama</dd>
+        </dl>
+        <div class="total"><span>Total</span><span class="price">Rp350.000</span></div>
+        <a class="btn btn-primary btn-block" href="06-tagihan.html">Lanjut ke pembayaran</a>
+        <p class="muted" style="font-size:.82rem;margin:.8rem 0 0">Jam selesai dihitung dari durasi paket. Harga per sesi, tidak dikali jumlah peserta.</p>
+      </aside>
+    </div>
+  </main>
+
+  <aside class="wf-note">
+    <b>Wireframe 5 dari 8: buat booking</b>
+    Slot terisi dari booking lain di tanggal itu (selain dibatalkan dan kedaluwarsa). Klik lanjut: <code>POST /booking/add</code>; backend tetap mengecek bentrok lagi, karena dua orang bisa memilih slot yang sama bersamaan.
+    <br><a href="04-coach-terdekat.html">Sebelumnya</a> | <a href="06-tagihan.html">Berikutnya: tagihan</a>
+  </aside>
+
+  <script>
+    document.querySelectorAll(".slot:not(:disabled)").forEach((s) => s.addEventListener("click", () =>
+      document.querySelectorAll(".slot:not(:disabled)").forEach((x) => x.setAttribute("aria-pressed", String(x === s)))));
+  </script>
+</body>
+</html>

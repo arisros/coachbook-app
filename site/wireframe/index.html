@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CoachBook: wireframe</title>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/coachbook.css">
+  <style>
+    .screens { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+    .screens a { display: grid; grid-template-columns: auto 1fr; gap: .2rem 1rem; padding: 1rem 1.1rem; text-decoration: none; }
+    .screens .n { grid-row: span 2; font-weight: 900; font-stretch: 125%; font-size: 2rem; line-height: 1; }
+    .screens b { font-size: 1.05rem; }
+    .screens span { color: var(--muted); font-size: .9rem; }
+    .screens a:hover { box-shadow: 4px 4px 0 var(--accent); }
+    h2.display { font-size: 1.4rem; margin: 2rem 0 .8rem; }
+    @media (max-width: 760px) { .screens { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <script src="../assets/icons.js"></script>
+  <main class="page">
+    <div class="page-head"><div><h1 class="display">Wireframe CoachBook</h1><p>Batch 1: alur pelanggan dari buka situs sampai bayar. Area admin dan coach menyusul di batch 2.</p></div></div>
+
+    <h2 class="display">Alur pelanggan</h2>
+    <div class="screens">
+      <a class="card" href="01-beranda.html"><span class="n">1</span><b>Beranda</b><span>Pilih olahraga, warna halaman ikut berganti</span></a>
+      <a class="card" href="02-login.html"><span class="n">2</span><b>Masuk</b><span>Satu tombol Google untuk semua peran</span></a>
+      <a class="card" href="03-paket.html"><span class="n">3</span><b>Katalog paket</b><span>Kartu paket per olahraga</span></a>
+      <a class="card" href="04-coach-terdekat.html"><span class="n">4</span><b>Coach terdekat</b><span>Daftar berdasarkan jarak dan peta</span></a>
+      <a class="card" href="05-buat-booking.html"><span class="n">5</span><b>Buat booking</b><span>Slot yang sudah terisi tidak bisa dipilih</span></a>
+      <a class="card" href="06-tagihan.html"><span class="n">6</span><b>Tagihan</b><span>Hitung mundur 15 menit, pilih metode bayar</span></a>
+      <a class="card" href="07-mockpay.html"><span class="n">7</span><b>MockPay</b><span>Gateway simulasi, bayar atau gagalkan</span></a>
+      <a class="card" href="08-booking-saya.html"><span class="n">8</span><b>Booking saya</b><span>Tiket booking dengan notifikasi bayar berhasil</span></a>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CoachBook: beranda</title>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/coachbook.css">
+  <style>
+    .hero { padding: 3.5rem 0 3rem; }
+    .hero .inner { max-width: 72rem; margin: 0 auto; padding: 0 1.5rem; display: grid; grid-template-columns: 1.25fr 1fr; gap: 2.5rem; align-items: end; }
+    .hero h1 { font-size: clamp(2.6rem, 6vw, 4.6rem); margin: 0 0 1rem; }
+    .hero p { max-width: 34rem; color: #c9c9c4; margin: 0 0 1.4rem; font-size: 1.05rem; }
+    .hero .cta { display: flex; gap: .8rem; flex-wrap: wrap; }
+    .pick { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; }
+    .pick button { display: grid; gap: .5rem; justify-items: start; padding: 1rem; border: 2px solid var(--paper); border-radius: 4px; background: transparent; color: var(--paper); font: 800 1.1rem var(--font); text-align: left; cursor: pointer; }
+    .pick button svg { width: 34px; height: 34px; }
+    .pick button small { font-weight: 500; font-size: .82rem; color: #c9c9c4; }
+    .pick button[aria-pressed="true"] { background: var(--accent); color: var(--ink); border-color: var(--accent); box-shadow: 4px 4px 0 var(--paper); }
+    .pick button[aria-pressed="true"] small { color: var(--ink); }
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 1rem; }
+    .steps .card { padding: 1.2rem; position: relative; }
+    .steps .n { font-weight: 900; font-stretch: 125%; font-size: 2.4rem; line-height: 1; }
+    .steps h3 { margin: .5rem 0 .3rem; font-size: 1.1rem; }
+    .steps p { margin: 0; color: var(--muted); }
+    h2.display { font-size: 1.6rem; margin: 2.5rem 0 .3rem; }
+    footer { border-top: 2px solid var(--ink); margin-top: 3rem; padding-top: 1rem; color: var(--muted); font-size: .9rem; }
+    @media (max-width: 860px) { .hero .inner, .steps { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body data-sport="surf">
+  <script src="../assets/icons.js"></script>
+
+  <header class="topbar">
+    <div class="inner">
+      <a class="brand" href="01-beranda.html"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#logo-mark"/></svg>Coachbook</a>
+      <nav>
+        <a href="03-paket.html">Paket</a>
+        <a href="04-coach-terdekat.html">Coach terdekat</a>
+        <a class="btn btn-primary" style="margin-left:.5rem" href="02-login.html">Masuk</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="band hero on-dark">
+    <div class="inner">
+      <div>
+        <h1 class="display">Latihan bareng coach, dari ombak sampai lapangan</h1>
+        <p>Pilih olahraga, lihat paket dan coach terdekat, booking jadwal, lalu bayar di tempat yang sama.</p>
+        <div class="cta">
+          <a class="btn btn-primary" href="03-paket.html">Lihat paket</a>
+          <a class="btn btn-secondary" href="04-coach-terdekat.html">Cari coach terdekat</a>
+        </div>
+      </div>
+      <div class="pick" role="group" aria-label="Pilih olahraga">
+        <button type="button" data-mode="surf" aria-pressed="true"><svg aria-hidden="true"><use href="#i-surf"/></svg>Surfing<small>3 paket, 2 coach</small></button>
+        <button type="button" data-mode="skate" aria-pressed="false"><svg aria-hidden="true"><use href="#i-skate"/></svg>Skateboard<small>2 paket, 1 coach</small></button>
+        <button type="button" data-mode="soccer" aria-pressed="false"><svg aria-hidden="true"><use href="#i-soccer"/></svg>Minisoccer<small>2 paket, 2 coach</small></button>
+        <button type="button" data-mode="swim" aria-pressed="false"><svg aria-hidden="true"><use href="#i-swim"/></svg>Renang<small>3 paket, 2 coach</small></button>
+      </div>
+    </div>
+  </section>
+
+  <main class="page">
+    <h2 class="display">Cara booking</h2>
+    <div class="steps">
+      <div class="card"><div class="n">1</div><h3>Pilih paket</h3><p>Setiap paket sudah berisi coach, tempat latihan, durasi, dan harga.</p></div>
+      <div class="card"><div class="n">2</div><h3>Pilih jadwal</h3><p>Jam yang sudah terisi tidak bisa dipilih, jadi tidak ada jadwal bentrok.</p></div>
+      <div class="card"><div class="n">3</div><h3>Bayar</h3><p>Booking terkonfirmasi begitu pembayaran diterima. Belum dibayar dalam 15 menit, slotnya dibuka lagi.</p></div>
+    </div>
+    <footer>CoachBook, proyek UAS Pemrograman Java Web dan Enterprise. Pembayaran memakai gateway simulasi.</footer>
+  </main>
+
+  <aside class="wf-note">
+    <b>Wireframe 1 dari 8: beranda (publik)</b>
+    Tombol olahraga mengganti warna aksen, pola header, dan warna logo. Jumlah paket dan coach dari <code>GET /sport/getAll</code> dan <code>GET /package/getAll</code>.
+    <br><a href="index.html">Semua layar</a> | <a href="02-login.html">Berikutnya: login</a>
+  </aside>
+
+  <script>
+    document.querySelectorAll(".pick button").forEach((b) => b.addEventListener("click", () => {
+      document.body.dataset.sport = b.dataset.mode;
+      document.querySelectorAll(".pick button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    }));
+  </script>
+</body>
+</html>
