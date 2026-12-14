@@ -37,6 +37,7 @@ services:
       MOCKPAY_SERVER_KEY: ${MOCKPAY_SERVER_KEY:-dev-only-mockpay-server-key}
       WEBHOOK_SECRET: ${WEBHOOK_SECRET:-dev-only-webhook-secret-not-for-prod}
       PAYMENT_CALLBACK_URL: http://backend:8090/payment/webhook
+      COACHBOOK_ADMIN_EMAILS: ${COACHBOOK_ADMIN_EMAILS:-}
       JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=50 -XX:+UseSerialGC -Xss512k
     ports:
       - "${BACKEND_PORT:-8090}:8090"
@@ -55,6 +56,22 @@ services:
     ports:
       - "${MOCKPAY_PORT:-8095}:8095"
     mem_limit: 256m
+
+  frontend:
+    build: ./frontend
+    environment:
+      SPRING_PROFILES_ACTIVE: ${FRONTEND_PROFILES:-demo}
+      BACKEND_URL: http://backend:8090
+      JWT_SECRET: ${JWT_SECRET:-dev-only-secret-do-not-use-in-prod-32b}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-not-configured}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-not-configured}
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=50 -XX:+UseSerialGC -Xss512k -XX:TieredStopAtLevel=1
+    ports:
+      - "${FRONTEND_PORT:-8080}:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+    mem_limit: 320m
 
 volumes:
   mysql-data:

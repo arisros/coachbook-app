@@ -29,6 +29,8 @@ public class SecurityConfig {
                         .permitAll()
                         .requestMatchers(HttpMethod.POST, "/payment/webhook")
                         .permitAll()
+                        .requestMatchers(HttpMethod.POST, "/auth/resolve")
+                        .hasRole(Roles.SYSTEM)
                         .requestMatchers(HttpMethod.POST, "/payment/add", "/payment/checkStatus/**")
                         .hasAnyRole(Roles.CUSTOMER, Roles.ADMIN)
                         .requestMatchers(HttpMethod.GET, "/payment/getAll", "/payment/getById/**", "/payment/*/events")

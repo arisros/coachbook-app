@@ -23,6 +23,8 @@ spring:
 coachbook:
   jwt:
     secret: ${JWT_SECRET:}
+  auth:
+    admin-emails: ${COACHBOOK_ADMIN_EMAILS:}
   payment:
     mockpay-url: ${MOCKPAY_URL:http://localhost:8095}
     mockpay-server-key: ${MOCKPAY_SERVER_KEY:}

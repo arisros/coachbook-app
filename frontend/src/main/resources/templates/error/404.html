@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('CoachBook: Halaman tidak ditemukan')}"></head>
+<body data-sport="skate">
+  <th:block th:replace="~{fragments/icons :: icons}"></th:block>
+  <header th:replace="~{fragments/layout :: topbar}"></header>
+  <main class="page">
+    <div class="page-head"><div><h1 class="display">404</h1><p>Halaman tidak ditemukan</p></div></div>
+    <p class="note">Alamat yang kamu buka tidak ada, atau belum dibuat.</p>
+    <p style="margin-top:1rem"><a class="btn btn-secondary" th:href="@{/}">Ke beranda</a></p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('CoachBook: Halaman ini bukan untuk akunmu')}"></head>
+<body data-sport="skate">
+  <th:block th:replace="~{fragments/icons :: icons}"></th:block>
+  <header th:replace="~{fragments/layout :: topbar}"></header>
+  <main class="page">
+    <div class="page-head"><div><h1 class="display">403</h1><p>Halaman ini bukan untuk akunmu</p></div></div>
+    <p class="note">Peran akunmu tidak boleh membuka halaman ini. Masuk dengan akun yang sesuai atau kembali ke beranda.</p>
+    <p style="margin-top:1rem"><a class="btn btn-secondary" th:href="@{/}">Ke beranda</a></p>
+  </main>
+</body>
+</html>

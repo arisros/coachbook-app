@@ -20,13 +20,14 @@ Aplikasi web pemesanan pelatih olahraga berbasis Spring Boot dan Thymeleaf. Proy
 | Backend transaksi 3: pembayaran (mockpay, webhook HMAC, kedaluwarsa, cek status) | selesai |
 | mockpay (gateway tiruan) | selesai |
 | Coach terdekat (backend) | selesai |
-| Frontend | berikutnya |
+| Frontend: layout, login Google, peran, mode demo | selesai |
+| Frontend: halaman master, transaksi, customer, coach, peta | berikutnya |
 
 ## Menjalankan
 
 ```sh
 cp .env.example .env              # sekali saja; isi rahasia di sini
-docker compose up -d --build      # MySQL 8.4, backend, mockpay
+docker compose up -d --build      # MySQL 8.4, backend, mockpay, frontend
 curl -H "Authorization: Bearer $(scripts/token.sh ADMIN)" http://localhost:8090/sport/getAll
 docker compose down               # berhenti, data tetap ada; tambah -v untuk menghapus data
 ```
@@ -35,6 +36,7 @@ docker compose down               # berhenti, data tetap ada; tambah -v untuk me
 |---|---|
 | backend | http://localhost:8090 (semua endpoint kecuali health check wajib `Authorization: Bearer <JWT>`) |
 | MySQL | `localhost:3317`, database `coachbook` |
+| frontend | http://localhost:8080 (profil `demo`: tiga akun contoh tanpa Google) |
 | mockpay | http://localhost:8095 (daftar tagihan; halaman bayar di `/checkout/{providerRef}`) |
 
 Profil `dev` (bawaan di compose) mengisi data contoh: 4 olahraga, 6 lapangan, 7 coach dengan jadwalnya, 10 paket, dan 5 pelanggan.
@@ -81,6 +83,17 @@ Semua nomor (`CUS-0001`, `PKT-20261201-0001`, `BKG-20270109-0001`) diambil dari 
 
 Sukses 200 dengan `Status`; kesalahan input 400, token tidak ada atau tidak sah 401, peran tidak boleh 403, error lain 500, semuanya berbentuk `{"status": {"responseCode", "responseMessage"}}`.
 
+## Login dan frontend
+
+Frontend (`frontend/`, port 8080) memakai sesi untuk browser dan JWT HS256 5 menit untuk memanggil backend (`docs/ARCHITECTURE.md` bagian 2).
+
+| Profil | Cara masuk |
+|---|---|
+| `demo` (bawaan di compose) | tiga tombol di halaman masuk: Admin, Coach (Made, id 1), Pelanggan (Raka, id 1). Tanpa Google, untuk pengujian dan E2E |
+| tanpa `demo` | login Google. Isi `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, dan `COACHBOOK_ADMIN_EMAILS` (email admin, pisahkan dengan koma) di `.env`, lalu kosongkan `FRONTEND_PROFILES`. Redirect URI di Google Console: `http://localhost:8080/login/oauth2/code/google` |
+
+Pengguna memilih mode Pelanggan atau Coach dulu, lalu Google. Email admin selalu masuk sebagai admin. Mode Coach hanya diterima jika emailnya ada di data coach dan coach itu aktif; kalau tidak, halaman masuk menjelaskan alasannya dan menawarkan masuk sebagai pelanggan.
+
 ## Token dan pengujian endpoint
 
 Backend menerima JWT HS256 yang ditandatangani dengan `JWT_SECRET` (penjelasan di `docs/ARCHITECTURE.md` bagian 2).
@@ -94,6 +107,7 @@ scripts/token.sh PUBLIC           # pengunjung
 
 | Peran | Boleh |
 |---|---|
+| `SYSTEM` | hanya `POST /auth/resolve`, dipakai frontend sesaat setelah Google mengembalikan email |
 | `PUBLIC`, `CUSTOMER`, `COACH`, `ADMIN` | membaca olahraga, lapangan, coach, jadwal coach, paket |
 | `CUSTOMER` | membaca dan mengubah data pelanggannya sendiri (email tetap); membuat, melihat, dan membatalkan booking sendiri yang belum dibayar |
 | `CUSTOMER` | membayar booking sendiri, melihat dan mengecek status pembayarannya |

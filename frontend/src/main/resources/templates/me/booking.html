@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('CoachBook: booking saya')}"></head>
+<body data-sport="skate" th:with="page='bookings'">
+  <th:block th:replace="~{fragments/icons :: icons}"></th:block>
+  <header th:replace="~{fragments/layout :: topbar}"></header>
+  <main class="page">
+    <div class="page-head"><div><h1 class="display">Booking saya</h1><p>Halo, <span th:text="${me.displayName}">Raka</span>.</p></div></div>
+    <p th:replace="~{fragments/layout :: backendError}"></p>
+    <dl class="card me-card">
+      <dt>Nama</dt><dd th:text="${me.displayName}">Raka Pratama</dd>
+      <dt>Email</dt><dd th:text="${me.email}">raka.pratama@example.com</dd>
+      <dt>Pelanggan id</dt><dd th:text="${me.customerId}">1</dd>
+      <dt>Booking saya</dt><dd th:text="${bookingCount}">0</dd>
+    </dl>
+    <p class="note" style="margin-top:1rem">Daftar tiket, buat booking, dan pembayaran dikerjakan di langkah 11.</p>
+  </main>
+</body>
+</html>

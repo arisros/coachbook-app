@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Coach CoachBook: jadwal')}"></head>
+<body data-sport="surf">
+  <th:block th:replace="~{fragments/icons :: icons}"></th:block>
+  <div class="shell">
+    <aside th:replace="~{fragments/layout :: sidebar(${menu}, ${page})}"></aside>
+    <div class="main">
+      <header class="band on-dark"><div class="row"><div><h1 class="display">Jadwal saya</h1><p th:text="${today}">Selasa, 15 Desember 2026</p></div></div></header>
+      <div class="content">
+        <p th:replace="~{fragments/layout :: backendError}"></p>
+        <dl class="card me-card">
+          <dt>Nama</dt><dd th:text="${me.displayName}">Coach Made</dd>
+          <dt>Email</dt><dd th:text="${me.email}">made.surf@example.com</dd>
+          <dt>Coach id</dt><dd th:text="${me.coachId}">1</dd>
+          <dt>Sesi terdaftar</dt><dd th:text="${bookingCount}">0</dd>
+        </dl>
+        <p class="note" style="margin-top:1rem">Jadwal per hari dan tombol tandai selesai dikerjakan di langkah 12.</p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

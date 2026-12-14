@@ -1,0 +1,49 @@
+package com.coachbook.frontend.process;
+
+import com.coachbook.frontend.backend.BackendClient;
+import com.fasterxml.jackson.databind.JsonNode;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import org.springframework.stereotype.Component;
+
+// What the public pages show about the catalog, read from the backend as a visitor.
+@Component
+public class CatalogProcess {
+
+    public record SportCard(Long sportId, String name, String icon, int packages, int coaches) {}
+
+    private final BackendClient backend;
+
+    public CatalogProcess(BackendClient backend) {
+        this.backend = backend;
+    }
+
+    public List<SportCard> sportCards() {
+        JsonNode sports = backend.get("/sport/getAll").path("sport");
+        JsonNode packages = backend.get("/package/getAll?activeOnly=true").path("trainingPackage");
+        List<SportCard> cards = new ArrayList<>();
+        for (JsonNode sport : sports) {
+            if (!sport.path("active").asBoolean(true)) {
+                continue;
+            }
+            long sportId = sport.path("sportId").asLong();
+            int count = 0;
+            Set<Long> coaches = new HashSet<>();
+            for (JsonNode trainingPackage : packages) {
+                if (trainingPackage.path("sport").path("sportId").asLong() == sportId) {
+                    count++;
+                    coaches.add(trainingPackage.path("coach").path("coachId").asLong());
+                }
+            }
+            cards.add(new SportCard(
+                    sportId,
+                    sport.path("sportName").asText(),
+                    sport.path("icon").asText("skate"),
+                    count,
+                    coaches.size()));
+        }
+        return cards;
+    }
+}

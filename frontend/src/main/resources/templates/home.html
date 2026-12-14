@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('CoachBook: beranda')}"></head>
+<body th:attr="data-sport=${sports.isEmpty() ? 'surf' : sports[0].icon}">
+  <th:block th:replace="~{fragments/icons :: icons}"></th:block>
+  <header th:replace="~{fragments/layout :: topbar}"></header>
+
+  <section class="band hero on-dark">
+    <div class="inner">
+      <div>
+        <h1 class="display">Latihan bareng coach, dari ombak sampai lapangan</h1>
+        <p>Pilih olahraga, lihat paket dan coach terdekat, booking jadwal, lalu bayar di tempat yang sama.</p>
+        <div class="cta">
+          <a th:if="${me == null}" class="btn btn-primary" th:href="@{/login}">Masuk dan mulai</a>
+          <a th:if="${me != null and me.role == 'CUSTOMER'}" class="btn btn-primary" th:href="@{/me/booking}">Booking saya</a>
+        </div>
+      </div>
+      <div class="pick" role="group" aria-label="Pilih olahraga">
+        <button type="button" th:each="sport, row : ${sports}" th:attr="data-mode=${sport.icon},aria-pressed=${row.first}">
+          <svg aria-hidden="true"><use th:href="'#i-' + ${sport.icon}"/></svg>
+          <span th:text="${sport.name}">Surfing</span>
+          <small th:text="${sport.packages} + ' paket, ' + ${sport.coaches} + ' coach'">3 paket, 2 coach</small>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <main class="page">
+    <p th:replace="~{fragments/layout :: backendError}"></p>
+    <h2 class="display">Cara booking</h2>
+    <div class="steps">
+      <div class="card"><div class="n">1</div><h3>Pilih paket</h3><p>Setiap paket sudah berisi coach, tempat latihan, durasi, dan harga.</p></div>
+      <div class="card"><div class="n">2</div><h3>Pilih jadwal</h3><p>Jam yang sudah terisi tidak bisa dipilih, jadi tidak ada jadwal bentrok.</p></div>
+      <div class="card"><div class="n">3</div><h3>Bayar</h3><p>Booking terkonfirmasi begitu pembayaran diterima. Belum dibayar dalam 15 menit, slotnya dibuka lagi.</p></div>
+    </div>
+    <footer>CoachBook, proyek UAS Pemrograman Java Web dan Enterprise. Pembayaran memakai gateway simulasi.</footer>
+  </main>
+  <script th:src="@{/js/home.js}"></script>
+</body>
+</html>

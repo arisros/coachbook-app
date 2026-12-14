@@ -6,6 +6,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -39,7 +40,8 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 
 // Real MySQL 8.4: Flyway migrations, the dev seed and Hibernate schema validation all run here. mockpay
 // is not running, so new bookings get a payment without a checkout page, as when the gateway is down.
-@SpringBootTest(properties = "coachbook.jwt.secret=" + TestTokens.SECRET)
+@SpringBootTest(
+        properties = {"coachbook.jwt.secret=" + TestTokens.SECRET, "coachbook.auth.admin-emails=Boss@Example.com"})
 @AutoConfigureMockMvc
 @ActiveProfiles("dev")
 @Testcontainers
@@ -221,6 +223,55 @@ class ApiIntegrationTest {
                         .filter(r -> r.startsWith("400") && r.contains("Coach Made already has a booking"))
                         .count(),
                 "results " + results);
+    }
+
+    @Test
+    void testLoginCreatesTheCustomerOnceAndCoachModeNeedsACoachRecord() throws Exception {
+        String system = TestTokens.bearer(Roles.SYSTEM);
+        String google = "{\"email\":\"Login.Test@Example.com\",\"name\":\"Login Test\",\"mode\":\"customer\"}";
+
+        String first = mvc.perform(post("/auth/resolve")
+                        .header(HttpHeaders.AUTHORIZATION, system)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(google))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.identity.role").value("CUSTOMER"))
+                .andExpect(jsonPath("$.identity.email").value("login.test@example.com"))
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        mvc.perform(post("/auth/resolve")
+                        .header(HttpHeaders.AUTHORIZATION, system)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(google))
+                .andExpect(status().isOk())
+                .andExpect(content().json(first));
+
+        mvc.perform(post("/auth/resolve")
+                        .header(HttpHeaders.AUTHORIZATION, system)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"made.surf@example.com\",\"name\":\"Made\",\"mode\":\"coach\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.identity.role").value("COACH"))
+                .andExpect(jsonPath("$.identity.coachId").value(1));
+        mvc.perform(post("/auth/resolve")
+                        .header(HttpHeaders.AUTHORIZATION, system)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"login.test@example.com\",\"name\":\"Login Test\",\"mode\":\"coach\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status.responseMessage")
+                        .value("Email login.test@example.com is not registered as a coach; "
+                                + "ask an admin to add it to the coach data"));
+    }
+
+    @Test
+    void testAdminEmailListComesFromConfiguration() throws Exception {
+        mvc.perform(post("/auth/resolve")
+                        .header(HttpHeaders.AUTHORIZATION, TestTokens.bearer(Roles.SYSTEM))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"boss@example.com\",\"name\":\"Boss\",\"mode\":\"coach\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.identity.role").value("ADMIN"));
     }
 
     @Test

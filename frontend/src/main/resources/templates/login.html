@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('CoachBook: masuk')}"></head>
+<body class="login" data-sport="skate">
+  <th:block th:replace="~{fragments/icons :: icons}"></th:block>
+
+  <section class="left band on-dark">
+    <a class="brand" th:href="@{/}"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#logo-mark"/></svg>Coachbook</a>
+    <h1 class="display">Masuk, lalu langsung latihan</h1>
+    <div class="stickers">
+      <span class="sticker surf"><svg class="icon"><use href="#i-surf"/></svg>Surf</span>
+      <span class="sticker skate tilt"><svg class="icon"><use href="#i-skate"/></svg>Skate</span>
+      <span class="sticker soccer"><svg class="icon"><use href="#i-soccer"/></svg>Soccer</span>
+      <span class="sticker swim tilt"><svg class="icon"><use href="#i-swim"/></svg>Swim</span>
+    </div>
+  </section>
+
+  <section class="right">
+    <div class="box card">
+      <h2 class="display">Masuk</h2>
+      <p>Pilih kamu masuk sebagai apa, lalu lanjut dengan akun Google.</p>
+
+      <div class="alert note" role="alert" th:if="${failure}">
+        <p th:text="${failure}">Pesan kesalahan</p>
+        <a th:if="${offerCustomer}" class="btn btn-secondary" th:href="@{/login/start(mode='customer')}">Masuk sebagai pelanggan saja</a>
+      </div>
+
+      <form th:action="@{/login/start}" method="get">
+        <fieldset class="modes-pick">
+          <legend>Masuk sebagai</legend>
+          <label><input type="radio" name="mode" value="customer" th:checked="${mode == 'customer'}"><b>Pelanggan</b><span>Cari paket, booking jadwal, dan bayar.</span></label>
+          <label><input type="radio" name="mode" value="coach" th:checked="${mode == 'coach'}"><b>Coach</b><span>Lihat jadwal latihan dan tandai sesi selesai.</span></label>
+        </fieldset>
+        <button class="google" type="submit" th:disabled="${!googleConfigured}"><svg aria-hidden="true"><use href="#i-google"/></svg>Lanjut dengan Google</button>
+      </form>
+      <p class="fine" th:if="${googleConfigured}">Belum punya akun? Akun pelanggan dibuat otomatis saat pertama masuk. Coach memakai email yang didaftarkan admin.</p>
+      <p class="fine" th:unless="${googleConfigured}">Login Google belum dikonfigurasi di server ini (GOOGLE_CLIENT_ID dan GOOGLE_CLIENT_SECRET).</p>
+
+      <div class="demo" th:if="${demo}">
+        <h3>Mode demo</h3>
+        <p>Tiga akun contoh tanpa Google, untuk pengujian. Tidak aktif di versi online.</p>
+        <div class="row">
+          <form th:each="account : ${ {'admin', 'coach', 'customer'} }" th:action="@{/login/demo}" method="post">
+            <input type="hidden" name="username" th:value="${account}">
+            <input type="hidden" name="password" value="demo">
+            <button class="btn btn-secondary btn-block" type="submit" th:text="${account == 'admin' ? 'Admin' : account == 'coach' ? 'Coach' : 'Pelanggan'}">Admin</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+</body>
+</html>

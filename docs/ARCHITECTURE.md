@@ -67,7 +67,8 @@ sequenceDiagram
 - Customer baru dibuat otomatis saat login pertama di mode Pelanggan (nama dan email dari Google). Nomor HP dilengkapi di halaman profil sebelum booking pertama.
 - Coach tidak bisa mendaftar sendiri; admin menambahkan data coach beserta emailnya. Satu email yang terdaftar sebagai coach tetap boleh masuk sebagai pelanggan untuk booking pribadi.
 - Halaman admin bisa dibuka langsung di `/admin`; jika belum login, diarahkan ke halaman masuk, dan setelah login hanya email admin yang diterima.
-- Profil `demo` dengan login form tiga akun contoh tetap ada untuk pengujian E2E, bukan jalur utama.
+- Profil `demo` dengan tiga tombol akun contoh (admin, coach Made, pelanggan Raka) ada untuk pengujian E2E dan selama Google belum dikonfigurasi, bukan jalur utama. Tanpa `GOOGLE_CLIENT_ID`, tombol Google di halaman masuk dinonaktifkan dengan penjelasan.
+- Email Google yang belum terverifikasi ditolak sebelum menyentuh backend.
 - Client ID dan secret Google tidak pernah di-commit: di laptop lewat `.env`, di homelab lewat Vault (bagian 7). Redirect URI yang didaftarkan di Google Console: `http://localhost:8080/login/oauth2/code/google` dan `https://coachbook.arisjirat.com/login/oauth2/code/google`.
 
 ### Dua hubungan, dua cara
@@ -348,7 +349,7 @@ Homelab sudah memakai sekitar 5,5 GB, jadi setiap komponen diberi batas:
 | 4 | Webhook diproses langsung dalam satu transaksi; jika gagal, gateway mengirim ulang | antrean pesan (message broker) di antara webhook dan pemrosesan: menambah satu server lagi, padahal gateway sudah mengirim ulang sendiri dan trafiknya kecil |
 | 5 | mockpay sebagai aplikasi terpisah | endpoint palsu di dalam backend (alur gateway tidak terlihat nyata) |
 | 6 | Flyway untuk schema dan seed | `ddl-auto=update` seperti modul (schema tidak terkontrol) |
-| 7 | Profil `demo` dengan login form untuk E2E | hanya Google (E2E tidak bisa login otomatis) |
+| 7 | Profil `demo` dengan tombol akun contoh untuk E2E | hanya Google (E2E tidak bisa login otomatis) |
 | 8 | Deploy ke homelab lewat ArgoCD, tiga domain | hanya jalan di laptop (dosen tidak bisa mencoba sendiri) |
 | 9 | Backend publik di `coachbook-api`, dijaga JWT dan peran | backend internal saja (pengujian ke versi online lewat port-forward) |
 | 10 | Token pengujian dibuat oleh script dengan secret dari `.env` | endpoint pembuat token di backend (pintu belakang yang bisa terbawa ke produksi) |

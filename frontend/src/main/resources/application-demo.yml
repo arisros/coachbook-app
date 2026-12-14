@@ -1,0 +1,12 @@
+coachbook:
+  jwt-secret: ${JWT_SECRET:dev-only-secret-do-not-use-in-prod-32b}
+  # Sample accounts of the demo profile; ids point at the dev seed (customer Raka, coach Made).
+  demo:
+    enabled: true
+    password: ${DEMO_PASSWORD:demo}
+    customer-id: 1
+    coach-id: 1
+
+spring:
+  thymeleaf:
+    cache: false

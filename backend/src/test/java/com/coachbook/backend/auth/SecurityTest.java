@@ -35,7 +35,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
-@WebMvcTest({SportController.class, CustomerController.class})
+@WebMvcTest({SportController.class, CustomerController.class, AuthController.class})
 @Import({SecurityConfig.class, AuthErrorHandler.class})
 @TestPropertySource(properties = "coachbook.jwt.secret=" + TestTokens.SECRET)
 class SecurityTest {
@@ -50,6 +50,9 @@ class SecurityTest {
 
     @MockitoBean
     private CustomerService customerService;
+
+    @MockitoBean
+    private AuthService authService;
 
     @Test
     void testNoTokenIs401() throws Exception {
@@ -141,6 +144,39 @@ class SecurityTest {
 
         mvc.perform(get("/sport/getAll").header(HttpHeaders.AUTHORIZATION, TestTokens.bearer(Roles.PUBLIC)))
                 .andExpect(status().isOk());
+    }
+
+    @Test
+    void testOnlySystemMayResolveAnIdentity() throws Exception {
+        when(authService.resolve(any())).thenReturn(new Identity(Roles.CUSTOMER, "a@example.com", "A", 1L, null));
+        String body = "{\"email\":\"a@example.com\",\"name\":\"A\",\"mode\":\"customer\"}";
+
+        for (String role : List.of(Roles.ADMIN, Roles.CUSTOMER, Roles.COACH, Roles.PUBLIC)) {
+            mvc.perform(post("/auth/resolve")
+                            .header(HttpHeaders.AUTHORIZATION, TestTokens.bearer(role))
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(body))
+                    .andExpect(status().isForbidden());
+        }
+        mvc.perform(post("/auth/resolve")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isUnauthorized());
+        mvc.perform(post("/auth/resolve")
+                        .header(HttpHeaders.AUTHORIZATION, TestTokens.bearer(Roles.SYSTEM))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.identity.role").value("CUSTOMER"))
+                .andExpect(jsonPath("$.identity.customerId").value(1));
+    }
+
+    @Test
+    void testSystemTokenCannotReadAnythingElse() throws Exception {
+        mvc.perform(get("/sport/getAll").header(HttpHeaders.AUTHORIZATION, TestTokens.bearer(Roles.SYSTEM)))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/customer/getAll").header(HttpHeaders.AUTHORIZATION, TestTokens.bearer(Roles.SYSTEM)))
+                .andExpect(status().isForbidden());
     }
 
     @Test

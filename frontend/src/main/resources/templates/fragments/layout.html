@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${title}">CoachBook</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/css/coachbook.css}">
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+
+<header class="topbar" th:fragment="topbar">
+  <div class="inner">
+    <a class="brand" th:href="@{/}"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#logo-mark"/></svg>Coachbook</a>
+    <nav aria-label="Menu utama">
+      <th:block th:each="item : ${topMenu}">
+        <th:block th:if="${item.id != 'bookings' or (me != null and me.role == 'CUSTOMER')}">
+          <a th:if="${item.ready}" th:href="@{${item.href}}" th:text="${item.label}" th:classappend="${page == item.id} ? 'on'">Menu</a>
+          <span th:unless="${item.ready}" class="soon" title="Segera hadir" th:text="${item.label}">Menu</span>
+        </th:block>
+      </th:block>
+      <th:block th:if="${me != null}">
+        <a th:if="${me.role == 'ADMIN'}" th:href="@{/admin}">Admin</a>
+        <a th:if="${me.role == 'COACH'}" th:href="@{/coach/jadwal}">Jadwal coach</a>
+        <span class="avatar" th:text="${me.initials}" th:title="${me.displayName}">RP</span>
+        <form class="inline" th:action="@{/logout}" method="post"><button class="btn btn-ghost on-dark-link" type="submit">Keluar</button></form>
+      </th:block>
+      <a th:if="${me == null}" class="btn btn-primary" style="margin-left:.5rem" th:href="@{/login}">Masuk</a>
+    </nav>
+  </div>
+</header>
+
+<aside class="side" th:fragment="sidebar(menu, page)">
+  <a class="brand" th:href="@{/}"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#logo-mark"/></svg>Coachbook</a>
+  <span class="role" th:text="${me.role == 'ADMIN'} ? 'Admin' : ${me.displayName}">Admin</span>
+  <nav aria-label="Menu area">
+    <th:block th:each="group : ${menu}">
+      <p th:if="${group.title != null}" th:text="${group.title}">Master</p>
+      <th:block th:each="item : ${group.items}">
+        <a th:if="${item.ready}" class="item" th:href="@{${item.href}}" th:attr="aria-current=${page == item.id} ? 'page'">
+          <svg aria-hidden="true"><use th:href="'#' + ${item.icon}"/></svg><span th:text="${item.label}">Menu</span>
+        </a>
+        <span th:unless="${item.ready}" class="item soon" title="Segera hadir">
+          <svg aria-hidden="true"><use th:href="'#' + ${item.icon}"/></svg><span th:text="${item.label}">Menu</span>
+        </span>
+      </th:block>
+    </th:block>
+  </nav>
+  <form class="side-logout" th:action="@{/logout}" method="post"><button type="submit">Keluar</button></form>
+</aside>
+
+<p class="note backend-error" role="alert" th:fragment="backendError" th:if="${backendError}">
+  Data tidak bisa dimuat: <span th:text="${backendError}">pesan</span>
+</p>
+
+</body>
+</html>

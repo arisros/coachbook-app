@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin CoachBook: dashboard')}"></head>
+<body data-sport="skate">
+  <th:block th:replace="~{fragments/icons :: icons}"></th:block>
+  <div class="shell">
+    <aside th:replace="~{fragments/layout :: sidebar(${menu}, ${page})}"></aside>
+    <div class="main">
+      <header class="band on-dark"><div class="row"><div><h1 class="display">Dashboard</h1><p th:text="${today}">Selasa, 15 Desember 2026</p></div></div></header>
+      <div class="content">
+        <p th:replace="~{fragments/layout :: backendError}"></p>
+        <div class="counters" th:if="${counters}">
+          <div class="card" th:each="counter : ${counters}">
+            <strong th:text="${counter.label}">Booking</strong>
+            <b th:text="${counter.value}">12</b>
+            <span th:text="${counter.hint}">transaksi</span>
+          </div>
+        </div>
+        <p class="note">Halaman master dan transaksi dikerjakan di langkah berikutnya; menu yang bertanda "segera" belum bisa dibuka.</p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
