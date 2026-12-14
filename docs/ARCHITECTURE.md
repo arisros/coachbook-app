@@ -1,6 +1,6 @@
 # Arsitektur sistem CoachBook
 
-Status: draf 1, menunggu review. Pelengkap `PLAN.md`; dokumen ini menjawab "bagaimana sistemnya disusun dan kenapa".
+Status: draf 1, menunggu review. Pelengkap `PLAN.md`; dokumen ini menjawab "bagaimana sistemnya disusun dan kenapa". Tabel lengkap ada di `DATABASE.md`, alur per fitur ada di `FLOWS.md`.
 
 ## 1. Gambaran besar
 
