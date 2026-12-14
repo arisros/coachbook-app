@@ -1,7 +1,9 @@
 package com.coachbook.backend.master.customer;
 
+import com.coachbook.backend.base.Numbers;
 import com.coachbook.backend.base.ServiceException;
 import com.coachbook.backend.base.Validation;
+import com.coachbook.backend.transaction.booking.BookingRepository;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
@@ -20,6 +22,9 @@ public class CustomerService {
     private CustomerRepository customerRepository;
 
     @Autowired
+    private BookingRepository bookingRepository;
+
+    @Autowired
     private Clock clock;
 
     public List<Customer> getAllCustomer() {
@@ -34,8 +39,9 @@ public class CustomerService {
     public void saveCustomer(Customer customer) throws ServiceException {
         validate(customer, null);
         customer.setCustomerId(null);
-        customer.setCustomerNumber(nextNumber());
-        customerRepository.save(customer);
+        customer.setCustomerNumber(Numbers.placeholder());
+        Customer saved = customerRepository.save(customer);
+        saved.setCustomerNumber(Numbers.plain("CUS", saved.getCustomerId()));
     }
 
     // A customer editing their own profile keeps the email they log in with.
@@ -51,18 +57,13 @@ public class CustomerService {
     }
 
     public void deleteCustomerById(Long customerId) throws ServiceException {
-        if (!customerRepository.existsById(customerId)) {
-            throw notFound(customerId);
+        Customer customer = getCustomerById(customerId);
+        long bookings = bookingRepository.countByCustomerCustomerId(customerId);
+        if (bookings > 0) {
+            throw new ServiceException(
+                    "Customer " + customer.getCustomerName() + " still has " + Validation.count(bookings, "booking"));
         }
         customerRepository.deleteById(customerId);
-    }
-
-    String nextNumber() {
-        int last = customerRepository
-                .findTopByOrderByCustomerNumberDesc()
-                .map(customer -> Integer.parseInt(customer.getCustomerNumber().substring(4)))
-                .orElse(0);
-        return String.format("CUS-%04d", last + 1);
     }
 
     private void validate(Customer customer, Long customerId) {

@@ -62,7 +62,7 @@ sequenceDiagram
   PS->>RP: findById coach, sport, venue
   RP->>DB: SELECT
   PS->>PS: aktif? durasi 30 sampai 240? peserta tidak melebihi sport.maxPlayers?
-  PS->>RP: save, nomor PKT-yyyyMMdd-NNN
+  PS->>RP: save, nomor PKT-yyyyMMdd-<id>
   RP->>DB: INSERT training_package
   AC-->>BC: 200 Status Success (atau 400 dengan pesan)
   TC-->>B: redirect /admin/paket + toast
@@ -113,6 +113,14 @@ sequenceDiagram
 ```
 
 - Kunci diambil pada baris `coach`, lalu `venue`, selalu dengan urutan yang sama supaya tidak terjadi deadlock.
+- Transaksi ini memakai isolasi `READ COMMITTED`, bukan bawaan MySQL `REPEATABLE READ`. Dengan `REPEATABLE READ`, Y membaca snapshot yang diambil sebelum X commit, jadi setelah dapat kunci pun Y tidak melihat booking X dan ikut lolos.
+- Bukti: `ApiIntegrationTest` mengirim 8 permintaan serentak untuk slot yang sama dan mengharuskan tepat satu 200 dan tujuh 400 "already has a booking".
+
+| Percobaan | Hasil 8 permintaan serentak |
+|---|---|
+| kunci + `READ COMMITTED` (yang dipakai) | 1 berhasil, 7 ditolak, 3 dari 3 percobaan |
+| kunci + `REPEATABLE READ` | 8 berhasil, 3 dari 3 percobaan |
+| tanpa kunci + `READ COMMITTED` | 8 berhasil |
 - Setelah booking tersimpan, backend meminta tagihan ke mockpay. Jika mockpay gagal dihubungi, booking tetap ada dengan payment `PENDING` tanpa `checkoutUrl`, dan halaman tagihan menampilkan tombol "Coba lagi".
 
 ## 5. Pembayaran

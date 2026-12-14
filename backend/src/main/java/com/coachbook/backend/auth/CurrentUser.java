@@ -17,15 +17,19 @@ public record CurrentUser(String subject, String role, Long customerId, Long coa
         return Roles.ADMIN.equals(role);
     }
 
+    public boolean isCustomer(Long id) {
+        return Roles.CUSTOMER.equals(role) && customerId != null && customerId.equals(id);
+    }
+
+    public boolean isCoach(Long id) {
+        return Roles.COACH.equals(role) && coachId != null && coachId.equals(id);
+    }
+
     // An admin may touch any customer; a customer only their own record.
     public void requireAdminOrCustomer(Long customerId) {
-        if (isAdmin()) {
-            return;
+        if (!isAdmin() && !isCustomer(customerId)) {
+            throw new AccessDeniedException("Not your data");
         }
-        if (Roles.CUSTOMER.equals(role) && this.customerId != null && this.customerId.equals(customerId)) {
-            return;
-        }
-        throw new AccessDeniedException("Not your data");
     }
 
     private static Long longClaim(Jwt jwt, String name) {

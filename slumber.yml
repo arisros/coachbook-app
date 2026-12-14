@@ -1,6 +1,7 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/LucasPickering/slumber/refs/tags/v5.4.4/schemas/collection.json
 # Run from the repo root: `slumber` (TUI) or `slumber request <id> -p <profile>` (CLI).
 # Every request gets a fresh 5 minute JWT from scripts/token.sh for the profile's role.
+# Booking requests read booking_date (a Saturday) and booking_id; change them with -o, e.g. -o booking_id=3.
 
 name: CoachBook API
 
@@ -15,30 +16,40 @@ profiles:
       host: http://localhost:8090
       role: ADMIN
       user_id: ""
+      booking_date: "2027-01-09"
+      booking_id: "1"
   customer:
     name: Lokal, customer Raka (id 1)
     data:
       host: http://localhost:8090
       role: CUSTOMER
       user_id: "1"
+      booking_date: "2027-01-09"
+      booking_id: "1"
   coach:
     name: Lokal, coach Made (id 1)
     data:
       host: http://localhost:8090
       role: COACH
       user_id: "1"
+      booking_date: "2027-01-09"
+      booking_id: "1"
   public:
     name: Lokal, pengunjung
     data:
       host: http://localhost:8090
       role: PUBLIC
       user_id: ""
+      booking_date: "2027-01-09"
+      booking_id: "1"
   online_admin:
     name: Online (homelab), admin
     data:
       host: https://coachbook-api.arisjirat.com
       role: ADMIN
       user_id: ""
+      booking_date: "2027-01-09"
+      booking_id: "1"
 
 requests:
   sport:
@@ -409,6 +420,105 @@ requests:
         name: "Error: hapus coach yang masih punya paket"
         method: DELETE
         url: "{{ host }}/coach/deleteById/1"
+        headers: *token
+
+  booking:
+    name: Booking
+    requests:
+      booking_slots:
+        name: Slot paket 1 di booking_date
+        method: GET
+        url: "{{ host }}/booking/slots"
+        query:
+          packageId: "1"
+          date: "{{ booking_date }}"
+        headers: *token
+      booking_add:
+        name: Booking paket 1 (sebagai customer, customerId dari token)
+        method: POST
+        url: "{{ host }}/booking/add"
+        headers: *token
+        body:
+          type: json
+          data:
+            trainingPackage: { packageId: 1 }
+            bookingDate: "{{ booking_date }}"
+            startTime: "07:00"
+            participants: 1
+            notes: Belum pernah surfing, butuh papan sewaan
+      booking_add_for_customer:
+        name: Booking atas nama customer 2 (admin)
+        method: POST
+        url: "{{ host }}/booking/add"
+        headers: *token
+        body:
+          type: json
+          data:
+            customer: { customerId: 2 }
+            trainingPackage: { packageId: 4 }
+            bookingDate: "{{ booking_date }}"
+            startTime: "15:00"
+            participants: 2
+      booking_add_outside_hours:
+        name: "Error: jam 13:00, di luar jam kerja coach Made"
+        method: POST
+        url: "{{ host }}/booking/add"
+        headers: *token
+        body:
+          type: json
+          data:
+            trainingPackage: { packageId: 1 }
+            bookingDate: "{{ booking_date }}"
+            startTime: "13:00"
+            participants: 1
+      booking_get_all:
+        name: Daftar booking (admin semua, customer miliknya, coach sesinya)
+        method: GET
+        url: "{{ host }}/booking/getAll"
+        headers: *token
+      booking_get_by_id:
+        name: Booking berdasarkan id
+        method: GET
+        url: "{{ host }}/booking/getById/{{ booking_id }}"
+        headers: *token
+      booking_update:
+        name: Pindah jam booking (admin)
+        method: PUT
+        url: "{{ host }}/booking/update/{{ booking_id }}"
+        headers: *token
+        body:
+          type: json
+          data:
+            bookingDate: "{{ booking_date }}"
+            startTime: "09:00"
+            participants: 2
+            notes: Dipindah atas permintaan pelanggan
+      booking_cancel:
+        name: Batalkan booking
+        method: PUT
+        url: "{{ host }}/booking/updateStatus/{{ booking_id }}"
+        query:
+          status: CANCELLED
+          reason: Ganti jadwal
+        headers: *token
+      booking_complete:
+        name: Tandai selesai (coach atau admin, setelah jam mulai)
+        method: PUT
+        url: "{{ host }}/booking/updateStatus/{{ booking_id }}"
+        query:
+          status: COMPLETED
+        headers: *token
+      booking_confirm_manually:
+        name: "Error: CONFIRMED hanya dari pembayaran"
+        method: PUT
+        url: "{{ host }}/booking/updateStatus/{{ booking_id }}"
+        query:
+          status: CONFIRMED
+        headers: *token
+      booking_delete:
+        name: Hapus booking (admin, yang belum dibayar)
+        method: DELETE
+        url: "{{ host }}/booking/deleteById/{{ booking_id }}"
         headers: *token
 
   security:

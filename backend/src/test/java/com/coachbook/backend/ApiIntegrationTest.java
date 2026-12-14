@@ -1,6 +1,7 @@
 package com.coachbook.backend;
 
 import static org.hamcrest.Matchers.matchesPattern;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -10,6 +11,18 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.coachbook.backend.auth.Roles;
 import com.coachbook.backend.auth.TestTokens;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -118,7 +131,7 @@ class ApiIntegrationTest {
         mvc.perform(asAdmin(get("/package/getAll?sportId=4&activeOnly=true")))
                 .andExpect(jsonPath("$.trainingPackage.length()").value(2));
         mvc.perform(asAdmin(get("/package/getById/1")))
-                .andExpect(jsonPath("$.trainingPackage[0].packageNumber").value("PKT-20261201-001"))
+                .andExpect(jsonPath("$.trainingPackage[0].packageNumber").value("PKT-20261201-0001"))
                 .andExpect(jsonPath("$.trainingPackage[0].coach.coachName").value("Coach Made"))
                 .andExpect(jsonPath("$.trainingPackage[0].sport.themeColor").value("#19C3CF"))
                 .andExpect(jsonPath("$.trainingPackage[0].venue.venueName").value("Pantai Batu Bolong"))
@@ -135,9 +148,129 @@ class ApiIntegrationTest {
                                 """))
                 .andExpect(status().isOk());
         mvc.perform(asAdmin(get("/package/getById/11")))
-                .andExpect(jsonPath("$.trainingPackage[0].packageNumber", matchesPattern("PKT-\\d{8}-001")))
+                .andExpect(jsonPath("$.trainingPackage[0].packageNumber", matchesPattern("PKT-\\d{8}-0011")))
                 .andExpect(jsonPath("$.trainingPackage[0].coach.coachName").value("Coach Dimas"))
                 .andExpect(jsonPath("$.trainingPackage[0].active").value(true));
+    }
+
+    @Test
+    void testCustomerBooksAndOnlyTheRightPeopleSeeIt() throws Exception {
+        LocalDate day = workday(7);
+        String raka = TestTokens.bearer(Roles.CUSTOMER, Map.of("customerId", 1));
+
+        mvc.perform(post("/booking/add")
+                        .header(HttpHeaders.AUTHORIZATION, raka)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(bookingJson(1, day, "07:00")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.booking[0].bookingNumber", matchesPattern("BKG-\\d{8}-\\d{4}")))
+                .andExpect(jsonPath("$.booking[0].status").value("PENDING_PAYMENT"))
+                .andExpect(jsonPath("$.booking[0].endTime").value("08:30"))
+                .andExpect(jsonPath("$.booking[0].totalPrice").value(350000))
+                .andExpect(jsonPath("$.booking[0].coach.coachName").value("Coach Made"));
+
+        mvc.perform(get("/booking/slots?packageId=1&date=" + day)
+                        .header(HttpHeaders.AUTHORIZATION, TestTokens.bearer(Roles.PUBLIC)))
+                .andExpect(
+                        jsonPath("$.slot[?(@.startTime == '07:00')].available").value(false))
+                .andExpect(
+                        jsonPath("$.slot[?(@.startTime == '08:30')].available").value(true));
+
+        mvc.perform(get("/booking/getAll")
+                        .header(HttpHeaders.AUTHORIZATION, TestTokens.bearer(Roles.COACH, Map.of("coachId", 1))))
+                .andExpect(
+                        jsonPath("$.booking[?(@.bookingDate == '" + day + "')]").isNotEmpty());
+        mvc.perform(get("/booking/getAll")
+                        .header(HttpHeaders.AUTHORIZATION, TestTokens.bearer(Roles.COACH, Map.of("coachId", 4))))
+                .andExpect(
+                        jsonPath("$.booking[?(@.bookingDate == '" + day + "')]").isEmpty());
+        mvc.perform(get("/booking/getAll")
+                        .header(HttpHeaders.AUTHORIZATION, TestTokens.bearer(Roles.CUSTOMER, Map.of("customerId", 2))))
+                .andExpect(
+                        jsonPath("$.booking[?(@.bookingDate == '" + day + "')]").isEmpty());
+    }
+
+    @Test
+    void testCustomersRacingForTheSameSlotGetExactlyOneBooking() throws Exception {
+        LocalDate day = workday(8);
+        int racers = 8;
+        List<Callable<String>> calls = new ArrayList<>();
+        for (int i = 0; i < racers; i++) {
+            long customerId = 1 + i % 5;
+            calls.add(() -> {
+                var response = mvc.perform(post("/booking/add")
+                                .header(
+                                        HttpHeaders.AUTHORIZATION,
+                                        TestTokens.bearer(Roles.CUSTOMER, Map.of("customerId", customerId)))
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(bookingJson(1, day, "09:00")))
+                        .andReturn()
+                        .getResponse();
+                return response.getStatus() + " " + response.getContentAsString();
+            });
+        }
+
+        List<String> results = race(calls);
+
+        // The losers must be turned away by the clash check, not by some other error such as a duplicate number.
+        assertEquals(1, results.stream().filter(r -> r.startsWith("200")).count(), "results " + results);
+        assertEquals(
+                racers - 1,
+                results.stream()
+                        .filter(r -> r.startsWith("400") && r.contains("Coach Made already has a booking"))
+                        .count(),
+                "results " + results);
+    }
+
+    @Test
+    void testPackageWithBookingsCannotBeDeleted() throws Exception {
+        mvc.perform(post("/booking/add")
+                        .header(HttpHeaders.AUTHORIZATION, TestTokens.bearer(Roles.CUSTOMER, Map.of("customerId", 2)))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(bookingJson(4, workday(9), "15:00")))
+                .andExpect(status().isOk());
+
+        mvc.perform(asAdmin(delete("/package/deleteById/4")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status.responseMessage")
+                        .value("Package Skateboard dasar is still used by 1 booking; deactivate it instead"));
+    }
+
+    // The next Monday to Saturday at least this many days ahead, so the coach seed hours apply.
+    private static LocalDate workday(int daysAhead) {
+        LocalDate day = LocalDate.now(ZoneId.of("Asia/Jakarta")).plusDays(daysAhead);
+        while (day.getDayOfWeek() == DayOfWeek.SUNDAY) {
+            day = day.plusDays(1);
+        }
+        return day;
+    }
+
+    private static String bookingJson(long packageId, LocalDate day, String start) {
+        return "{\"trainingPackage\":{\"packageId\":" + packageId + "},\"bookingDate\":\"" + day + "\",\"startTime\":\""
+                + start + "\",\"participants\":1}";
+    }
+
+    // Releases all calls at the same moment and returns what each one got back.
+    private static List<String> race(List<Callable<String>> calls) throws Exception {
+        ExecutorService pool = Executors.newFixedThreadPool(calls.size());
+        CountDownLatch start = new CountDownLatch(1);
+        try {
+            List<Future<String>> futures = new ArrayList<>();
+            for (Callable<String> call : calls) {
+                futures.add(pool.submit(() -> {
+                    start.await();
+                    return call.call();
+                }));
+            }
+            start.countDown();
+            List<String> results = new ArrayList<>();
+            for (Future<String> future : futures) {
+                results.add(future.get(30, TimeUnit.SECONDS));
+            }
+            return results;
+        } finally {
+            pool.shutdownNow();
+        }
     }
 
     @Test

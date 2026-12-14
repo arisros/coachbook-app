@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -43,27 +44,23 @@ class CustomerServiceTest {
         customer.setEmail(" Raka.Pratama@Example.com ");
         customer.setPhoneNumber("081300000001");
         customer.setGender("l");
+        lenient().when(customerRepository.save(any())).thenAnswer(call -> {
+            Customer saved = call.getArgument(0);
+            if (saved.getCustomerId() == null) {
+                saved.setCustomerId(42L);
+            }
+            return saved;
+        });
     }
 
     @Test
-    void testSaveCustomerGetsNextNumber() {
-        Customer last = new Customer();
-        last.setCustomerNumber("CUS-0041");
-        when(customerRepository.findTopByOrderByCustomerNumberDesc()).thenReturn(Optional.of(last));
-
+    void testSaveCustomerNumberComesFromTheId() {
         customerService.saveCustomer(customer);
 
         assertEquals("CUS-0042", customer.getCustomerNumber());
         assertEquals("raka.pratama@example.com", customer.getEmail());
         assertEquals("L", customer.getGender());
         verify(customerRepository).save(customer);
-    }
-
-    @Test
-    void testFirstCustomerNumber() {
-        when(customerRepository.findTopByOrderByCustomerNumberDesc()).thenReturn(Optional.empty());
-
-        assertEquals("CUS-0001", customerService.nextNumber());
     }
 
     @Test

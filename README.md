@@ -16,7 +16,8 @@ Aplikasi web pemesanan pelatih olahraga berbasis Spring Boot dan Thymeleaf. Proy
 |---|---|
 | Backend master: Sport, Venue, Coach (+ jadwal ketersediaan), Customer | selesai |
 | Backend transaksi 1: paket latihan | selesai |
-| Transaksi: booking, pembayaran | berikutnya |
+| Backend transaksi 2: booking (slot, bentrok jadwal, status) | selesai |
+| Transaksi: pembayaran lewat mockpay | berikutnya |
 | Frontend, mockpay | belum |
 
 ## Menjalankan
@@ -33,7 +34,7 @@ docker compose down               # berhenti, data tetap ada; tambah -v untuk me
 | backend | http://localhost:8090 (semua endpoint kecuali health check wajib `Authorization: Bearer <JWT>`) |
 | MySQL | `localhost:3317`, database `coachbook` |
 
-Profil `dev` (bawaan di compose) mengisi data contoh: 4 olahraga, 6 lapangan, 7 coach dengan jadwalnya, dan 5 pelanggan.
+Profil `dev` (bawaan di compose) mengisi data contoh: 4 olahraga, 6 lapangan, 7 coach dengan jadwalnya, 10 paket, dan 5 pelanggan.
 
 ## Endpoint
 
@@ -49,7 +50,19 @@ Pola yang sama untuk `sport`, `venue`, `coach`, `customer`, `package`:
 | GET, PUT | `/coach/{id}/availability` (seluruh jadwal mingguan sekaligus) |
 | GET | `/package/getAll?sportId=&activeOnly=` (katalog per olahraga) |
 
-Paket dibuat cukup dengan id relasinya (`{"coach":{"coachId":3},"sport":{"sportId":2},"venue":{"venueId":3},...}`); backend mengganti id itu dengan data lengkap, membuat nomor `PKT-yyyyMMdd-NNN`, dan menolak coach atau olahraga nonaktif, durasi di luar 30 sampai 240 menit (kelipatan 15), harga tidak bulat, dan peserta melebihi batas olahraga. Coach, olahraga, dan lapangan yang masih dipakai paket tidak bisa dihapus.
+Booking memakai pola yang sama ditambah:
+
+| Method | URL | Isi |
+|---|---|---|
+| GET | `/booking/slots?packageId=&date=` | slot per 30 menit, yang terisi ditandai |
+| GET | `/booking/getAll?date=` | admin semua, customer miliknya, coach sesinya |
+| PUT | `/booking/updateStatus/{id}?status=&reason=` | hanya `CANCELLED` atau `COMPLETED`; `CONFIRMED` datang dari pembayaran |
+
+Paket dibuat cukup dengan id relasinya (`{"coach":{"coachId":3},"sport":{"sportId":2},"venue":{"venueId":3},...}`); backend mengganti id itu dengan data lengkap, membuat nomor `PKT-yyyyMMdd-<id>`, dan menolak coach atau olahraga nonaktif, durasi di luar 30 sampai 240 menit (kelipatan 15), harga tidak bulat, dan peserta melebihi batas olahraga. Coach, olahraga, dan lapangan yang masih dipakai paket tidak bisa dihapus.
+
+Booking dibuat dengan `{"trainingPackage":{"packageId":1},"bookingDate":"2027-01-09","startTime":"07:00","participants":1}`. Coach, lapangan, durasi, dan harga disalin dari paket. Backend menolak jam yang bukan kelipatan 30 menit, jam yang sudah lewat, jam di luar jadwal coach atau jam buka lapangan, coach yang sudah punya sesi di jam itu, dan lapangan yang semua court-nya terpakai. Dua permintaan bersamaan untuk slot yang sama hanya meloloskan satu (`docs/FLOWS.md` bagian 4).
+
+Semua nomor (`CUS-0001`, `PKT-20261201-0001`, `BKG-20270109-0001`) diambil dari id baris, jadi dua permintaan bersamaan tidak bisa mendapat nomor yang sama.
 
 Sukses 200 dengan `Status`; kesalahan input 400, token tidak ada atau tidak sah 401, peran tidak boleh 403, error lain 500, semuanya berbentuk `{"status": {"responseCode", "responseMessage"}}`.
 
@@ -67,7 +80,8 @@ scripts/token.sh PUBLIC           # pengunjung
 | Peran | Boleh |
 |---|---|
 | `PUBLIC`, `CUSTOMER`, `COACH`, `ADMIN` | membaca olahraga, lapangan, coach, jadwal coach, paket |
-| `CUSTOMER` | membaca dan mengubah data pelanggannya sendiri (email tetap) |
+| `CUSTOMER` | membaca dan mengubah data pelanggannya sendiri (email tetap); membuat, melihat, dan membatalkan booking sendiri yang belum dibayar |
+| `COACH` | melihat booking sesinya dan menandainya selesai setelah jam mulai |
 | `ADMIN` | semua |
 
 Koleksi request ada di `slumber.yml`, satu profil per peran. Setiap request membuat token baru lewat `scripts/token.sh`.
@@ -75,6 +89,7 @@ Koleksi request ada di `slumber.yml`, satu profil per peran. Setiap request memb
 ```sh
 slumber                                   # TUI
 slumber request customer_get_other -p customer   # CLI: customer 1 membaca data customer 2, hasilnya 403
+slumber request booking_cancel -p customer -o booking_id=3   # ganti nilai profil dengan -o
 ```
 
 ## Test

@@ -49,6 +49,7 @@ Kolom lengkap ada di bagian 3. Diagram ini sengaja hanya menampilkan relasi supa
 | Satu payment `PAID` per booking dijaga database, bukan hanya kode | kolom `paid_booking_id` (generated) berisi `booking_id` hanya jika status `PAID`, lalu dibuat UNIQUE. MySQL tidak punya partial index, ini penggantinya |
 | `payment_event.event_id` UNIQUE | idempotensi: webhook yang sama dikirim ulang hanya tersimpan dan diproses sekali |
 | Nomor transaksi (`PKT-`, `BKG-`, `PAY-`) UNIQUE dan dibuat backend | mudah dibaca manusia, tidak bisa diubah lewat update |
+| Bagian belakang nomor adalah id baris (`BKG-20270109-0042`), bukan urutan per hari | "nomor terakhir hari itu + 1" membuat dua permintaan bersamaan mendapat nomor yang sama; id AUTO_INCREMENT pasti unik. Baris disimpan dulu dengan nomor sementara 12 karakter, lalu nomornya diganti dalam transaksi yang sama |
 | Hapus master yang masih dipakai ditolak | FK `ON DELETE RESTRICT`, service memberi pesan yang jelas sebelum database menolak |
 | Waktu disimpan sebagai `DATE` + `TIME` tanpa zona, dan aplikasi tidak mengonversinya | jam latihan selalu jam lokal tempat latihan. Mengaktifkan `hibernate.jdbc.time_zone` pernah menggeser jam 7 jam di container (JVM UTC); test integrasi sekarang berjalan dengan JVM UTC supaya kesalahan ini tertangkap |
 | Uang `DECIMAL(12,0)` | Rupiah tanpa desimal, tidak ada pembulatan floating point |
@@ -132,7 +133,7 @@ INDEX `(coach_id, day_of_week)`. Rentang yang bertumpuk dicek di service, karena
 | Kolom | Tipe | Null | Kunci dan aturan |
 |---|---|---|---|
 | package_id | BIGINT AUTO_INCREMENT | tidak | PK |
-| package_number | VARCHAR(20) | tidak | UNIQUE, `PKT-yyyyMMdd-NNN` |
+| package_number | VARCHAR(20) | tidak | UNIQUE, `PKT-yyyyMMdd-<id>` |
 | coach_id | BIGINT | tidak | FK `coach` RESTRICT |
 | sport_id | BIGINT | tidak | FK `sport` RESTRICT |
 | venue_id | BIGINT | tidak | FK `venue` RESTRICT |
@@ -149,7 +150,7 @@ INDEX `(sport_id, active)` untuk katalog per olahraga.
 | Kolom | Tipe | Null | Kunci dan aturan |
 |---|---|---|---|
 | booking_id | BIGINT AUTO_INCREMENT | tidak | PK |
-| booking_number | VARCHAR(20) | tidak | UNIQUE, `BKG-yyyyMMdd-NNN` |
+| booking_number | VARCHAR(20) | tidak | UNIQUE, `BKG-yyyyMMdd-<id>` |
 | customer_id | BIGINT | tidak | FK `customer` RESTRICT |
 | package_id | BIGINT | tidak | FK `training_package` RESTRICT |
 | coach_id | BIGINT | tidak | FK `coach` RESTRICT, salinan |
@@ -171,7 +172,7 @@ INDEX `(coach_id, booking_date, status)` dan `(venue_id, booking_date, status)` 
 | Kolom | Tipe | Null | Kunci dan aturan |
 |---|---|---|---|
 | payment_id | BIGINT AUTO_INCREMENT | tidak | PK |
-| payment_number | VARCHAR(20) | tidak | UNIQUE, `PAY-yyyyMMdd-NNN` |
+| payment_number | VARCHAR(20) | tidak | UNIQUE, `PAY-yyyyMMdd-<id>` |
 | booking_id | BIGINT | tidak | FK `booking` RESTRICT |
 | amount | DECIMAL(12,0) | tidak | sama dengan `booking.total_price` |
 | method | VARCHAR(10) | tidak | `QRIS`, `VA`, `EWALLET` |

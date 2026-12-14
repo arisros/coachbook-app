@@ -105,7 +105,7 @@ erDiagram
   }
   TRAINING_PACKAGE {
     Long packageId PK
-    String packageNumber UK "PKT-yyyyMMdd-NNN"
+    String packageNumber UK "PKT-yyyyMMdd-<id>"
     Long coachId FK
     Long sportId FK
     Long venueId FK
@@ -117,7 +117,7 @@ erDiagram
   }
   BOOKING {
     Long bookingId PK
-    String bookingNumber UK "BKG-yyyyMMdd-NNN"
+    String bookingNumber UK "BKG-yyyyMMdd-<id>"
     Long customerId FK
     Long packageId FK
     LocalDate bookingDate

@@ -17,6 +17,7 @@ import com.coachbook.backend.master.sport.Sport;
 import com.coachbook.backend.master.sport.SportRepository;
 import com.coachbook.backend.master.venue.Venue;
 import com.coachbook.backend.master.venue.VenueRepository;
+import com.coachbook.backend.transaction.booking.BookingRepository;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
@@ -37,6 +38,9 @@ class TrainingPackageServiceTest {
 
     @Mock
     private TrainingPackageRepository packageRepository;
+
+    @Mock
+    private BookingRepository bookingRepository;
 
     @Mock
     private CoachRepository coachRepository;
@@ -72,6 +76,13 @@ class TrainingPackageServiceTest {
         lenient().when(coachRepository.findById(1L)).thenReturn(Optional.of(made));
         lenient().when(sportRepository.findById(1L)).thenReturn(Optional.of(surfing));
         lenient().when(venueRepository.findById(1L)).thenReturn(Optional.of(batuBolong));
+        lenient().when(packageRepository.save(any())).thenAnswer(call -> {
+            TrainingPackage saved = call.getArgument(0);
+            if (saved.getPackageId() == null) {
+                saved.setPackageId(7L);
+            }
+            return saved;
+        });
 
         request = new TrainingPackage();
         request.setCoach(stubCoach(1L));
@@ -84,28 +95,15 @@ class TrainingPackageServiceTest {
     }
 
     @Test
-    void testSaveReplacesStubsWithStoredRowsAndNumbersIt() {
-        when(packageRepository.findTopByPackageNumberStartingWithOrderByPackageNumberDesc("PKT-20261214-"))
-                .thenReturn(Optional.empty());
-
+    void testSaveReplacesStubsWithStoredRowsAndNumbersItFromTheId() {
         packageService.savePackage(request);
 
         assertSame(made, request.getCoach());
         assertSame(surfing, request.getSport());
         assertSame(batuBolong, request.getVenue());
-        assertEquals("PKT-20261214-001", request.getPackageNumber());
+        assertEquals("PKT-20261214-0007", request.getPackageNumber());
         assertTrue(request.getActive());
         verify(packageRepository).save(request);
-    }
-
-    @Test
-    void testNumberContinuesFromTheLastOneOfTheDay() {
-        TrainingPackage last = new TrainingPackage();
-        last.setPackageNumber("PKT-20261214-007");
-        when(packageRepository.findTopByPackageNumberStartingWithOrderByPackageNumberDesc("PKT-20261214-"))
-                .thenReturn(Optional.of(last));
-
-        assertEquals("PKT-20261214-008", packageService.nextNumber());
     }
 
     @Test
@@ -199,11 +197,24 @@ class TrainingPackageServiceTest {
 
     @Test
     void testDeleteUnknownPackage() {
-        when(packageRepository.existsById(99L)).thenReturn(false);
+        when(packageRepository.findById(99L)).thenReturn(Optional.empty());
 
         ServiceException e = assertThrows(ServiceException.class, () -> packageService.deletePackageById(99L));
 
         assertEquals("Package with id 99 not found", e.getMessage());
+    }
+
+    @Test
+    void testDeletePackageWithBookings() {
+        TrainingPackage existing = new TrainingPackage();
+        existing.setPackageName("Surfing pemula");
+        when(packageRepository.findById(1L)).thenReturn(Optional.of(existing));
+        when(bookingRepository.countByTrainingPackagePackageId(1L)).thenReturn(3L);
+
+        ServiceException e = assertThrows(ServiceException.class, () -> packageService.deletePackageById(1L));
+
+        assertEquals("Package Surfing pemula is still used by 3 bookings; deactivate it instead", e.getMessage());
+        verify(packageRepository, never()).deleteById(any());
     }
 
     private static Coach stubCoach(Long id) {

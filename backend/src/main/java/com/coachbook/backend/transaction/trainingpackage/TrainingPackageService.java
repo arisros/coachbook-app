@@ -1,5 +1,6 @@
 package com.coachbook.backend.transaction.trainingpackage;
 
+import com.coachbook.backend.base.Numbers;
 import com.coachbook.backend.base.ServiceException;
 import com.coachbook.backend.base.Validation;
 import com.coachbook.backend.master.coach.Coach;
@@ -8,10 +9,10 @@ import com.coachbook.backend.master.sport.Sport;
 import com.coachbook.backend.master.sport.SportRepository;
 import com.coachbook.backend.master.venue.Venue;
 import com.coachbook.backend.master.venue.VenueRepository;
+import com.coachbook.backend.transaction.booking.BookingRepository;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -24,8 +25,6 @@ public class TrainingPackageService {
     static final int MAX_DURATION = 240;
     static final int DURATION_STEP = 15;
 
-    private static final DateTimeFormatter NUMBER_DATE = DateTimeFormatter.ofPattern("yyyyMMdd");
-
     @Autowired
     private TrainingPackageRepository packageRepository;
 
@@ -37,6 +36,9 @@ public class TrainingPackageService {
 
     @Autowired
     private VenueRepository venueRepository;
+
+    @Autowired
+    private BookingRepository bookingRepository;
 
     @Autowired
     private Clock clock;
@@ -58,8 +60,9 @@ public class TrainingPackageService {
     public void savePackage(TrainingPackage trainingPackage) throws ServiceException {
         validate(trainingPackage);
         trainingPackage.setPackageId(null);
-        trainingPackage.setPackageNumber(nextNumber());
-        packageRepository.save(trainingPackage);
+        trainingPackage.setPackageNumber(Numbers.placeholder());
+        TrainingPackage saved = packageRepository.save(trainingPackage);
+        saved.setPackageNumber(Numbers.dated("PKT", LocalDate.now(clock), saved.getPackageId()));
     }
 
     @Transactional
@@ -72,20 +75,13 @@ public class TrainingPackageService {
     }
 
     public void deletePackageById(Long packageId) throws ServiceException {
-        if (!packageRepository.existsById(packageId)) {
-            throw notFound(packageId);
+        TrainingPackage trainingPackage = getPackageById(packageId);
+        long bookings = bookingRepository.countByTrainingPackagePackageId(packageId);
+        if (bookings > 0) {
+            throw new ServiceException("Package " + trainingPackage.getPackageName() + " is still used by "
+                    + Validation.count(bookings, "booking") + "; deactivate it instead");
         }
         packageRepository.deleteById(packageId);
-    }
-
-    // PKT-20261214-001: date of creation plus a running number for that day.
-    String nextNumber() {
-        String prefix = "PKT-" + LocalDate.now(clock).format(NUMBER_DATE) + "-";
-        int last = packageRepository
-                .findTopByPackageNumberStartingWithOrderByPackageNumberDesc(prefix)
-                .map(p -> Integer.parseInt(p.getPackageNumber().substring(prefix.length())))
-                .orElse(0);
-        return prefix + String.format("%03d", last + 1);
     }
 
     // Replaces the {coachId}, {sportId}, {venueId} stubs from the request with the stored rows.
