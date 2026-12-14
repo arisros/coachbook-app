@@ -171,7 +171,7 @@ Tambahan:
 | PUT | `/booking/updateStatus/{id}?status=CONFIRMED` | tombol konfirmasi, batal, selesai di daftar booking |
 | GET | `/booking/slots?packageId=1&date=2027-01-10` | slot jam mulai untuk form booking: jadwal coach di hari itu dipotong jam buka lapangan, ditandai terisi jika bentrok coach atau lapangan penuh; langkah 30 menit |
 | GET, PUT | `/coach/{id}/availability` | baca dan ganti seluruh jadwal mingguan seorang coach sekaligus (dari form coach) |
-| GET | `/coach/nearest?venueId=1&sportId=2&limit=5` | bonus coach terdekat: coach yang punya paket aktif, diurutkan jarak venue paketnya dari venue acuan (rumus haversine, km) |
+| GET | `/coach/nearest?venueId=1&sportId=2&limit=5` | bonus coach terdekat: coach yang punya paket aktif, diurutkan jarak venue paketnya dari venue acuan (rumus haversine, km); `sportId` opsional, `limit` bawaan 5 dan maksimal 20 |
 | POST | `/auth/resolve` | frontend (peran SYSTEM) menanyakan peran pengguna yang baru login; customer baru dibuat otomatis |
 | POST | `/payment/add` | bayar booking: mengembalikan payment yang masih terbuka, atau membuat percobaan baru setelah gagal atau kedaluwarsa (maksimal 3 per booking) |
 | GET | `/payment/getAll?status=`, `/payment/getById/{id}`, `/payment/{id}/events` | daftar, detail, dan riwayat event; tanpa update dan delete karena payment hanya berubah lewat hasil dari gateway |

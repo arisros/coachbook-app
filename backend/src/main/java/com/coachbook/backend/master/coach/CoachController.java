@@ -1,6 +1,7 @@
 package com.coachbook.backend.master.coach;
 
 import com.coachbook.backend.base.Status;
+import com.coachbook.backend.master.venue.Venue;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -34,6 +36,15 @@ public class CoachController {
     @GetMapping("/getById/{coachId}")
     public ResponseEntity<CoachResponse> getCoachById(@PathVariable Long coachId) {
         return ResponseEntity.ok(new CoachResponse(List.of(coachService.getCoachById(coachId))));
+    }
+
+    @GetMapping("/nearest")
+    public ResponseEntity<NearestCoachResponse> getNearestCoach(
+            @RequestParam(required = false) Long venueId,
+            @RequestParam(required = false) Long sportId,
+            @RequestParam(required = false) Integer limit) {
+        Venue venue = coachService.getNearestVenue(venueId);
+        return ResponseEntity.ok(new NearestCoachResponse(venue, coachService.getNearestCoach(venue, sportId, limit)));
     }
 
     @PutMapping("/update/{coachId}")

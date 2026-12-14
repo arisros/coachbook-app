@@ -19,8 +19,8 @@ Aplikasi web pemesanan pelatih olahraga berbasis Spring Boot dan Thymeleaf. Proy
 | Backend transaksi 2: booking (slot, bentrok jadwal, status) | selesai |
 | Backend transaksi 3: pembayaran (mockpay, webhook HMAC, kedaluwarsa, cek status) | selesai |
 | mockpay (gateway tiruan) | selesai |
-| Coach terdekat | berikutnya |
-| Frontend | belum |
+| Coach terdekat (backend) | selesai |
+| Frontend | berikutnya |
 
 ## Menjalankan
 
@@ -52,6 +52,7 @@ Pola yang sama untuk `sport`, `venue`, `coach`, `customer`, `package`:
 | DELETE | `/{e}/deleteById/{id}` |
 | GET, PUT | `/coach/{id}/availability` (seluruh jadwal mingguan sekaligus) |
 | GET | `/package/getAll?sportId=&activeOnly=` (katalog per olahraga) |
+| GET | `/coach/nearest?venueId=&sportId=&limit=` (coach terdekat, lihat di bawah) |
 
 Booking memakai pola yang sama ditambah:
 
@@ -73,6 +74,8 @@ Booking dibuat dengan `{"trainingPackage":{"packageId":1},"bookingDate":"2027-01
 | GET | `/payment/getAll?status=`, `/payment/getById/{id}`, `/payment/{id}/events` | daftar, detail, riwayat event |
 | POST | `/payment/checkStatus/{id}` | tanya mockpay langsung, untuk webhook yang hilang |
 | POST | `/payment/webhook` | dari mockpay, tanpa JWT, wajib `X-Timestamp` dan `X-Signature` |
+
+Coach terdekat (`GET /coach/nearest?venueId=4&sportId=3`, boleh dipanggil semua peran termasuk publik) menghitung jarak garis lurus dari lapangan acuan ke lapangan setiap paket aktif. Coach atau olahraga nonaktif dan lapangan tanpa koordinat dilewati; coach yang punya paket di beberapa lapangan muncul sekali, di lapangan terdekatnya. Respons berisi `venue` (lapangan acuan, untuk marker peta) dan `nearest[]` berisi `coach`, `trainingPackage`, dan `distanceKm`. Lapangan acuan tanpa koordinat ditolak dengan 400.
 
 Semua nomor (`CUS-0001`, `PKT-20261201-0001`, `BKG-20270109-0001`) diambil dari id baris, jadi dua permintaan bersamaan tidak bisa mendapat nomor yang sama.
 

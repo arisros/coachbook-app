@@ -2,13 +2,19 @@ package com.coachbook.backend.master.coach;
 
 import com.coachbook.backend.base.ServiceException;
 import com.coachbook.backend.base.Validation;
+import com.coachbook.backend.master.venue.Coordinate;
+import com.coachbook.backend.master.venue.Venue;
+import com.coachbook.backend.master.venue.VenueRepository;
+import com.coachbook.backend.transaction.trainingpackage.TrainingPackage;
 import com.coachbook.backend.transaction.trainingpackage.TrainingPackageRepository;
 import java.time.DayOfWeek;
 import java.time.format.TextStyle;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,6 +30,12 @@ public class CoachService {
 
     @Autowired
     private TrainingPackageRepository packageRepository;
+
+    @Autowired
+    private VenueRepository venueRepository;
+
+    static final int DEFAULT_NEAREST_LIMIT = 5;
+    static final int MAX_NEAREST_LIMIT = 20;
 
     public List<Coach> getAllCoach() {
         return coachRepository.findAll();
@@ -79,6 +91,53 @@ public class CoachService {
             saved.add(copy);
         }
         availabilityRepository.saveAll(saved);
+    }
+
+    public Venue getNearestVenue(Long venueId) throws ServiceException {
+        if (venueId == null) {
+            throw new ServiceException("Parameter venueId is required");
+        }
+        return venueRepository
+                .findById(venueId)
+                .orElseThrow(() -> new ServiceException("Venue with id " + venueId + " not found"));
+    }
+
+    // Coaches with an active package (of the sport, when given), ordered by how far the package's venue is from
+    // the chosen venue. A coach with packages at several venues is listed once, at the closest one.
+    public List<NearestCoach> getNearestCoach(Venue venue, Long sportId, Integer limit) throws ServiceException {
+        int max = limit == null ? DEFAULT_NEAREST_LIMIT : limit;
+        if (max < 1 || max > MAX_NEAREST_LIMIT) {
+            throw new ServiceException("Parameter limit must be between 1 and " + MAX_NEAREST_LIMIT);
+        }
+        Coordinate from = Coordinate.of(venue);
+        if (from == null) {
+            throw new ServiceException(
+                    venue.getVenueName() + " has no coordinate yet; fill latitude and longitude first");
+        }
+        List<TrainingPackage> packages = sportId == null
+                ? packageRepository.findByActiveTrue()
+                : packageRepository.findBySportSportIdAndActiveTrue(sportId);
+
+        Map<Long, NearestCoach> closestPerCoach = new LinkedHashMap<>();
+        for (TrainingPackage trainingPackage : packages) {
+            Coordinate to = Coordinate.of(trainingPackage.getVenue());
+            if (to == null
+                    || !Boolean.TRUE.equals(trainingPackage.getCoach().getActive())
+                    || !Boolean.TRUE.equals(trainingPackage.getSport().getActive())) {
+                continue;
+            }
+            double distanceKm = Math.round(from.distanceKm(to) * 100) / 100.0;
+            NearestCoach row = new NearestCoach(trainingPackage.getCoach(), trainingPackage, distanceKm);
+            closestPerCoach.merge(
+                    trainingPackage.getCoach().getCoachId(),
+                    row,
+                    (kept, next) -> next.distanceKm() < kept.distanceKm() ? next : kept);
+        }
+        return closestPerCoach.values().stream()
+                .sorted(Comparator.comparingDouble(NearestCoach::distanceKm)
+                        .thenComparing(row -> row.coach().getCoachName()))
+                .limit(max)
+                .toList();
     }
 
     static void validateAvailability(List<CoachAvailability> rows) {

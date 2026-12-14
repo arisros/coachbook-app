@@ -270,6 +270,29 @@ requests:
           data:
             - { dayOfWeek: 3, startTime: "06:00", endTime: "11:00" }
             - { dayOfWeek: 3, startTime: "10:00", endTime: "12:00" }
+      nearest_surfing:
+        name: Coach surfing terdekat dari Pantai Kuta (venue 2)
+        method: GET
+        url: "{{ host }}/coach/nearest"
+        query:
+          venueId: "2"
+          sportId: "1"
+          limit: "5"
+        headers: *token
+      nearest_all_sports:
+        name: Coach terdekat dari Arena Kemang (venue 4), semua olahraga
+        method: GET
+        url: "{{ host }}/coach/nearest"
+        query:
+          venueId: "4"
+        headers: *token
+      nearest_no_coordinate:
+        name: "Error: lapangan acuan belum punya koordinat (Arena Cibubur)"
+        method: GET
+        url: "{{ host }}/coach/nearest"
+        query:
+          venueId: "5"
+        headers: *token
 
   customer:
     name: Pelanggan

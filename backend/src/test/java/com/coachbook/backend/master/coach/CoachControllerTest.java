@@ -16,6 +16,8 @@ import com.coachbook.backend.auth.Roles;
 import com.coachbook.backend.auth.SecurityConfig;
 import com.coachbook.backend.auth.TestTokens;
 import com.coachbook.backend.base.ServiceException;
+import com.coachbook.backend.master.venue.Venue;
+import com.coachbook.backend.transaction.trainingpackage.TrainingPackage;
 import java.time.LocalTime;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -81,6 +83,41 @@ class CoachControllerTest {
                         .content("[]"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status.responseMessage").value("10:00-12:00 overlaps 06:00-11:00 on Wednesday"));
+    }
+
+    @Test
+    void testNearestReturnsVenueAndRowsForPublicRole() throws Exception {
+        Venue kemang = new Venue();
+        kemang.setVenueId(4L);
+        kemang.setVenueName("Arena Kemang");
+        Coach coach = new Coach();
+        coach.setCoachId(5L);
+        coach.setCoachName("Coach Rendy");
+        TrainingPackage trainingPackage = new TrainingPackage();
+        trainingPackage.setPackageId(2L);
+        trainingPackage.setCoach(coach);
+        trainingPackage.setVenue(kemang);
+        when(coachService.getNearestVenue(4L)).thenReturn(kemang);
+        when(coachService.getNearestCoach(kemang, 2L, 3))
+                .thenReturn(List.of(new NearestCoach(coach, trainingPackage, 1.25)));
+
+        mvc.perform(get("/coach/nearest?venueId=4&sportId=2&limit=3")
+                        .header(HttpHeaders.AUTHORIZATION, TestTokens.bearer(Roles.PUBLIC)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status.responseCode").value(200))
+                .andExpect(jsonPath("$.venue.venueName").value("Arena Kemang"))
+                .andExpect(jsonPath("$.nearest[0].coach.coachName").value("Coach Rendy"))
+                .andExpect(jsonPath("$.nearest[0].trainingPackage.packageId").value(2))
+                .andExpect(jsonPath("$.nearest[0].distanceKm").value(1.25));
+    }
+
+    @Test
+    void testNearestWithoutVenueIs400() throws Exception {
+        when(coachService.getNearestVenue(null)).thenThrow(new ServiceException("Parameter venueId is required"));
+
+        mvc.perform(get("/coach/nearest").header(HttpHeaders.AUTHORIZATION, ADMIN))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status.responseMessage").value("Parameter venueId is required"));
     }
 
     @Test
