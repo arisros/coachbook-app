@@ -52,6 +52,7 @@ class PagesTest {
                         + "{\"sport\":{\"sportId\":1},\"coach\":{\"coachId\":1}},"
                         + "{\"sport\":{\"sportId\":1},\"coach\":{\"coachId\":2}},"
                         + "{\"sport\":{\"sportId\":2},\"coach\":{\"coachId\":3}}]}"));
+        when(backend.get("/coach/1/availability")).thenReturn(read("{\"availability\":[]}"));
         when(backend.get("/venue/getAll")).thenReturn(read("{\"venue\":[{},{},{}]}"));
         when(backend.get("/coach/getAll")).thenReturn(read("{\"coach\":[{},{}]}"));
         when(backend.get("/customer/getAll")).thenReturn(read("{\"customer\":[{},{},{},{},{}]}"));

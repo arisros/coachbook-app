@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Coach CoachBook: paket saya')}"></head>
+<body data-sport="surf">
+  <th:block th:replace="~{fragments/icons :: icons}"></th:block>
+  <div class="shell">
+    <aside th:replace="~{fragments/layout :: sidebar(${menu}, ${page})}"></aside>
+    <div class="main">
+      <header class="band on-dark"><div class="row"><div><h1 class="display">Paket saya</h1><p>Paket yang memakai kamu sebagai coach. Admin yang mengubahnya.</p></div></div></header>
+      <div class="content">
+        <th:block th:replace="~{fragments/admin :: messages}"></th:block>
+        <table class="table">
+          <thead><tr><th>Paket</th><th>Lapangan</th><th>Durasi</th><th>Peserta</th><th>Harga</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr th:each="p : ${rows}" th:classappend="${!p.isActive()} ? 'inactive'">
+              <td><span class="sticker" th:classappend="${p.sport.icon}"><svg class="icon"><use th:href="'#i-' + ${p.sport.icon}"/></svg><span th:text="${p.sport.sportName}">Surfing</span></span><small th:text="${p.packageName}">Surfing pemula</small></td>
+              <td th:text="${p.venue.venueName}">Pantai Batu Bolong</td>
+              <td th:text="${p.durationMinutes} + ' menit'">90 menit</td>
+              <td th:text="${p.maxParticipants}">2</td>
+              <td class="price" th:text="${@fmt.rupiah(p.price)}">Rp350.000</td>
+              <td><span class="status" th:classappend="${p.isActive()} ? 'st-confirmed' : 'st-cancelled'" th:text="${p.isActive()} ? 'Aktif' : 'Nonaktif'">Aktif</span></td>
+            </tr>
+            <tr th:if="${rows.isEmpty()}"><td colspan="6" class="muted">Belum ada paket atas namamu.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

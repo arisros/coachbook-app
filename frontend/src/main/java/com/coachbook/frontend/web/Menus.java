@@ -34,7 +34,7 @@ public final class Menus {
                 null,
                 List.of(
                         new Item("schedule", "Jadwal saya", "i-calendar", "/coach/jadwal", true),
-                        new Item("packages", "Paket saya", "i-box", "/coach/paket", false))));
+                        new Item("packages", "Paket saya", "i-box", "/coach/paket", true))));
     }
 
     public static List<Item> topbar() {

@@ -206,3 +206,26 @@ ol.timeline li.now { border-color: var(--accent); color: var(--ink); font-weight
 .tix.dim { opacity: .65; }
 @media (max-width: 640px) { .tix { grid-template-columns: 1fr; } .tix .main { border-right: 0; border-bottom: 2px dashed var(--ink); } .tix .stub { border-radius: 0 0 4px 4px; grid-auto-flow: column; } }
 .empty { padding: 2rem; text-align: center; }
+
+/* coach schedule */
+.days { display: grid; grid-template-columns: repeat(7, 1fr); gap: .4rem; margin-bottom: 1.2rem; }
+.days a { display: grid; justify-items: center; padding: .55rem .3rem; border: 2px solid var(--ink); border-radius: 3px; background: var(--paper); text-decoration: none; }
+.days a b { font-weight: 900; font-stretch: 125%; font-size: 1.3rem; line-height: 1.1; }
+.days a small { font-size: .75rem; color: var(--muted); }
+.days a[aria-current="date"] { background: var(--accent); box-shadow: 3px 3px 0 var(--ink); }
+.days a[aria-current="date"] small { color: var(--ink); }
+.days a.off { opacity: .55; }
+.session { display: grid; grid-template-columns: 6.5rem 1fr auto; gap: 1rem; align-items: center; padding: 1rem 1.1rem; margin-bottom: .8rem; }
+.session .time b { display: block; font-weight: 900; font-stretch: 125%; font-size: 1.35rem; line-height: 1; }
+.session .time small { color: var(--muted); }
+.session h2 { margin: 0 0 .15rem; font-size: 1.1rem; }
+.session p { margin: 0; color: var(--muted); font-size: .9rem; }
+.session .note-c { margin-top: .4rem; font-size: .88rem; border-left: 4px solid var(--accent); padding-left: .5rem; }
+.session .end { display: grid; gap: .5rem; justify-items: end; }
+.free { border: 2px dashed var(--muted); color: var(--muted); padding: .7rem 1rem; margin-bottom: .8rem; border-radius: 4px; font-size: .9rem; }
+.avail { list-style: none; margin: 0; padding: 0; font-size: .9rem; }
+.avail li { display: grid; gap: .1rem; padding: .45rem 0; border-bottom: 1px solid var(--line); }
+.avail li span:first-child { font-weight: 800; }
+.avail li:last-child { border: 0; }
+.cols.week { grid-template-columns: 1fr 18rem; }
+@media (max-width: 1100px) { .days { grid-template-columns: repeat(4, 1fr); } .session { grid-template-columns: 1fr; } }
