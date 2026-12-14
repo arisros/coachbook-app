@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CoachBook: pilih arah tampilan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Atkinson+Hyperlegible:wght@400;700&family=Barlow+Condensed:wght@500;700;800&family=Barlow:wght@400;500;600&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #eef0f3;
+      color: #1d2330;
+      font: 16px/1.55 "Atkinson Hyperlegible", system-ui, sans-serif;
+    }
+    a { color: inherit; }
+    :focus-visible { outline: 3px solid #2f5dff; outline-offset: 2px; }
+
+    .intro { max-width: 72rem; margin: 0 auto; padding: 3.5rem 1.5rem 1rem; }
+    .intro h1 { font: 800 clamp(2rem, 4vw, 3rem)/1.1 "Bricolage Grotesque", sans-serif; margin: 0 0 .75rem; }
+    .intro p { max-width: 44rem; margin: 0 0 1rem; color: #4a5263; }
+    .jump { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.25rem; }
+    .jump a { padding: .45rem .9rem; border-radius: 999px; background: #fff; text-decoration: none; font-weight: 700; border: 1px solid #d3d8e0; }
+
+    .direction { max-width: 72rem; margin: 2.5rem auto 0; padding: 0 1.5rem; }
+    .direction > header { display: grid; grid-template-columns: auto 1fr; gap: 1.25rem; align-items: center; margin-bottom: 1.25rem; }
+    .direction > header svg { width: 84px; height: 84px; }
+    .direction h2 { margin: 0; font-size: 1.9rem; line-height: 1.1; }
+    .direction > header p { margin: .35rem 0 0; color: #4a5263; max-width: 46rem; }
+
+    .spec { display: grid; grid-template-columns: 1.2fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+    .swatches { display: grid; grid-template-columns: repeat(5, 1fr); border-radius: 10px; overflow: hidden; min-height: 112px; }
+    .swatches div { padding: .6rem; display: flex; flex-direction: column; justify-content: flex-end; font-size: .78rem; line-height: 1.3; }
+    .swatches b { display: block; font-size: .85rem; }
+    .typespec { background: #fff; border-radius: 10px; padding: 1rem 1.1rem; }
+    .typespec .big { font-size: 2.1rem; line-height: 1; margin: 0 0 .4rem; }
+    .typespec small { color: #5c6475; display: block; }
+
+    .stage { overflow-x: auto; padding-bottom: .5rem; }
+    .app {
+      min-width: 900px;
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--body);
+      font-size: 14px;
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 18px 40px -24px rgba(20, 30, 50, .45);
+    }
+    .app aside { background: var(--side); color: var(--side-ink); padding: 1.25rem .9rem; position: relative; overflow: hidden; }
+    .app .brand { display: flex; align-items: center; gap: .55rem; font-family: var(--display); font-size: 1.35rem; margin: 0 .35rem 1.4rem; }
+    .app .brand svg { width: 34px; height: 34px; flex: none; }
+    .app nav p { margin: 1rem .5rem .35rem; font-size: .8rem; opacity: .7; }
+    .app nav a { display: block; padding: .5rem .6rem; border-radius: var(--item-radius); text-decoration: none; }
+    .app nav a.on { background: var(--item-on); color: var(--item-on-ink); font-weight: 700; }
+    .app main { padding: 1.4rem 1.6rem 1.8rem; }
+    .app .top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+    .app h3 { font-family: var(--display); font-size: 1.75rem; line-height: 1.05; margin: 0; }
+    .app .top p { margin: .2rem 0 0; color: var(--muted); }
+    .app .btn { background: var(--accent); color: var(--accent-ink); border: 0; padding: .6rem 1rem; border-radius: var(--btn-radius); font: 700 .95rem var(--body); cursor: pointer; white-space: nowrap; }
+    .app .filters { display: flex; gap: .4rem; margin-bottom: .9rem; flex-wrap: wrap; }
+    .app .filters span { padding: .3rem .7rem; border-radius: var(--btn-radius); background: var(--surface); border: 1px solid var(--line); font-size: .85rem; }
+    .app .filters span.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+    .app table { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: var(--card-radius); overflow: hidden; }
+    .app th { text-align: left; font-weight: 700; font-size: .8rem; color: var(--muted); padding: .7rem .8rem; border-bottom: 2px solid var(--line); }
+    .app td { padding: .75rem .8rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .app tr:last-child td { border-bottom: 0; }
+    .app td small { display: block; color: var(--muted); font-size: .8rem; }
+    .app .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .app .when { font-family: var(--time-font, var(--body)); white-space: nowrap; }
+    .status { display: inline-block; padding: .2rem .55rem; font-size: .78rem; font-weight: 700; border-radius: var(--btn-radius); }
+    .s-confirmed { background: var(--ok); color: var(--ok-ink); }
+    .s-pending { background: var(--warn); color: var(--warn-ink); }
+    .s-cancelled { background: var(--bad); color: var(--bad-ink); }
+
+    .verdict { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin: 1rem 0 0; }
+    .verdict div { background: #fff; border-radius: 10px; padding: .9rem 1.1rem; }
+    .verdict h4 { margin: 0 0 .3rem; font-size: .95rem; }
+    .verdict ul { margin: 0; padding-left: 1.1rem; color: #4a5263; }
+
+    /* A: Swell */
+    #swell h2, #swell .big { font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; }
+    #swell .app {
+      --bg: #f2fafa; --surface: #ffffff; --ink: #0b2e3a; --muted: #4f6f78; --line: #d6ebec;
+      --side: #073b4c; --side-ink: #d8f1f2; --item-on: #0fa3b1; --item-on-ink: #ffffff;
+      --accent: #ffc93c; --accent-ink: #073b4c;
+      --ok: #c9f1ec; --ok-ink: #075e63; --warn: #fff1c4; --warn-ink: #7a5600; --bad: #ffe0e5; --bad-ink: #a3243b;
+      --display: "Bricolage Grotesque", sans-serif; --body: "Atkinson Hyperlegible", sans-serif;
+      --radius: 22px; --card-radius: 16px; --item-radius: 999px; --btn-radius: 999px;
+    }
+    #swell .app .brand { font-weight: 800; }
+    #swell .app h3 { font-weight: 800; letter-spacing: -.01em; }
+    #swell .app aside { padding-bottom: 96px; }
+    #swell .app nav { position: relative; z-index: 1; }
+    #swell .wave { position: absolute; left: 0; bottom: 0; width: 100%; height: 84px; }
+
+    /* B: Grip */
+    #grip h2, #grip .big { font-family: "Archivo", sans-serif; font-weight: 900; font-stretch: 125%; text-transform: uppercase; }
+    #grip .app {
+      --bg: #cfcfca; --surface: #f4f4f1; --ink: #1e1e24; --muted: #55555c; --line: #c4c4be;
+      --side: #26262d; --side-ink: #e9e9e4; --item-on: #ff6b1a; --item-on-ink: #1e1e24;
+      --accent: #2f5dff; --accent-ink: #ffffff;
+      --ok: #b8f25a; --ok-ink: #1e1e24; --warn: #ffd23f; --warn-ink: #1e1e24; --bad: #ff6b1a; --bad-ink: #1e1e24;
+      --display: "Archivo", sans-serif; --body: "Archivo", sans-serif;
+      --radius: 6px; --card-radius: 4px; --item-radius: 3px; --btn-radius: 3px;
+    }
+    #grip .app aside { background-image: radial-gradient(rgba(255, 255, 255, .07) 1px, transparent 1.4px); background-size: 5px 5px; }
+    #grip .app .brand { font-weight: 900; font-stretch: 125%; text-transform: uppercase; font-size: 1.05rem; }
+    #grip .app h3 { font-weight: 900; font-stretch: 125%; text-transform: uppercase; font-size: 1.9rem; }
+    #grip .app .btn { box-shadow: 4px 4px 0 var(--ink); font-stretch: 110%; }
+    #grip .app table { border: 2px solid var(--ink); }
+    #grip .status { border: 2px solid var(--ink); transform: rotate(-3deg); box-shadow: 2px 2px 0 var(--ink); text-transform: uppercase; font-stretch: 85%; letter-spacing: .02em; }
+    #grip .app tr:nth-child(even) .status { transform: rotate(2deg); }
+
+    /* C: Pitch */
+    #pitch h2, #pitch .big { font-family: "Barlow Condensed", sans-serif; font-weight: 800; }
+    #pitch .app {
+      --bg: #f7f9f4; --surface: #ffffff; --ink: #14213d; --muted: #586176; --line: #e2e8dc;
+      --side: #14213d; --side-ink: #e4e9f2; --item-on: #ffd60a; --item-on-ink: #14213d;
+      --accent: #1f7a3a; --accent-ink: #ffffff;
+      --ok: #d6f2dc; --ok-ink: #1f6a34; --warn: #fff4bf; --warn-ink: #6b5600; --bad: #fde0de; --bad-ink: #a32b22;
+      --display: "Barlow Condensed", sans-serif; --body: "Barlow", sans-serif; --time-font: "Barlow Condensed", sans-serif;
+      --radius: 12px; --card-radius: 8px; --item-radius: 6px; --btn-radius: 6px;
+    }
+    #pitch .app main { padding-top: 0; }
+    #pitch .turf {
+      margin: 0 -1.6rem 1.2rem;
+      padding: 1.3rem 1.6rem 1.1rem;
+      color: #fff;
+      position: relative;
+      background: repeating-linear-gradient(90deg, #1f7a3a 0 64px, #258a43 64px 128px);
+    }
+    #pitch .turf::after { content: ""; position: absolute; right: 4rem; top: 50%; width: 96px; height: 96px; margin-top: -48px; border: 2px solid rgba(255, 255, 255, .55); border-radius: 50%; }
+    #pitch .turf::before { content: ""; position: absolute; right: calc(4rem + 47px); top: 0; bottom: 0; border-left: 2px solid rgba(255, 255, 255, .55); }
+    #pitch .turf .top { margin: 0; position: relative; z-index: 1; }
+    #pitch .turf p { color: #e3f5e6; }
+    #pitch .app h3 { font-weight: 800; font-size: 2.2rem; }
+    #pitch .app .btn { background: #ffd60a; color: #14213d; }
+    #pitch .app .brand { font-weight: 800; font-size: 1.6rem; }
+    #pitch .app .when { font-size: 1.15rem; font-weight: 700; }
+
+    footer { max-width: 72rem; margin: 3rem auto 4rem; padding: 0 1.5rem; color: #4a5263; }
+
+    @media (max-width: 760px) {
+      .spec, .verdict { grid-template-columns: 1fr; }
+      .direction > header { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <section class="intro">
+    <h1>CoachBook: pilih arah tampilan</h1>
+    <p>Tiga arah untuk aplikasi admin CoachBook dan situs presentasinya. Ketiganya memakai isi yang sama, yaitu halaman daftar booking, supaya yang dibandingkan hanya tampilannya: logo, warna, huruf, dan bentuk komponen.</p>
+    <p>Pilih satu arah, atau gabungkan bagian dari beberapa arah. Logo masih sketsa awal dan akan dihaluskan setelah arahnya dipilih.</p>
+    <nav class="jump" aria-label="Lompat ke arah">
+      <a href="#swell">A. Swell</a>
+      <a href="#grip">B. Grip</a>
+      <a href="#pitch">C. Pitch</a>
+    </nav>
+  </section>
+
+  <!-- A -->
+  <section class="direction" id="swell">
+    <header>
+      <svg viewBox="0 0 64 64" role="img" aria-label="Logo Swell">
+        <circle cx="32" cy="32" r="30" fill="#073b4c"/>
+        <path d="M6 41c9 0 13-17 27-17 9 0 13 7 10 13-2 4-9 4-10-1 4 2 7-2 4-5-7-6-17 2-21 15-2 6-5 9-10 9z" fill="#0fa3b1"/>
+        <path d="M4 44c10 3 20-2 30 1s20 4 26-1v9c-6 5-16 6-26 3s-20 0-30-3z" fill="#d8f1f2"/>
+        <circle cx="47" cy="17" r="5" fill="#ffc93c"/>
+      </svg>
+      <div>
+        <h2>A. Swell</h2>
+        <p>Dari surfing dan renang: air, ombak pagi, matahari terbit di pantai. Tenang dan ramah, cocok untuk aplikasi yang dipakai staf seharian. Ciri khasnya gelombang di menu samping dan sudut membulat.</p>
+      </div>
+    </header>
+
+    <div class="spec">
+      <div class="swatches">
+        <div style="background:#073b4c;color:#d8f1f2"><b>Laut dalam</b>#073B4C</div>
+        <div style="background:#0fa3b1;color:#fff"><b>Laguna</b>#0FA3B1</div>
+        <div style="background:#f2fafa;color:#073b4c"><b>Buih</b>#F2FAFA</div>
+        <div style="background:#ffc93c;color:#073b4c"><b>Matahari</b>#FFC93C</div>
+        <div style="background:#ff5d73;color:#fff"><b>Karang</b>#FF5D73</div>
+      </div>
+      <div class="typespec">
+        <p class="big">Booking hari ini</p>
+        <small>Judul: Bricolage Grotesque 800, huruf grotesk yang lentur seperti ombak</small>
+        <small>Isi: Atkinson Hyperlegible, dibuat untuk mudah dibaca, termasuk di proyektor</small>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="app">
+        <aside>
+          <div class="brand">
+            <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#0fa3b1"/><path d="M6 41c9 0 13-17 27-17 9 0 13 7 10 13-2 4-9 4-10-1 4 2 7-2 4-5-7-6-17 2-21 15-2 6-5 9-10 9z" fill="#073b4c"/><circle cx="47" cy="17" r="5" fill="#ffc93c"/></svg>
+            coachbook
+          </div>
+          <nav>
+            <a href="#swell">Dashboard</a>
+            <p>Master</p>
+            <a href="#swell">Olahraga</a><a href="#swell">Venue</a><a href="#swell">Coach</a><a href="#swell">Pelanggan</a>
+            <p>Transaksi</p>
+            <a href="#swell">Paket latihan</a><a class="on" href="#swell">Booking</a>
+            <p>Fitur</p>
+            <a href="#swell">Coach terdekat</a>
+          </nav>
+          <svg class="wave" viewBox="0 0 220 120" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 60c30-18 60-18 90 0s60 18 90 0 30-12 40-8v68H0z" fill="#0fa3b1" opacity=".35"/>
+            <path d="M0 80c30-14 60-14 90 0s60 14 90 0 30-10 40-6v46H0z" fill="#0fa3b1" opacity=".55"/>
+          </svg>
+        </aside>
+        <main>
+          <div class="top">
+            <div><h3>Booking</h3><p>Sabtu, 10 Januari 2027. 4 sesi terjadwal.</p></div>
+            <button class="btn" type="button">Tambah booking</button>
+          </div>
+          <div class="filters"><span class="on">Semua</span><span>Menunggu</span><span>Terkonfirmasi</span><span>Dibatalkan</span></div>
+          <table>
+            <thead><tr><th>Nomor</th><th>Pelanggan</th><th>Paket dan coach</th><th>Jadwal</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td class="num">BKG-20270110-001</td><td>Raka Pratama</td><td>Surfing pemula<small>Coach Made, Pantai Batu Bolong</small></td><td class="when">07.00 sampai 08.30</td><td><span class="status s-confirmed">Terkonfirmasi</span></td></tr>
+              <tr><td class="num">BKG-20270110-002</td><td>Nadia Putri</td><td>Skateboard dasar<small>Coach Dimas, Skatepark Kuningan</small></td><td class="when">15.00 sampai 16.00</td><td><span class="status s-pending">Menunggu</span></td></tr>
+              <tr><td class="num">BKG-20270110-003</td><td>Garuda FC</td><td>Minisoccer taktik<small>Coach Bayu, Arena Kemang</small></td><td class="when">19.00 sampai 20.30</td><td><span class="status s-confirmed">Terkonfirmasi</span></td></tr>
+              <tr><td class="num">BKG-20270110-004</td><td>Salsa Ramadhani</td><td>Renang gaya bebas<small>Coach Lestari, Kolam Senayan</small></td><td class="when">06.30 sampai 07.30</td><td><span class="status s-cancelled">Dibatalkan</span></td></tr>
+            </tbody>
+          </table>
+        </main>
+      </div>
+    </div>
+
+    <div class="verdict">
+      <div><h4>Kuat di</h4><ul><li>Paling nyaman dibaca lama dan di proyektor</li><li>Cocok untuk surfing dan renang</li></ul></div>
+      <div><h4>Lemah di</h4><ul><li>Kurang terasa "ekstrem" untuk skate</li><li>Paling dekat dengan gaya aplikasi pada umumnya</li></ul></div>
+    </div>
+  </section>
+
+  <!-- B -->
+  <section class="direction" id="grip">
+    <header>
+      <svg viewBox="0 0 64 64" role="img" aria-label="Logo Grip">
+        <g transform="rotate(-14 32 32)">
+          <rect x="4" y="19" width="56" height="26" rx="13" fill="#ff6b1a" stroke="#1e1e24" stroke-width="3"/>
+          <circle cx="15" cy="26" r="1.8" fill="#1e1e24"/><circle cx="15" cy="38" r="1.8" fill="#1e1e24"/>
+          <circle cx="49" cy="26" r="1.8" fill="#1e1e24"/><circle cx="49" cy="38" r="1.8" fill="#1e1e24"/>
+          <text x="32" y="38.5" text-anchor="middle" font-family="Archivo" font-weight="900" font-size="17" font-stretch="125%" fill="#1e1e24">CB</text>
+        </g>
+      </svg>
+      <div>
+        <h2>B. Grip</h2>
+        <p>Dari skateboard: beton skatepark, griptape, dan stiker yang ditempel miring di deck. Paling berani dan paling berbeda dari aplikasi kampus biasa. Ciri khasnya status booking yang berbentuk stiker.</p>
+      </div>
+    </header>
+
+    <div class="spec">
+      <div class="swatches">
+        <div style="background:#26262d;color:#e9e9e4"><b>Griptape</b>#26262D</div>
+        <div style="background:#cfcfca;color:#1e1e24"><b>Beton</b>#CFCFCA</div>
+        <div style="background:#ff6b1a;color:#1e1e24"><b>Safety</b>#FF6B1A</div>
+        <div style="background:#2f5dff;color:#fff"><b>Stiker</b>#2F5DFF</div>
+        <div style="background:#b8f25a;color:#1e1e24"><b>Wax</b>#B8F25A</div>
+      </div>
+      <div class="typespec">
+        <p class="big">Booking hari ini</p>
+        <small>Judul: Archivo 900 dengan lebar expanded, terasa seperti grafis deck</small>
+        <small>Isi: Archivo normal, satu keluarga huruf supaya tetap rapi</small>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="app">
+        <aside>
+          <div class="brand">
+            <svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-14 32 32)"><rect x="4" y="19" width="56" height="26" rx="13" fill="#ff6b1a" stroke="#e9e9e4" stroke-width="3"/><text x="32" y="38.5" text-anchor="middle" font-family="Archivo" font-weight="900" font-size="17" font-stretch="125%" fill="#1e1e24">CB</text></g></svg>
+            Coachbook
+          </div>
+          <nav>
+            <a href="#grip">Dashboard</a>
+            <p>Master</p>
+            <a href="#grip">Olahraga</a><a href="#grip">Venue</a><a href="#grip">Coach</a><a href="#grip">Pelanggan</a>
+            <p>Transaksi</p>
+            <a href="#grip">Paket latihan</a><a class="on" href="#grip">Booking</a>
+            <p>Fitur</p>
+            <a href="#grip">Coach terdekat</a>
+          </nav>
+        </aside>
+        <main>
+          <div class="top">
+            <div><h3>Booking</h3><p>Sabtu, 10 Januari 2027. 4 sesi terjadwal.</p></div>
+            <button class="btn" type="button">Tambah booking</button>
+          </div>
+          <div class="filters"><span class="on">Semua</span><span>Menunggu</span><span>Terkonfirmasi</span><span>Dibatalkan</span></div>
+          <table>
+            <thead><tr><th>Nomor</th><th>Pelanggan</th><th>Paket dan coach</th><th>Jadwal</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td class="num">BKG-20270110-001</td><td>Raka Pratama</td><td>Surfing pemula<small>Coach Made, Pantai Batu Bolong</small></td><td class="when">07.00 sampai 08.30</td><td><span class="status s-confirmed">Oke</span></td></tr>
+              <tr><td class="num">BKG-20270110-002</td><td>Nadia Putri</td><td>Skateboard dasar<small>Coach Dimas, Skatepark Kuningan</small></td><td class="when">15.00 sampai 16.00</td><td><span class="status s-pending">Menunggu</span></td></tr>
+              <tr><td class="num">BKG-20270110-003</td><td>Garuda FC</td><td>Minisoccer taktik<small>Coach Bayu, Arena Kemang</small></td><td class="when">19.00 sampai 20.30</td><td><span class="status s-confirmed">Oke</span></td></tr>
+              <tr><td class="num">BKG-20270110-004</td><td>Salsa Ramadhani</td><td>Renang gaya bebas<small>Coach Lestari, Kolam Senayan</small></td><td class="when">06.30 sampai 07.30</td><td><span class="status s-cancelled">Batal</span></td></tr>
+            </tbody>
+          </table>
+        </main>
+      </div>
+    </div>
+
+    <div class="verdict">
+      <div><h4>Kuat di</h4><ul><li>Paling mudah diingat dosen dan teman sekelas</li><li>Terasa olahraga ekstrem</li></ul></div>
+      <div><h4>Lemah di</h4><ul><li>Butuh disiplin supaya tidak terlihat berantakan</li><li>Latar abu beton sedikit lebih gelap di proyektor</li></ul></div>
+    </div>
+  </section>
+
+  <!-- C -->
+  <section class="direction" id="pitch">
+    <header>
+      <svg viewBox="0 0 64 64" role="img" aria-label="Logo Pitch">
+        <rect x="3" y="9" width="58" height="46" rx="6" fill="#1f7a3a"/>
+        <rect x="3" y="9" width="14.5" height="46" fill="#258a43"/><rect x="32" y="9" width="14.5" height="46" fill="#258a43"/>
+        <rect x="8" y="14" width="48" height="36" rx="2" fill="none" stroke="#fff" stroke-width="2"/>
+        <line x1="32" y1="14" x2="32" y2="50" stroke="#fff" stroke-width="2"/>
+        <circle cx="32" cy="32" r="8" fill="none" stroke="#fff" stroke-width="2"/>
+        <text x="32" y="38" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="17" fill="#ffd60a">CB</text>
+      </svg>
+      <div>
+        <h2>C. Pitch</h2>
+        <p>Dari minisoccer: rumput yang dipotong bergaris, garis kapur lapangan, papan skor, dan nomor punggung. Sporty tapi tetap rapi dan formal untuk presentasi. Ciri khasnya header bergaris rumput dan jam bergaya papan skor.</p>
+      </div>
+    </header>
+
+    <div class="spec">
+      <div class="swatches">
+        <div style="background:#1f7a3a;color:#fff"><b>Rumput</b>#1F7A3A</div>
+        <div style="background:#258a43;color:#fff"><b>Garis potong</b>#258A43</div>
+        <div style="background:#f7f9f4;color:#14213d"><b>Kapur</b>#F7F9F4</div>
+        <div style="background:#ffd60a;color:#14213d"><b>Papan skor</b>#FFD60A</div>
+        <div style="background:#14213d;color:#fff"><b>Jersey</b>#14213D</div>
+      </div>
+      <div class="typespec">
+        <p class="big">Booking hari ini</p>
+        <small>Judul dan angka: Barlow Condensed 800, seperti nomor punggung dan papan skor</small>
+        <small>Isi: Barlow, satu keluarga dengan judul</small>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="app">
+        <aside>
+          <div class="brand">
+            <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="3" y="9" width="58" height="46" rx="6" fill="#1f7a3a"/><rect x="8" y="14" width="48" height="36" rx="2" fill="none" stroke="#fff" stroke-width="2"/><line x1="32" y1="14" x2="32" y2="50" stroke="#fff" stroke-width="2"/><circle cx="32" cy="32" r="8" fill="#14213d" stroke="#fff" stroke-width="2"/><text x="32" y="38" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="17" fill="#ffd60a">CB</text></svg>
+            CoachBook
+          </div>
+          <nav>
+            <a href="#pitch">Dashboard</a>
+            <p>Master</p>
+            <a href="#pitch">Olahraga</a><a href="#pitch">Venue</a><a href="#pitch">Coach</a><a href="#pitch">Pelanggan</a>
+            <p>Transaksi</p>
+            <a href="#pitch">Paket latihan</a><a class="on" href="#pitch">Booking</a>
+            <p>Fitur</p>
+            <a href="#pitch">Coach terdekat</a>
+          </nav>
+        </aside>
+        <main>
+          <div class="turf">
+            <div class="top">
+              <div><h3>Booking</h3><p>Sabtu, 10 Januari 2027. 4 sesi terjadwal.</p></div>
+              <button class="btn" type="button">Tambah booking</button>
+            </div>
+          </div>
+          <div class="filters"><span class="on">Semua</span><span>Menunggu</span><span>Terkonfirmasi</span><span>Dibatalkan</span></div>
+          <table>
+            <thead><tr><th>Nomor</th><th>Pelanggan</th><th>Paket dan coach</th><th>Jadwal</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td class="num">BKG-20270110-001</td><td>Raka Pratama</td><td>Surfing pemula<small>Coach Made, Pantai Batu Bolong</small></td><td class="when">07.00 sampai 08.30</td><td><span class="status s-confirmed">Terkonfirmasi</span></td></tr>
+              <tr><td class="num">BKG-20270110-002</td><td>Nadia Putri</td><td>Skateboard dasar<small>Coach Dimas, Skatepark Kuningan</small></td><td class="when">15.00 sampai 16.00</td><td><span class="status s-pending">Menunggu</span></td></tr>
+              <tr><td class="num">BKG-20270110-003</td><td>Garuda FC</td><td>Minisoccer taktik<small>Coach Bayu, Arena Kemang</small></td><td class="when">19.00 sampai 20.30</td><td><span class="status s-confirmed">Terkonfirmasi</span></td></tr>
+              <tr><td class="num">BKG-20270110-004</td><td>Salsa Ramadhani</td><td>Renang gaya bebas<small>Coach Lestari, Kolam Senayan</small></td><td class="when">06.30 sampai 07.30</td><td><span class="status s-cancelled">Dibatalkan</span></td></tr>
+            </tbody>
+          </table>
+        </main>
+      </div>
+    </div>
+
+    <div class="verdict">
+      <div><h4>Kuat di</h4><ul><li>Paling aman untuk presentasi formal</li><li>Jam bergaya papan skor mudah dipindai</li></ul></div>
+      <div><h4>Lemah di</h4><ul><li>Identik dengan sepak bola, kurang mewakili surfing dan renang</li><li>Hijau-kuning sering dipakai aplikasi olahraga lain</li></ul></div>
+    </div>
+  </section>
+
+  <footer>
+    <p>Huruf dimuat dari Google Fonts untuk pratinjau ini. Setelah arah dipilih, file huruf disimpan di repo supaya situs dan aplikasi tetap tampil benar tanpa internet saat presentasi.</p>
+  </footer>
+
+</body>
+</html>

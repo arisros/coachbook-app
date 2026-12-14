@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CoachBook: arah tampilan, ronde 2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Atkinson+Hyperlegible:wght@400;700&family=Big+Shoulders+Display:wght@700;900&family=Bungee&family=Doto:wght@700;900&family=Familjen+Grotesk:wght@400;600;700&family=IBM+Plex+Sans+Condensed:wght@400;500;700&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: #eef0f3; color: #1d2330; font: 16px/1.55 "Atkinson Hyperlegible", system-ui, sans-serif; }
+    :focus-visible { outline: 3px solid #2f5dff; outline-offset: 2px; }
+    .intro, .direction, footer { max-width: 74rem; margin: 0 auto; padding: 0 1.5rem; }
+    .intro { padding-top: 3.5rem; }
+    .intro h1 { font: 900 clamp(2rem, 4vw, 3rem)/1.05 "Archivo", sans-serif; font-stretch: 125%; margin: 0 0 .75rem; }
+    .intro p { max-width: 46rem; color: #4a5263; margin: 0 0 1rem; }
+    .jump { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.25rem; }
+    .jump a { padding: .45rem .9rem; border-radius: 999px; background: #fff; text-decoration: none; color: inherit; font-weight: 700; border: 1px solid #d3d8e0; }
+    .direction { margin-top: 3rem; }
+    .direction > h2 { margin: 0 0 .35rem; font-size: 1.9rem; line-height: 1.1; }
+    .direction > p { margin: 0 0 1.1rem; color: #4a5263; max-width: 48rem; }
+    .stage { overflow-x: auto; padding-bottom: .5rem; }
+    .verdict { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; }
+    .verdict div { background: #fff; border-radius: 10px; padding: .9rem 1.1rem; }
+    .verdict h3 { margin: 0 0 .3rem; font-size: .95rem; }
+    .verdict ul { margin: 0; padding-left: 1.1rem; color: #4a5263; }
+    footer { margin: 3rem auto 4rem; color: #4a5263; }
+    @media (max-width: 760px) { .verdict { grid-template-columns: 1fr; } }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+    /* shared app frame */
+    .app { min-width: 920px; display: grid; grid-template-columns: 220px 1fr; overflow: hidden; font-size: 14px; }
+    .app aside { padding: 1.25rem .9rem; position: relative; }
+    .app nav p { margin: 1rem .5rem .35rem; font-size: .8rem; opacity: .7; }
+    .app nav a { display: block; padding: .5rem .6rem; text-decoration: none; color: inherit; }
+    .app main { padding: 1.4rem 1.6rem 1.8rem; }
+    .app .top { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; margin-bottom: 1rem; }
+    .app .top p { margin: .25rem 0 0; }
+    .app table { width: 100%; border-collapse: collapse; }
+    .app th { text-align: left; font-size: .8rem; padding: .7rem .8rem; }
+    .app td { padding: .75rem .8rem; vertical-align: top; }
+    .app td small { display: block; font-size: .8rem; opacity: .75; }
+    .icon { width: 1.25em; height: 1.25em; vertical-align: -.25em; }
+
+    /* B+ Grip with sport modes */
+    #gripplus .app {
+      --accent: #ff6b1a; --accent-ink: #1e1e24;
+      background: #cfcfca; color: #1e1e24; font-family: "Archivo", sans-serif; border-radius: 6px;
+      box-shadow: 0 18px 40px -24px rgba(20, 30, 50, .5);
+    }
+    #gripplus .app[data-sport="surf"] { --accent: #19c3cf; }
+    #gripplus .app[data-sport="skate"] { --accent: #ff6b1a; }
+    #gripplus .app[data-sport="soccer"] { --accent: #3fbf55; }
+    #gripplus .app[data-sport="swim"] { --accent: #4d7cff; --accent-ink: #ffffff; }
+    #gripplus aside { background: #26262d; color: #e9e9e4; background-image: radial-gradient(rgba(255, 255, 255, .07) 1px, transparent 1.4px); background-size: 5px 5px; }
+    #gripplus .brand { display: flex; align-items: center; gap: .5rem; font-weight: 900; font-stretch: 125%; text-transform: uppercase; margin: 0 .3rem 1.4rem; }
+    #gripplus .brand svg { width: 40px; height: 40px; }
+    #gripplus .deck { fill: var(--accent); transition: fill .3s; }
+    #gripplus nav a { border-radius: 3px; }
+    #gripplus nav a.on { background: var(--accent); color: var(--accent-ink); font-weight: 700; transition: background .3s; }
+    #gripplus .band { margin: -1.4rem -1.6rem 1.1rem; padding: 1.3rem 1.6rem 1.1rem; background-color: #1e1e24; color: #f4f4f1; position: relative; overflow: hidden; }
+    #gripplus .band::before { content: ""; position: absolute; inset: 0; opacity: .45; background: var(--pattern); }
+    #gripplus .app[data-sport="surf"] .band { --pattern: repeating-radial-gradient(circle at 0 120%, transparent 0 14px, #19c3cf 14px 16px); }
+    #gripplus .app[data-sport="skate"] .band { --pattern: radial-gradient(rgba(255, 255, 255, .25) 1px, transparent 1.5px) 0 0 / 6px 6px; }
+    #gripplus .app[data-sport="soccer"] .band { --pattern: repeating-linear-gradient(90deg, #1f7a3a 0 56px, #2a9a4a 56px 112px); }
+    #gripplus .app[data-sport="swim"] .band { --pattern: repeating-linear-gradient(0deg, transparent 0 22px, #e5484d 22px 25px, transparent 25px 28px, #ffffff 28px 31px, transparent 31px 34px, #ffd23f 34px 37px, transparent 37px 52px); }
+    #gripplus .band > * { position: relative; }
+    #gripplus h4 { margin: 0; font-weight: 900; font-stretch: 125%; text-transform: uppercase; font-size: 2rem; line-height: 1; }
+    #gripplus .modes { display: flex; gap: .4rem; margin-top: .9rem; flex-wrap: wrap; }
+    #gripplus .modes button { font: 700 .85rem "Archivo", sans-serif; padding: .4rem .7rem; border: 2px solid #f4f4f1; background: transparent; color: #f4f4f1; border-radius: 3px; cursor: pointer; display: inline-flex; gap: .4rem; align-items: center; }
+    #gripplus .modes button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    #gripplus table { background: #f4f4f1; border: 2px solid #1e1e24; }
+    #gripplus th { border-bottom: 2px solid #1e1e24; color: #55555c; }
+    #gripplus td { border-bottom: 1px solid #c4c4be; }
+    #gripplus .sticker { display: inline-flex; align-items: center; gap: .35rem; padding: .2rem .55rem; border: 2px solid #1e1e24; box-shadow: 2px 2px 0 #1e1e24; background: var(--accent); color: var(--accent-ink); font-weight: 800; font-size: .78rem; text-transform: uppercase; transform: rotate(-3deg); transition: background .3s; }
+    #gripplus tr:nth-child(even) .sticker { transform: rotate(2deg); }
+    #gripplus .price { font-weight: 800; font-stretch: 112%; white-space: nowrap; }
+    #gripplus .btn { background: #2f5dff; color: #fff; border: 0; padding: .6rem 1rem; border-radius: 3px; font: 700 .95rem "Archivo", sans-serif; box-shadow: 4px 4px 0 #f4f4f1; white-space: nowrap; }
+
+    /* D Riso */
+    #riso .app {
+      background: #fbfbf7; color: #1b2a6b; font-family: "Familjen Grotesk", sans-serif; border-radius: 2px;
+      box-shadow: 0 18px 40px -24px rgba(20, 30, 50, .5);
+    }
+    #riso aside { background: #0078bf; color: #fbfbf7; background-image: radial-gradient(rgba(255, 72, 176, .55) 1.2px, transparent 1.6px); background-size: 7px 7px; }
+    #riso .brand { font-family: "Big Shoulders Display", sans-serif; font-weight: 900; font-size: 2rem; line-height: .9; margin: 0 .3rem 1.2rem; position: relative; }
+    #riso .brand span { display: block; }
+    #riso .brand .ghost { position: absolute; top: 3px; left: 3px; color: #ff48b0; mix-blend-mode: multiply; }
+    #riso nav a.on { background: #ff48b0; color: #fbfbf7; font-weight: 700; border-radius: 0; }
+    #riso .poster { position: relative; margin: 0 0 1.1rem; }
+    #riso .poster h4 { font-family: "Big Shoulders Display", sans-serif; font-weight: 900; font-size: 4.6rem; line-height: .82; margin: 0; color: #0078bf; letter-spacing: -.01em; }
+    #riso .poster h4 + h4 { position: absolute; top: 4px; left: 5px; color: #ff48b0; mix-blend-mode: multiply; }
+    #riso .poster p { margin: .6rem 0 0; color: #1b2a6b; }
+    #riso .btn { position: absolute; right: 0; top: .4rem; background: #ff48b0; color: #fbfbf7; border: 0; padding: .65rem 1.1rem; font: 700 .95rem "Familjen Grotesk", sans-serif; border-radius: 0; }
+    #riso table { border-top: 3px solid #0078bf; }
+    #riso th { color: #0078bf; border-bottom: 1px solid #0078bf; }
+    #riso td { border-bottom: 1px dashed rgba(0, 120, 191, .5); }
+    #riso .when { font-family: "Big Shoulders Display", sans-serif; font-weight: 900; font-size: 1.7rem; line-height: 1; color: #0078bf; white-space: nowrap; }
+    #riso .when small { font-family: "Familjen Grotesk", sans-serif; font-weight: 400; font-size: .8rem; color: #1b2a6b; }
+    #riso .stamp { display: inline-block; border: 2px solid currentColor; padding: .1rem .5rem; font-weight: 700; font-size: .78rem; border-radius: 999px; }
+    #riso .s-ok { color: #0078bf; }
+    #riso .s-wait { color: #c76a00; }
+    #riso .s-no { color: #ff48b0; text-decoration: line-through; }
+
+    /* E Lane */
+    #lane .app {
+      background: #e7f4fb; color: #0d2f4f; font-family: "Instrument Sans", sans-serif; border-radius: 14px;
+      box-shadow: 0 18px 40px -24px rgba(20, 30, 50, .5);
+    }
+    #lane aside { background: #00406f; color: #dff1fb; }
+    #lane aside::after { content: ""; position: absolute; top: 0; bottom: 0; right: 0; width: 8px; background: repeating-linear-gradient(180deg, #e5484d 0 10px, #ffffff 10px 20px, #ffd23f 20px 30px, #ffffff 30px 40px); }
+    #lane .brand { display: flex; gap: .5rem; align-items: center; font-weight: 700; font-size: 1.2rem; margin: 0 .3rem 1.3rem; }
+    #lane .brand svg { width: 34px; height: 34px; }
+    #lane nav a { border-radius: 8px; }
+    #lane nav a.on { background: #ffd23f; color: #00406f; font-weight: 700; }
+    #lane h4 { margin: 0; font-size: 2rem; font-weight: 700; letter-spacing: -.02em; }
+    #lane .top p { color: #3d607e; }
+    #lane .btn { background: #00406f; color: #fff; border: 0; padding: .6rem 1rem; border-radius: 8px; font: 600 .95rem "Instrument Sans", sans-serif; }
+    #lane .lanes { display: grid; gap: 6px; }
+    #lane .row { display: grid; grid-template-columns: 64px 1.2fr 1.6fr 1.3fr auto; align-items: center; gap: 1rem; background: #ffffff; padding: .7rem 1rem .7rem 0; border-radius: 10px; position: relative; }
+    #lane .row::after { content: ""; position: absolute; left: 64px; right: 0; bottom: -4px; height: 2px; background: repeating-linear-gradient(90deg, #e5484d 0 8px, #ffffff 8px 12px, #ffd23f 12px 20px, #ffffff 20px 24px); opacity: .9; }
+    #lane .num { font-family: "Doto", monospace; font-weight: 900; font-size: 2rem; text-align: center; color: #00406f; }
+    #lane .clock { font-family: "Doto", monospace; font-weight: 900; font-size: 1.5rem; color: #00406f; background: #0d2f4f; color: #ffd23f; padding: .2rem .5rem; border-radius: 6px; white-space: nowrap; letter-spacing: .02em; }
+    #lane .row small { display: block; color: #3d607e; font-size: .8rem; }
+    #lane .pill { padding: .2rem .6rem; border-radius: 999px; font-weight: 700; font-size: .78rem; }
+    #lane .s-ok { background: #d6f5e3; color: #11663a; }
+    #lane .s-wait { background: #fff1c4; color: #7a5600; }
+    #lane .s-no { background: #ffe0e2; color: #a3243b; }
+
+    /* F Ticket */
+    #ticket .app {
+      background: #f1ece4; color: #2a1f1a; font-family: "IBM Plex Sans Condensed", sans-serif; border-radius: 10px;
+      box-shadow: 0 18px 40px -24px rgba(20, 30, 50, .5);
+    }
+    #ticket aside { background: #2a1f1a; color: #f1ece4; }
+    #ticket .brand { font-family: "Bungee", sans-serif; font-size: 1.15rem; margin: 0 .3rem 1.3rem; color: #ffb000; }
+    #ticket nav a { border-radius: 4px; }
+    #ticket nav a.on { background: #ffb000; color: #2a1f1a; font-weight: 700; }
+    #ticket h4 { margin: 0; font-family: "Bungee", sans-serif; font-weight: 400; font-size: 1.9rem; }
+    #ticket .btn { background: #e63e2d; color: #fff; border: 0; padding: .6rem 1rem; border-radius: 4px; font: 700 .95rem "IBM Plex Sans Condensed", sans-serif; }
+    #ticket .tickets { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    #ticket .tix { display: grid; grid-template-columns: 1fr 96px; background: #fffaf2; border-radius: 10px; position: relative; filter: drop-shadow(0 2px 0 rgba(42, 31, 26, .15)); }
+    #ticket .tix .body { padding: .9rem 1rem; border-right: 2px dashed #d8cbb8; }
+    #ticket .tix .stub { display: grid; place-items: center; text-align: center; padding: .6rem; background: var(--sport); color: #fff; border-radius: 0 10px 10px 0; font-family: "Bungee", sans-serif; font-size: .8rem; line-height: 1.2; }
+    #ticket .tix .stub svg { width: 34px; height: 34px; margin-bottom: .2rem; }
+    #ticket .tix::before, #ticket .tix::after { content: ""; position: absolute; right: 87px; width: 18px; height: 18px; border-radius: 50%; background: #f1ece4; }
+    #ticket .tix::before { top: -9px; }
+    #ticket .tix::after { bottom: -9px; }
+    #ticket .tix .no { font-size: .78rem; color: #7a6b5f; }
+    #ticket .tix .who { font-family: "Bungee", sans-serif; font-size: 1.05rem; margin: .15rem 0 .2rem; }
+    #ticket .tix .what { color: #4b3e35; }
+    #ticket .tix .meta { display: flex; justify-content: space-between; align-items: center; margin-top: .6rem; }
+    #ticket .tix .time { font-weight: 700; font-size: 1.05rem; }
+    #ticket .tix .st { font-weight: 700; font-size: .78rem; padding: .15rem .5rem; border: 2px solid; border-radius: 4px; transform: rotate(-4deg); }
+    #ticket .s-ok { color: #1f7a3a; }
+    #ticket .s-wait { color: #b26b00; }
+    #ticket .s-no { color: #e63e2d; }
+    #ticket .void { opacity: .55; }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-surf" viewBox="0 0 32 32"><path d="M3 21c4 0 6-8 13-8 4 0 6 3 5 6-1 2-4 2-5 0 2 1 3-1 2-2-3-3-8 1-10 7-1 2-3 4-5 4z" fill="currentColor"/><path d="M2 25c5 2 10-1 15 1s10 2 13-1v4c-3 3-8 3-13 1S7 29 2 27z" fill="currentColor" opacity=".6"/></symbol>
+    <symbol id="i-skate" viewBox="0 0 32 32"><rect x="3" y="11" width="26" height="7" rx="3.5" fill="currentColor"/><circle cx="9" cy="22" r="2.6" fill="currentColor"/><circle cx="23" cy="22" r="2.6" fill="currentColor"/></symbol>
+    <symbol id="i-soccer" viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16 10l5 3.6-1.9 5.9h-6.2L11 13.6z" fill="currentColor"/><path d="M16 4v6M21 13.6l6-2M19.1 19.5l3.7 5M12.9 19.5l-3.7 5M11 13.6l-6-2" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-swim" viewBox="0 0 32 32"><circle cx="22" cy="9" r="3.2" fill="currentColor"/><path d="M5 17l7-5 6 3 4-3" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 23c3 0 3-2 6-2s3 2 6 2 3-2 6-2 3 2 6 2 3-2 4-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  </svg>
+
+  <section class="intro">
+    <h1>Ronde 2: lebih berani</h1>
+    <p>B. Grip jadi kandidat utama dari ronde 1. Halaman ini mengembangkan B dengan mode per olahraga, lalu menawarkan tiga arah baru yang mengambil risiko lebih besar. Semua tetap memakai data booking yang sama.</p>
+    <p>Ronde 1 ada di <a href="index.html">index.html</a>.</p>
+    <nav class="jump" aria-label="Lompat ke arah">
+      <a href="#gripplus">B+. Grip, mode per olahraga</a>
+      <a href="#riso">D. Riso</a>
+      <a href="#lane">E. Lane</a>
+      <a href="#ticket">F. Ticket</a>
+    </nav>
+  </section>
+
+  <section class="direction" id="gripplus">
+    <h2 style="font-family:Archivo;font-weight:900;font-stretch:125%;text-transform:uppercase">B+. Grip, mode per olahraga</h2>
+    <p>Dasarnya tetap B: beton, griptape, stiker. Bedanya, warna aksen, ikon, warna deck di logo, dan pola header ikut olahraga yang sedang dilihat. Coba klik tombol olahraga di header contoh di bawah.</p>
+    <div class="stage">
+      <div class="app" data-sport="surf">
+        <aside>
+          <div class="brand">
+            <svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-14 32 32)"><rect class="deck" x="4" y="19" width="56" height="26" rx="13" stroke="#e9e9e4" stroke-width="3"/><text x="32" y="38.5" text-anchor="middle" font-family="Archivo" font-weight="900" font-size="17" font-stretch="125%" fill="#1e1e24">CB</text></g></svg>
+            Coachbook
+          </div>
+          <nav>
+            <a href="#gripplus">Dashboard</a>
+            <p>Master</p>
+            <a href="#gripplus">Olahraga</a><a href="#gripplus">Venue</a><a href="#gripplus">Coach</a><a href="#gripplus">Pelanggan</a>
+            <p>Transaksi</p>
+            <a class="on" href="#gripplus">Paket latihan</a><a href="#gripplus">Booking</a>
+            <p>Fitur</p>
+            <a href="#gripplus">Coach terdekat</a>
+          </nav>
+        </aside>
+        <main>
+          <div class="band">
+            <div class="top">
+              <div><h4 id="sportTitle">Paket surfing</h4><p id="sportLine">3 paket aktif di 2 venue</p></div>
+              <button class="btn" type="button">Tambah paket</button>
+            </div>
+            <div class="modes" role="group" aria-label="Pilih olahraga">
+              <button type="button" data-mode="surf" aria-pressed="true"><svg class="icon"><use href="#i-surf"/></svg>Surfing</button>
+              <button type="button" data-mode="skate" aria-pressed="false"><svg class="icon"><use href="#i-skate"/></svg>Skateboard</button>
+              <button type="button" data-mode="soccer" aria-pressed="false"><svg class="icon"><use href="#i-soccer"/></svg>Minisoccer</button>
+              <button type="button" data-mode="swim" aria-pressed="false"><svg class="icon"><use href="#i-swim"/></svg>Renang</button>
+            </div>
+          </div>
+          <table>
+            <thead><tr><th>Nomor</th><th>Paket</th><th>Coach dan venue</th><th>Durasi</th><th>Harga</th><th>Olahraga</th></tr></thead>
+            <tbody id="packageRows"></tbody>
+          </table>
+        </main>
+      </div>
+    </div>
+    <div class="verdict">
+      <div><h3>Kuat di</h3><ul><li>Satu identitas, tapi tiap olahraga punya warna sendiri</li><li>Ikon olahraga bisa dipakai di semua halaman: daftar, detail, peta coach terdekat</li></ul></div>
+      <div><h3>Lemah di</h3><ul><li>Butuh satu kolom warna atau ikon di data Sport supaya dinamis</li><li>Halaman yang mencampur banyak olahraga (booking) memakai warna dasar oranye</li></ul></div>
+    </div>
+  </section>
+
+  <section class="direction" id="riso">
+    <h2 style="font-family:'Big Shoulders Display';font-weight:900;font-size:2.4rem">D. Riso</h2>
+    <p>Seperti poster event olahraga yang dicetak riso: dua tinta, pink fluoresen dan biru, yang sedikit meleset saat ditimpa, dengan titik halftone. Jam booking dibuat besar seperti jadwal di poster.</p>
+    <div class="stage">
+      <div class="app">
+        <aside>
+          <div class="brand"><span>COACH</span><span>BOOK</span><span class="ghost">COACH<br>BOOK</span></div>
+          <nav>
+            <a href="#riso">Dashboard</a>
+            <p>Master</p>
+            <a href="#riso">Olahraga</a><a href="#riso">Venue</a><a href="#riso">Coach</a><a href="#riso">Pelanggan</a>
+            <p>Transaksi</p>
+            <a href="#riso">Paket latihan</a><a class="on" href="#riso">Booking</a>
+            <p>Fitur</p>
+            <a href="#riso">Coach terdekat</a>
+          </nav>
+        </aside>
+        <main>
+          <div class="poster">
+            <h4>BOOKING</h4><h4 aria-hidden="true">BOOKING</h4>
+            <p>Sabtu, 10 Januari 2027. 4 sesi terjadwal.</p>
+            <button class="btn" type="button">Tambah booking</button>
+          </div>
+          <table>
+            <thead><tr><th>Jam</th><th>Pelanggan</th><th>Paket dan coach</th><th>Nomor</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td class="when">06.30<small>sampai 07.30</small></td><td>Salsa Ramadhani</td><td>Renang gaya bebas<small>Coach Lestari, Kolam Senayan</small></td><td>BKG-20270110-004</td><td><span class="stamp s-no">Dibatalkan</span></td></tr>
+              <tr><td class="when">07.00<small>sampai 08.30</small></td><td>Raka Pratama</td><td>Surfing pemula<small>Coach Made, Pantai Batu Bolong</small></td><td>BKG-20270110-001</td><td><span class="stamp s-ok">Terkonfirmasi</span></td></tr>
+              <tr><td class="when">15.00<small>sampai 16.00</small></td><td>Nadia Putri</td><td>Skateboard dasar<small>Coach Dimas, Skatepark Kuningan</small></td><td>BKG-20270110-002</td><td><span class="stamp s-wait">Menunggu</span></td></tr>
+              <tr><td class="when">19.00<small>sampai 20.30</small></td><td>Garuda FC</td><td>Minisoccer taktik<small>Coach Bayu, Arena Kemang</small></td><td>BKG-20270110-003</td><td><span class="stamp s-ok">Terkonfirmasi</span></td></tr>
+            </tbody>
+          </table>
+        </main>
+      </div>
+    </div>
+    <div class="verdict">
+      <div><h3>Kuat di</h3><ul><li>Paling artistik, terasa seperti event komunitas</li><li>Bagus sekali untuk situs presentasi dan poster</li></ul></div>
+      <div><h3>Lemah di</h3><ul><li>Pink dan biru di proyektor bisa pudar</li><li>Lebih cocok untuk brand dan deck daripada form admin seharian</li></ul></div>
+    </div>
+  </section>
+
+  <section class="direction" id="lane">
+    <h2 style="font-family:'Instrument Sans';font-weight:700;letter-spacing:-.02em">E. Lane</h2>
+    <p>Dari kolam renang lomba: tali lintasan merah, putih, kuning, nomor lane, dan papan waktu LED. Setiap booking adalah satu lintasan. Jam memakai huruf dot-matrix seperti papan waktu.</p>
+    <div class="stage">
+      <div class="app">
+        <aside>
+          <div class="brand"><svg viewBox="0 0 32 32" style="color:#ffd23f" aria-hidden="true"><use href="#i-swim"/></svg>CoachBook</div>
+          <nav>
+            <a href="#lane">Dashboard</a>
+            <p>Master</p>
+            <a href="#lane">Olahraga</a><a href="#lane">Venue</a><a href="#lane">Coach</a><a href="#lane">Pelanggan</a>
+            <p>Transaksi</p>
+            <a href="#lane">Paket latihan</a><a class="on" href="#lane">Booking</a>
+            <p>Fitur</p>
+            <a href="#lane">Coach terdekat</a>
+          </nav>
+        </aside>
+        <main>
+          <div class="top">
+            <div><h4>Booking</h4><p>Sabtu, 10 Januari 2027. 4 sesi terjadwal.</p></div>
+            <button class="btn" type="button">Tambah booking</button>
+          </div>
+          <div class="lanes">
+            <div class="row"><div class="num">1</div><div>Salsa Ramadhani<small>BKG-20270110-004</small></div><div>Renang gaya bebas<small>Coach Lestari, Kolam Senayan</small></div><div><span class="clock">06.30-07.30</span></div><div><span class="pill s-no">Dibatalkan</span></div></div>
+            <div class="row"><div class="num">2</div><div>Raka Pratama<small>BKG-20270110-001</small></div><div>Surfing pemula<small>Coach Made, Pantai Batu Bolong</small></div><div><span class="clock">07.00-08.30</span></div><div><span class="pill s-ok">Terkonfirmasi</span></div></div>
+            <div class="row"><div class="num">3</div><div>Nadia Putri<small>BKG-20270110-002</small></div><div>Skateboard dasar<small>Coach Dimas, Skatepark Kuningan</small></div><div><span class="clock">15.00-16.00</span></div><div><span class="pill s-wait">Menunggu</span></div></div>
+            <div class="row"><div class="num">4</div><div>Garuda FC<small>BKG-20270110-003</small></div><div>Minisoccer taktik<small>Coach Bayu, Arena Kemang</small></div><div><span class="clock">19.00-20.30</span></div><div><span class="pill s-ok">Terkonfirmasi</span></div></div>
+          </div>
+        </main>
+      </div>
+    </div>
+    <div class="verdict">
+      <div><h3>Kuat di</h3><ul><li>Jadwal hari ini terbaca seperti papan lomba, cepat dipindai</li><li>Bersih dan tetap sporty untuk presentasi</li></ul></div>
+      <div><h3>Lemah di</h3><ul><li>Paling terasa renang, olahraga lain kurang terwakili</li><li>Baris lintasan bukan tabel biasa, perlu dijelaskan saat demo</li></ul></div>
+    </div>
+  </section>
+
+  <section class="direction" id="ticket">
+    <h2 style="font-family:Bungee;font-weight:400">F. Ticket</h2>
+    <p>Setiap booking adalah tiket masuk dengan sobekan, nomor booking, dan stempel olahraga di potongan tiketnya. Daftar booking terasa seperti tumpukan tiket yang sudah terjual.</p>
+    <div class="stage">
+      <div class="app">
+        <aside>
+          <div class="brand">CoachBook</div>
+          <nav>
+            <a href="#ticket">Dashboard</a>
+            <p>Master</p>
+            <a href="#ticket">Olahraga</a><a href="#ticket">Venue</a><a href="#ticket">Coach</a><a href="#ticket">Pelanggan</a>
+            <p>Transaksi</p>
+            <a href="#ticket">Paket latihan</a><a class="on" href="#ticket">Booking</a>
+            <p>Fitur</p>
+            <a href="#ticket">Coach terdekat</a>
+          </nav>
+        </aside>
+        <main>
+          <div class="top">
+            <div><h4>Booking</h4><p>Sabtu, 10 Januari 2027. 4 sesi terjadwal.</p></div>
+            <button class="btn" type="button">Tambah booking</button>
+          </div>
+          <div class="tickets">
+            <div class="tix" style="--sport:#0fa3b1"><div class="body"><div class="no">BKG-20270110-001</div><div class="who">Raka Pratama</div><div class="what">Surfing pemula, Coach Made</div><div class="meta"><span class="time">07.00 sampai 08.30</span><span class="st s-ok">Terkonfirmasi</span></div></div><div class="stub"><div><svg aria-hidden="true"><use href="#i-surf"/></svg><br>Surf</div></div></div>
+            <div class="tix" style="--sport:#ff6b1a"><div class="body"><div class="no">BKG-20270110-002</div><div class="who">Nadia Putri</div><div class="what">Skateboard dasar, Coach Dimas</div><div class="meta"><span class="time">15.00 sampai 16.00</span><span class="st s-wait">Menunggu</span></div></div><div class="stub"><div><svg aria-hidden="true"><use href="#i-skate"/></svg><br>Skate</div></div></div>
+            <div class="tix" style="--sport:#1f7a3a"><div class="body"><div class="no">BKG-20270110-003</div><div class="who">Garuda FC</div><div class="what">Minisoccer taktik, Coach Bayu</div><div class="meta"><span class="time">19.00 sampai 20.30</span><span class="st s-ok">Terkonfirmasi</span></div></div><div class="stub"><div><svg aria-hidden="true"><use href="#i-soccer"/></svg><br>Soccer</div></div></div>
+            <div class="tix void" style="--sport:#2f5dff"><div class="body"><div class="no">BKG-20270110-004</div><div class="who">Salsa Ramadhani</div><div class="what">Renang gaya bebas, Coach Lestari</div><div class="meta"><span class="time">06.30 sampai 07.30</span><span class="st s-no">Dibatalkan</span></div></div><div class="stub"><div><svg aria-hidden="true"><use href="#i-swim"/></svg><br>Swim</div></div></div>
+          </div>
+        </main>
+      </div>
+    </div>
+    <div class="verdict">
+      <div><h3>Kuat di</h3><ul><li>Booking langsung terasa sebagai "tiket" yang dimiliki pelanggan</li><li>Stempel olahraga membuat tiap booking punya warna sendiri</li></ul></div>
+      <div><h3>Lemah di</h3><ul><li>Kartu memakan tempat, kurang cocok untuk data banyak</li><li>Rubrik UAS menyebut tabel; tiket lebih pas untuk halaman detail booking</li></ul></div>
+    </div>
+  </section>
+
+  <footer>
+    <p>Opsi bisa digabung, misalnya B+ untuk aplikasi, tiket F untuk halaman detail booking, dan gaya poster D untuk situs presentasi.</p>
+  </footer>
+
+  <script>
+    const sports = {
+      surf: { title: "Paket surfing", line: "3 paket aktif di 2 venue", icon: "i-surf", label: "Surf", rows: [
+        ["PKT-20261201-001", "Surfing pemula", "Coach Made, Pantai Batu Bolong", "90 menit", "Rp350.000"],
+        ["PKT-20261201-002", "Surfing menengah", "Coach Made, Pantai Batu Bolong", "120 menit", "Rp450.000"],
+        ["PKT-20261203-001", "Surf skate drill", "Coach Wayan, Pantai Kuta", "60 menit", "Rp250.000"]] },
+      skate: { title: "Paket skateboard", line: "2 paket aktif di 1 venue", icon: "i-skate", label: "Skate", rows: [
+        ["PKT-20261202-001", "Skateboard dasar", "Coach Dimas, Skatepark Kuningan", "60 menit", "Rp150.000"],
+        ["PKT-20261202-002", "Ollie sampai kickflip", "Coach Dimas, Skatepark Kuningan", "90 menit", "Rp220.000"]] },
+      soccer: { title: "Paket minisoccer", line: "2 paket aktif di 2 venue", icon: "i-soccer", label: "Soccer", rows: [
+        ["PKT-20261204-001", "Minisoccer taktik", "Coach Bayu, Arena Kemang", "90 menit", "Rp600.000"],
+        ["PKT-20261204-002", "Kiper muda", "Coach Rendy, Arena Cibubur", "60 menit", "Rp300.000"]] },
+      swim: { title: "Paket renang", line: "3 paket aktif di 1 venue", icon: "i-swim", label: "Swim", rows: [
+        ["PKT-20261205-001", "Renang gaya bebas", "Coach Lestari, Kolam Senayan", "60 menit", "Rp200.000"],
+        ["PKT-20261205-002", "Renang anak", "Coach Lestari, Kolam Senayan", "45 menit", "Rp150.000"],
+        ["PKT-20261205-003", "Persiapan lomba", "Coach Yoga, Kolam Senayan", "120 menit", "Rp400.000"]] }
+    };
+    const app = document.querySelector("#gripplus .app");
+    const rows = document.getElementById("packageRows");
+    function show(mode) {
+      const s = sports[mode];
+      app.dataset.sport = mode;
+      document.getElementById("sportTitle").textContent = s.title;
+      document.getElementById("sportLine").textContent = s.line;
+      rows.innerHTML = s.rows.map((r) =>
+        `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td class="price">${r[4]}</td>` +
+        `<td><span class="sticker"><svg class="icon"><use href="#${s.icon}"/></svg>${s.label}</span></td></tr>`).join("");
+      document.querySelectorAll("#gripplus .modes button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
+    }
+    document.querySelectorAll("#gripplus .modes button").forEach((b) => b.addEventListener("click", () => show(b.dataset.mode)));
+    show("surf");
+  </script>
+</body>
+</html>
