@@ -298,6 +298,37 @@ class CoachServiceTest {
     }
 
     @Test
+    void testNearestFromACoordinateSortsByDistance() {
+        Sport surf = sport(1L, true);
+        when(packageRepository.findByActiveTrue())
+                .thenReturn(List.of(
+                        trainingPackage(1L, coach(1L, "Coach A", true), surf, KUTA),
+                        trainingPackage(2L, coach(2L, "Coach B", true), surf, KEMANG)));
+
+        List<NearestCoach> nearest =
+                coachService.getNearestCoach(KEMANG.getLatitude(), KEMANG.getLongitude(), null, null);
+
+        assertEquals(
+                List.of("Coach B", "Coach A"),
+                nearest.stream().map(row -> row.coach().getCoachName()).toList());
+        assertEquals(0.0, nearest.get(0).distanceKm());
+    }
+
+    @Test
+    void testNearestRefusesAnIncompleteOrImpossibleCoordinate() {
+        ServiceException half =
+                assertThrows(ServiceException.class, () -> coachService.getNearestCoach(-6.2, null, null, null));
+        ServiceException latitude =
+                assertThrows(ServiceException.class, () -> coachService.getNearestCoach(91.0, 106.8, null, null));
+        ServiceException longitude =
+                assertThrows(ServiceException.class, () -> coachService.getNearestCoach(-6.2, Double.NaN, null, null));
+
+        assertEquals("Parameters latitude and longitude must be filled together", half.getMessage());
+        assertEquals("Parameter latitude must be between -90 and 90", latitude.getMessage());
+        assertEquals("Parameter longitude must be between -180 and 180", longitude.getMessage());
+    }
+
+    @Test
     void testNearestVenueRequiredAndMustExist() {
         when(venueRepository.findById(99L)).thenReturn(Optional.empty());
 

@@ -137,7 +137,9 @@ img, svg { display: block; }
 
 @media (max-width: 760px) {
   .row-2 { grid-template-columns: 1fr; }
-  .topbar nav a:not(.on) { display: none; }
+  .topbar .inner { flex-wrap: wrap; gap: .5rem; padding-inline: 1rem; }
+  .topbar nav { width: 100%; margin-left: 0; flex-wrap: wrap; }
+  .topbar nav .btn-primary { margin-left: auto !important; }
   .wf-note { position: static; max-width: none; margin: 1rem; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

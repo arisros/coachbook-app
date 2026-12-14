@@ -102,17 +102,35 @@ public class CoachService {
                 .orElseThrow(() -> new ServiceException("Venue with id " + venueId + " not found"));
     }
 
-    // Coaches with an active package (of the sport, when given), ordered by how far the package's venue is from
-    // the chosen venue. A coach with packages at several venues is listed once, at the closest one.
     public List<NearestCoach> getNearestCoach(Venue venue, Long sportId, Integer limit) throws ServiceException {
-        int max = limit == null ? DEFAULT_NEAREST_LIMIT : limit;
-        if (max < 1 || max > MAX_NEAREST_LIMIT) {
-            throw new ServiceException("Parameter limit must be between 1 and " + MAX_NEAREST_LIMIT);
-        }
         Coordinate from = Coordinate.of(venue);
         if (from == null) {
             throw new ServiceException(
                     venue.getVenueName() + " has no coordinate yet; fill latitude and longitude first");
+        }
+        return nearestFrom(from, sportId, limit);
+    }
+
+    public List<NearestCoach> getNearestCoach(Double latitude, Double longitude, Long sportId, Integer limit)
+            throws ServiceException {
+        if (latitude == null || longitude == null) {
+            throw new ServiceException("Parameters latitude and longitude must be filled together");
+        }
+        if (!(latitude >= -90 && latitude <= 90)) {
+            throw new ServiceException("Parameter latitude must be between -90 and 90");
+        }
+        if (!(longitude >= -180 && longitude <= 180)) {
+            throw new ServiceException("Parameter longitude must be between -180 and 180");
+        }
+        return nearestFrom(new Coordinate(latitude, longitude), sportId, limit);
+    }
+
+    // Coaches with an active package (of the sport, when given), ordered by how far the package's venue is from
+    // the starting point. A coach with packages at several venues is listed once, at the closest one.
+    private List<NearestCoach> nearestFrom(Coordinate from, Long sportId, Integer limit) throws ServiceException {
+        int max = limit == null ? DEFAULT_NEAREST_LIMIT : limit;
+        if (max < 1 || max > MAX_NEAREST_LIMIT) {
+            throw new ServiceException("Parameter limit must be between 1 and " + MAX_NEAREST_LIMIT);
         }
         List<TrainingPackage> packages = sportId == null
                 ? packageRepository.findByActiveTrue()

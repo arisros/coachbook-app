@@ -14,7 +14,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-// Coaches ordered by how far their package venue is from a venue the visitor picks. Open to everyone.
+// Coaches ordered by how far their package venue is from the visitor or from a venue they pick. Open to everyone.
 @Controller
 public class NearestController {
 
@@ -30,9 +30,14 @@ public class NearestController {
     public String nearest(
             @RequestParam(required = false) Long venueId,
             @RequestParam(required = false) String venueLabel,
+            @RequestParam(required = false) Double latitude,
+            @RequestParam(required = false) Double longitude,
             @RequestParam(required = false) Long sportId,
             Model model) {
+        boolean hasVisitorLocation = venueId == null && latitude != null && longitude != null;
         model.addAttribute("page", "nearest");
+        model.addAttribute("latitude", hasVisitorLocation ? latitude : null);
+        model.addAttribute("longitude", hasVisitorLocation ? longitude : null);
         model.addAttribute("venueId", venueId);
         model.addAttribute("venueLabel", venueLabel);
         model.addAttribute("sportId", sportId);
@@ -44,28 +49,46 @@ public class NearestController {
                             .map(v -> new PickerOption(v.venueId(), v.venueName() + ", " + v.city()))
                             .toList());
             model.addAttribute("sports", nearestProcess.sports());
+            NearestProcess.Result result;
             if (venueId != null) {
-                var result = nearestProcess.nearest(venueId, sportId);
-                model.addAttribute("origin", result.venue());
-                model.addAttribute("rows", result.rows());
-                model.addAttribute("mapJson", mapJson(result));
+                result = nearestProcess.nearestToVenue(venueId, sportId);
+            } else if (hasVisitorLocation) {
+                result = nearestProcess.nearestToVisitor(latitude, longitude, sportId);
+            } else {
+                result = nearestProcess.available(sportId);
             }
+            model.addAttribute("origin", result.origin());
+            model.addAttribute("rows", result.rows());
+            model.addAttribute("mapJson", mapJson(result));
         } catch (BackendException e) {
             model.addAttribute("error", e.getMessage());
         }
         return "coach-terdekat";
     }
 
-    // The points for the map: the starting venue first, then one numbered pin per coach.
+    // Only the rows, for the home page to swap in once the visitor shares a location.
+    @GetMapping("/coach-terdekat/sekitar")
+    public String around(@RequestParam Double latitude, @RequestParam Double longitude, Model model) {
+        var result = nearestProcess.nearestToVisitor(latitude, longitude, null);
+        model.addAttribute("origin", result.origin());
+        model.addAttribute(
+                "rows",
+                result.rows().stream().limit(HomeController.COACH_PREVIEW_COUNT).toList());
+        return "fragments/nearest :: rows";
+    }
+
+    // The points for the map: the starting point first when there is one, then one numbered pin per coach.
     private String mapJson(NearestProcess.Result result) {
         List<Map<String, Object>> points = new ArrayList<>();
-        points.add(point(
-                "origin",
-                result.venue().venueName(),
-                "titik awal",
-                result.venue().latitude(),
-                result.venue().longitude(),
-                0));
+        if (result.origin() != null) {
+            points.add(point(
+                    "origin",
+                    result.origin().name(),
+                    "titik awal",
+                    result.origin().latitude(),
+                    result.origin().longitude(),
+                    0));
+        }
         int rank = 1;
         for (var row : result.rows()) {
             var venue = row.trainingPackage().venue();

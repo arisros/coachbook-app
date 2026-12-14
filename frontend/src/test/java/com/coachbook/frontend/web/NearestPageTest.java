@@ -48,18 +48,86 @@ class NearestPageTest {
         when(backend.get("/sport/getAll"))
                 .thenReturn(read("{\"sport\":[{\"sportId\":3,\"sportName\":\"Minisoccer\",\"active\":true},"
                         + "{\"sportId\":9,\"sportName\":\"Lama\",\"active\":false}]}"));
+        when(backend.get("/package/getAll?activeOnly=true"))
+                .thenReturn(
+                        read(
+                                "{\"trainingPackage\":["
+                                        + activePackage(6, 4, "Coach Bayu", true, 3)
+                                        + "," + activePackage(7, 4, "Coach Bayu", true, 3)
+                                        + "," + activePackage(8, 5, "Coach Off", false, 3)
+                                        + "," + activePackage(9, 6, "Coach Made", true, 1)
+                                        + ",{\"packageId\":10,\"coach\":{\"coachId\":7,\"coachName\":\"Coach Jauh\",\"active\":true},"
+                                        + "\"sport\":{\"sportId\":3,\"active\":true},\"venue\":{\"venueName\":\"Tanpa Koordinat\"}}]}"));
+    }
+
+    private static String activePackage(int packageId, int coachId, String coachName, boolean isActive, int sportId) {
+        return "{\"packageId\":" + packageId + ",\"packageName\":\"Paket " + packageId + "\",\"coach\":{\"coachId\":"
+                + coachId + ",\"coachName\":\"" + coachName + "\",\"active\":" + isActive + "},\"sport\":{\"sportId\":"
+                + sportId + ",\"active\":true},\"venue\":{\"venueId\":4,\"venueName\":\"Arena Kemang\","
+                + "\"latitude\":-6.2615,\"longitude\":106.8131}}";
     }
 
     @Test
     void testPageIsOpenToVisitorsAndOnlyOffersVenuesWithACoordinate() throws Exception {
         mvc.perform(get("/coach-terdekat"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Pilih tempat awal")))
+                .andExpect(content().string(containsString("data-has-origin=\"false\"")))
                 .andExpect(content().string(containsString("value=\"Arena Kemang, Jakarta Selatan\"")))
                 .andExpect(content().string(not(containsString("Arena Cibubur"))))
                 .andExpect(content().string(containsString("Minisoccer")))
-                .andExpect(content().string(not(containsString("Lama"))))
-                .andExpect(content().string(not(containsString("leaflet.js"))));
+                .andExpect(content().string(not(containsString("Lama"))));
+    }
+
+    @Test
+    void testWithoutALocationTheAvailableCoachesAreListedOnceWithoutADistance() throws Exception {
+        String page = mvc.perform(get("/coach-terdekat").param("sportId", ""))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Coach Made")))
+                .andExpect(content().string(not(containsString("Coach Off"))))
+                .andExpect(content().string(not(containsString("Coach Jauh"))))
+                .andExpect(content().string(not(containsString("class=\"km\""))))
+                .andExpect(content().string(not(containsString("&quot;origin&quot;"))))
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        org.junit.jupiter.api.Assertions.assertEquals(2, page.split("<h3>Coach Bayu</h3>", -1).length);
+
+        mvc.perform(get("/coach-terdekat").param("sportId", "3"))
+                .andExpect(content().string(containsString("Coach Bayu")))
+                .andExpect(content().string(not(containsString("Coach Made"))));
+    }
+
+    @Test
+    void testVisitorLocationSortsCoachesOnThePageAndInTheHomeFragment() throws Exception {
+        when(backend.get("/coach/nearest?latitude=-6.262&longitude=106.813&limit=8"))
+                .thenReturn(
+                        read(
+                                "{\"venue\":null,\"nearest\":[{\"coach\":{\"coachId\":5,\"coachName\":\"Coach Rendy\"},\"distanceKm\":3.4,"
+                                        + "\"trainingPackage\":{\"packageId\":7,\"packageName\":\"Kiper muda\","
+                                        + "\"venue\":{\"venueId\":5,\"venueName\":\"Arena Kuningan\",\"latitude\":-6.23,\"longitude\":106.83}}}]}"));
+
+        mvc.perform(get("/coach-terdekat").param("latitude", "-6.262").param("longitude", "106.813"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("data-has-origin=\"true\"")))
+                .andExpect(content().string(containsString("3,4 km")))
+                .andExpect(content().string(containsString("dari lokasi kamu")));
+
+        mvc.perform(get("/coach-terdekat/sekitar").param("latitude", "-6.262").param("longitude", "106.813"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Coach Rendy")))
+                .andExpect(content().string(containsString("3,4 km")))
+                .andExpect(content().string(not(containsString("<html"))));
+    }
+
+    @Test
+    void testHomeListsAvailableCoachesAndAsksForTheLocation() throws Exception {
+        mvc.perform(get("/"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Coach Bayu")))
+                .andExpect(content().string(containsString("data-url=\"/coach-terdekat/sekitar\"")))
+                .andExpect(content().string(containsString("visitor-location.js")))
+                .andExpect(content().string(containsString("favicon.svg")));
     }
 
     @Test

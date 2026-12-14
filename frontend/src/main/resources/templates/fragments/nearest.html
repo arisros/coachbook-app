@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="rows">
+  <article class="coachrow card" th:each="row, it : ${rows}" th:with="isHere=${row.distanceKm != null and row.distanceKm < 0.05}" th:classappend="${isHere} ? 'near'">
+    <div class="rank" th:text="${it.count}">1</div>
+    <div>
+      <h3 th:text="${row.coach.coachName}">Coach Bayu</h3>
+      <p th:text="${row.trainingPackage.packageName} + ', ' + ${row.trainingPackage.venue.venueName}">Minisoccer taktik, Arena Kemang</p>
+      <p><a th:if="${me == null or me.role == 'CUSTOMER'}" th:href="@{/me/booking/baru(packageId=${row.trainingPackage.packageId})}">Pesan paket ini</a></p>
+    </div>
+    <div class="km" th:if="${row.distanceKm != null}"><b th:text="${isHere} ? '0 km' : ${#numbers.formatDecimal(row.distanceKm, 1, 'POINT', 1, 'COMMA')} + ' km'">14,2 km</b><small th:text="${isHere} ? 'di tempat ini' : 'dari ' + ${origin.name}">dari Arena Kemang</small></div>
+  </article>
+</th:block>
+</body>
+</html>

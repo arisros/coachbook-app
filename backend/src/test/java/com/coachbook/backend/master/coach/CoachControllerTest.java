@@ -112,6 +112,21 @@ class CoachControllerTest {
     }
 
     @Test
+    void testNearestFromACoordinateHasNoVenue() throws Exception {
+        Coach coach = new Coach();
+        coach.setCoachName("Coach Rendy");
+        when(coachService.getNearestCoach(-6.262, 106.813, null, 3))
+                .thenReturn(List.of(new NearestCoach(coach, new TrainingPackage(), 2.5)));
+
+        mvc.perform(get("/coach/nearest?latitude=-6.262&longitude=106.813&limit=3")
+                        .header(HttpHeaders.AUTHORIZATION, TestTokens.bearer(Roles.PUBLIC)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.venue").isEmpty())
+                .andExpect(jsonPath("$.nearest[0].coach.coachName").value("Coach Rendy"))
+                .andExpect(jsonPath("$.nearest[0].distanceKm").value(2.5));
+    }
+
+    @Test
     void testNearestWithoutVenueIs400() throws Exception {
         when(coachService.getNearestVenue(null)).thenThrow(new ServiceException("Parameter venueId is required"));
 

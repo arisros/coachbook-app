@@ -58,7 +58,7 @@ Pola yang sama untuk `sport`, `venue`, `coach`, `customer`, `package`:
 | DELETE | `/{e}/deleteById/{id}` |
 | GET, PUT | `/coach/{id}/availability` (seluruh jadwal mingguan sekaligus) |
 | GET | `/package/getAll?sportId=&activeOnly=` (katalog per olahraga) |
-| GET | `/coach/nearest?venueId=&sportId=&limit=` (coach terdekat, lihat di bawah) |
+| GET | `/coach/nearest?venueId=&latitude=&longitude=&sportId=&limit=` (coach terdekat, lihat di bawah) |
 
 Booking memakai pola yang sama ditambah:
 
@@ -81,7 +81,7 @@ Booking dibuat dengan `{"trainingPackage":{"packageId":1},"bookingDate":"2027-01
 | POST | `/payment/checkStatus/{id}` | tanya mockpay langsung, untuk webhook yang hilang |
 | POST | `/payment/webhook` | dari mockpay, tanpa JWT, wajib `X-Timestamp` dan `X-Signature` |
 
-Coach terdekat (`GET /coach/nearest?venueId=4&sportId=3`, boleh dipanggil semua peran termasuk publik) menghitung jarak garis lurus dari lapangan acuan ke lapangan setiap paket aktif. Coach atau olahraga nonaktif dan lapangan tanpa koordinat dilewati; coach yang punya paket di beberapa lapangan muncul sekali, di lapangan terdekatnya. Respons berisi `venue` (lapangan acuan, untuk marker peta) dan `nearest[]` berisi `coach`, `trainingPackage`, dan `distanceKm`. Lapangan acuan tanpa koordinat ditolak dengan 400.
+Coach terdekat (`GET /coach/nearest?venueId=4&sportId=3`, boleh dipanggil semua peran termasuk publik) menghitung jarak garis lurus dari lapangan acuan ke lapangan setiap paket aktif. Coach atau olahraga nonaktif dan lapangan tanpa koordinat dilewati; coach yang punya paket di beberapa lapangan muncul sekali, di lapangan terdekatnya. Respons berisi `venue` (lapangan acuan, untuk marker peta) dan `nearest[]` berisi `coach`, `trainingPackage`, dan `distanceKm`. Lapangan acuan tanpa koordinat ditolak dengan 400. Tanpa `venueId`, titik awalnya bisa posisi pengunjung (`?latitude=-6.262&longitude=106.813`), dan `venue` di respons kosong.
 
 Semua nomor (`CUS-0001`, `PKT-20261201-0001`, `BKG-20270109-0001`) diambil dari id baris, jadi dua permintaan bersamaan tidak bisa mendapat nomor yang sama.
 

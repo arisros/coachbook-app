@@ -27,14 +27,22 @@
 
   <main class="page">
     <p th:replace="~{fragments/layout :: backendError}"></p>
+    <section th:unless="${rows.isEmpty()}">
+      <h2 class="display">Coach terdekat</h2>
+      <p class="muted" id="location-status" role="status">Izinkan akses lokasi supaya coach diurutkan dari yang paling dekat.</p>
+      <div class="coach-preview" id="coach-preview" th:attr="data-url=@{/coach-terdekat/sekitar}">
+        <th:block th:replace="~{fragments/nearest :: rows}"></th:block>
+      </div>
+      <p><a th:href="@{/coach-terdekat}">Lihat semua di peta</a></p>
+    </section>
     <h2 class="display">Cara booking</h2>
-    <div class="steps">
-      <div class="card"><div class="n">1</div><h3>Pilih paket</h3><p>Setiap paket sudah berisi coach, tempat latihan, durasi, dan harga.</p></div>
-      <div class="card"><div class="n">2</div><h3>Pilih jadwal</h3><p>Jam yang sudah terisi tidak bisa dipilih, jadi tidak ada jadwal bentrok.</p></div>
-      <div class="card"><div class="n">3</div><h3>Bayar</h3><p>Booking terkonfirmasi begitu pembayaran diterima. Belum dibayar dalam 15 menit, slotnya dibuka lagi.</p></div>
-    </div>
-    <footer>CoachBook, proyek UAS Pemrograman Java Web dan Enterprise. Pembayaran memakai gateway simulasi.</footer>
+    <ol class="steps">
+      <li class="card"><div class="step-icon"><svg aria-hidden="true"><use href="#i-step-package"/></svg></div><h3>Pilih paket</h3><p>Setiap paket sudah berisi coach, tempat latihan, durasi, dan harga.</p></li>
+      <li class="card"><div class="step-icon"><svg aria-hidden="true"><use href="#i-step-schedule"/></svg></div><h3>Pilih jadwal</h3><p>Jam yang sudah terisi tidak bisa dipilih, jadi tidak ada jadwal bentrok.</p></li>
+      <li class="card"><div class="step-icon"><svg aria-hidden="true"><use href="#i-step-pay"/></svg></div><h3>Bayar</h3><p>Booking terkonfirmasi begitu pembayaran diterima. Belum dibayar dalam 15 menit, slotnya dibuka lagi.</p></li>
+    </ol>
   </main>
+  <script th:src="@{/js/visitor-location.js}"></script>
   <script th:src="@{/js/home.js}"></script>
 </body>
 </html>

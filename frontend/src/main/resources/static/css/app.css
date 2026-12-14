@@ -28,19 +28,21 @@ form.inline { display: inline; margin: 0; }
 .hero h1 { font-size: clamp(2.6rem, 6vw, 4.6rem); margin: 0 0 1rem; }
 .hero p { max-width: 34rem; color: #c9c9c4; margin: 0 0 1.4rem; font-size: 1.05rem; }
 .pick { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; }
-.pick button { display: grid; gap: .5rem; justify-items: start; padding: 1rem; border: 2px solid var(--paper); border-radius: 4px; background: transparent; color: var(--paper); font: 800 1.1rem var(--font); text-align: left; cursor: pointer; }
+.pick button { display: grid; gap: .5rem; justify-items: start; padding: 1rem; border: 2px solid var(--paper); border-radius: 4px; background: rgba(30, 30, 36, .8); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); color: var(--paper); font: 800 1.1rem var(--font); text-align: left; cursor: pointer; }
 .pick button svg { width: 34px; height: 34px; }
 .pick button small { font-weight: 500; font-size: .82rem; color: #c9c9c4; }
 .pick button[aria-pressed="true"] { background: var(--accent); color: var(--ink); border-color: var(--accent); box-shadow: 4px 4px 0 var(--paper); }
 .pick button[aria-pressed="true"] small { color: var(--ink); }
-.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 1rem; }
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 1rem 0 0; padding: 0; list-style: none; }
 .steps .card { padding: 1.2rem; }
-.steps .n { font-weight: 900; font-stretch: 125%; font-size: 2.4rem; line-height: 1; }
-.steps h3 { margin: .5rem 0 .3rem; font-size: 1.1rem; }
+.step-icon { display: grid; place-items: center; width: 52px; height: 52px; border: 2px solid var(--ink); border-radius: 4px; background: var(--accent); box-shadow: 3px 3px 0 var(--ink); }
+.step-icon svg { width: 28px; height: 28px; }
+.steps h3 { margin: 1rem 0 .3rem; font-size: 1.1rem; }
 .steps p { margin: 0; color: var(--muted); }
 h2.display { font-size: 1.6rem; margin: 2.5rem 0 .3rem; }
-.page footer { border-top: 2px solid var(--ink); margin-top: 3rem; padding-top: 1rem; color: var(--muted); font-size: .9rem; }
-@media (max-width: 860px) { .hero .inner, .steps { grid-template-columns: 1fr; } }
+.page section > h2.display { margin-top: 0; }
+.coach-preview { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 1rem 0; }
+@media (max-width: 860px) { .hero .inner, .steps, .coach-preview { grid-template-columns: 1fr; } }
 
 /* login */
 body.login { min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; }

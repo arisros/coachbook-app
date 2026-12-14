@@ -41,8 +41,14 @@ public class CoachController {
     @GetMapping("/nearest")
     public ResponseEntity<NearestCoachResponse> getNearestCoach(
             @RequestParam(required = false) Long venueId,
+            @RequestParam(required = false) Double latitude,
+            @RequestParam(required = false) Double longitude,
             @RequestParam(required = false) Long sportId,
             @RequestParam(required = false) Integer limit) {
+        if (venueId == null && (latitude != null || longitude != null)) {
+            return ResponseEntity.ok(
+                    new NearestCoachResponse(null, coachService.getNearestCoach(latitude, longitude, sportId, limit)));
+        }
         Venue venue = coachService.getNearestVenue(venueId);
         return ResponseEntity.ok(new NearestCoachResponse(venue, coachService.getNearestCoach(venue, sportId, limit)));
     }
