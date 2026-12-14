@@ -14,14 +14,24 @@
     .left h1 { font-size: clamp(2.4rem, 5vw, 4rem); margin: 0; max-width: 12ch; }
     .left .stickers { display: flex; gap: .6rem; flex-wrap: wrap; }
     .right { display: grid; place-items: center; padding: 2rem; }
-    .box { width: min(26rem, 100%); padding: 2rem; }
+    .box { width: min(28rem, 100%); padding: 2rem; }
     .box h2 { margin: 0 0 .4rem; font-size: 1.6rem; }
-    .box p { color: var(--muted); margin: 0 0 1.4rem; }
+    .box > p { color: var(--muted); margin: 0 0 1.2rem; }
+    .modes-pick { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; margin-bottom: 1.2rem; border: 0; padding: 0; }
+    .modes-pick legend { font-weight: 700; margin-bottom: .5rem; }
+    .modes-pick label { display: grid; gap: .3rem; padding: .9rem; border: 2px solid var(--ink); border-radius: 4px; background: #fff; cursor: pointer; }
+    .modes-pick label b { font-weight: 900; font-stretch: 125%; text-transform: uppercase; font-size: 1.05rem; }
+    .modes-pick label span { font-size: .85rem; color: var(--muted); }
+    .modes-pick input { position: absolute; opacity: 0; }
+    .modes-pick label:has(input:checked) { background: var(--accent); box-shadow: 4px 4px 0 var(--ink); }
+    .modes-pick label:has(input:checked) span { color: var(--ink); }
+    .modes-pick label:has(input:focus-visible) { outline: 3px solid var(--ink); outline-offset: 3px; }
     .google { display: flex; align-items: center; justify-content: center; gap: .7rem; width: 100%; padding: .75rem 1rem; background: #fff; border: 2px solid var(--ink); border-radius: 3px; box-shadow: 4px 4px 0 var(--accent); font: 700 1rem var(--font); color: var(--ink); text-decoration: none; }
     .google svg { width: 22px; height: 22px; }
-    .roles { margin: 1.4rem 0 0; padding: 0; list-style: none; display: grid; gap: .5rem; font-size: .9rem; }
-    .roles li { display: grid; grid-template-columns: 6.5rem 1fr; gap: .5rem; }
-    .roles b { font-weight: 800; }
+    .fine { margin: 1rem 0 0; font-size: .85rem; color: var(--muted); }
+    .state { margin-top: 1.4rem; }
+    .state h3 { margin: 0 0 .4rem; font-size: .95rem; }
+    .state p { margin: 0 0 .6rem; font-size: .9rem; }
     @media (max-width: 860px) { body { grid-template-columns: 1fr; } .left { min-height: 40vh; } }
   </style>
 </head>
@@ -42,20 +52,43 @@
   <section class="right">
     <div class="box card">
       <h2 class="display">Masuk</h2>
-      <p>Satu tombol untuk pelanggan, coach, dan admin.</p>
-      <a class="google" href="03-paket.html"><svg aria-hidden="true"><use href="#i-google"/></svg>Masuk dengan Google</a>
-      <ul class="roles">
-        <li><b>Pelanggan</b><span>Email baru otomatis dibuatkan akun pelanggan.</span></li>
-        <li><b>Coach</b><span>Pakai email yang sama dengan data coach di CoachBook.</span></li>
-        <li><b>Admin</b><span>Email yang terdaftar sebagai admin.</span></li>
-      </ul>
+      <p>Pilih kamu masuk sebagai apa, lalu lanjut dengan akun Google.</p>
+
+      <fieldset class="modes-pick">
+        <legend>Masuk sebagai</legend>
+        <label><input type="radio" name="mode" value="customer" checked><b>Pelanggan</b><span>Cari paket, booking jadwal, dan bayar.</span></label>
+        <label><input type="radio" name="mode" value="coach"><b>Coach</b><span>Lihat jadwal latihan dan tandai sesi selesai.</span></label>
+      </fieldset>
+
+      <a class="google" id="go" href="03-paket.html"><svg aria-hidden="true"><use href="#i-google"/></svg><span id="goText">Masuk sebagai pelanggan dengan Google</span></a>
+      <p class="fine" id="fine">Belum punya akun? Akun pelanggan dibuat otomatis saat pertama masuk.</p>
+
+      <div class="state note" id="coachError" hidden>
+        <h3>Contoh: email belum terdaftar sebagai coach</h3>
+        <p>Email raka.pratama@gmail.com belum terdaftar sebagai coach. Hubungi admin CoachBook supaya emailmu ditambahkan ke data coach.</p>
+        <a class="btn btn-secondary" href="03-paket.html">Masuk sebagai pelanggan saja</a>
+      </div>
     </div>
   </section>
 
   <aside class="wf-note">
     <b>Wireframe 2 dari 8: masuk</b>
-    Spring Security OAuth2 login. Setelah Google mengembalikan email, frontend memanggil <code>GET /auth/resolve</code> untuk menentukan peran, lalu mengarahkan ke halaman sesuai peran.
+    Pilihan mode disimpan di sesi sebelum diarahkan ke Google. Setelah login, <code>GET /auth/resolve?email=&amp;mode=</code> mengecek: mode coach hanya diterima jika email ada di data coach. Admin tidak dipilih di sini; email admin selalu masuk ke area admin, apa pun modenya.
     <br><a href="01-beranda.html">Sebelumnya</a> | <a href="03-paket.html">Berikutnya: paket</a>
   </aside>
+
+  <script>
+    const text = {
+      customer: ["Masuk sebagai pelanggan dengan Google", "Belum punya akun? Akun pelanggan dibuat otomatis saat pertama masuk.", "03-paket.html"],
+      coach: ["Masuk sebagai coach dengan Google", "Pakai email yang sama dengan yang didaftarkan admin di data coach.", "#"]
+    };
+    document.querySelectorAll("input[name=mode]").forEach((r) => r.addEventListener("change", () => {
+      const t = text[r.value];
+      document.getElementById("goText").textContent = t[0];
+      document.getElementById("fine").textContent = t[1];
+      document.getElementById("go").href = t[2];
+      document.getElementById("coachError").hidden = r.value !== "coach";
+    }));
+  </script>
 </body>
 </html>

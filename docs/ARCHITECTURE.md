@@ -27,11 +27,13 @@ Pola backend tetap pola kuliah (controller, service, repository, `Status` respon
 
 Login memakai Google OAuth 2.0 (client pribadi milik pemilik proyek). Login hanya ada di `frontend`; backend tidak berbicara dengan Google.
 
+Di halaman masuk, pengguna memilih **mode** dulu: Pelanggan atau Coach. Admin tidak ditampilkan sebagai pilihan.
+
 | Peran | Cara ditentukan | Bisa |
 |---|---|---|
-| `ADMIN` | email ada di daftar `COACHBOOK_ADMIN_EMAILS` | semua CRUD master dan transaksi, lihat semua pembayaran |
-| `COACH` | email Google sama dengan `coach.email` | jadwal sendiri, tandai sesi selesai, kelola paket sendiri (opsional) |
-| `CUSTOMER` | selain dua di atas | lihat paket, cari coach terdekat, booking, bayar, batalkan booking sendiri |
+| `ADMIN` | email ada di daftar `COACHBOOK_ADMIN_EMAILS`; berlaku apa pun mode yang dipilih | semua CRUD master dan transaksi, lihat semua pembayaran |
+| `COACH` | mode Coach dan email Google sama dengan `coach.email` | jadwal sendiri, tandai sesi selesai, kelola paket sendiri (opsional) |
+| `CUSTOMER` | mode Pelanggan; akun dibuat otomatis jika belum ada | lihat paket, cari coach terdekat, booking, bayar, batalkan booking sendiri |
 
 ```mermaid
 sequenceDiagram
@@ -39,16 +41,27 @@ sequenceDiagram
   participant F as frontend
   participant G as Google
   participant A as backend
-  B->>F: GET /login, klik "Masuk dengan Google"
+  B->>F: GET /login, pilih mode (pelanggan atau coach)
+  F->>F: simpan mode di sesi
   F->>G: redirect authorization code flow
   G-->>F: code, lalu id token (email, nama, foto)
-  F->>A: GET /auth/resolve?email=... (X-Api-Key)
-  A-->>F: peran ADMIN, COACH, atau CUSTOMER (+ id)
-  Note over A: email baru tanpa peran: buat Customer otomatis
+  F->>A: GET /auth/resolve?email=...&mode=... (X-Api-Key)
+  alt email admin
+    A-->>F: ADMIN
+  else mode coach dan email ada di data coach
+    A-->>F: COACH (+ coachId)
+  else mode coach tapi email bukan coach
+    A-->>F: 400 "belum terdaftar sebagai coach"
+    F-->>B: pesan + tombol "masuk sebagai pelanggan saja"
+  else mode pelanggan
+    A-->>F: CUSTOMER (+ customerId, dibuat jika baru)
+  end
   F-->>B: sesi login, redirect ke halaman sesuai peran
 ```
 
-- Customer baru dibuat otomatis saat login pertama (nama dan email dari Google). Nomor HP dilengkapi di halaman profil sebelum booking pertama.
+- Customer baru dibuat otomatis saat login pertama di mode Pelanggan (nama dan email dari Google). Nomor HP dilengkapi di halaman profil sebelum booking pertama.
+- Coach tidak bisa mendaftar sendiri; admin menambahkan data coach beserta emailnya. Satu email yang terdaftar sebagai coach tetap boleh masuk sebagai pelanggan untuk booking pribadi.
+- Halaman admin bisa dibuka langsung di `/admin`; jika belum login, diarahkan ke halaman masuk, dan setelah login hanya email admin yang diterima.
 - Hak akses dicek dua kali: di `frontend` per URL (`/admin/**`, `/coach/**`, `/me/**`) dan di `backend` per data (customer hanya melihat booking miliknya).
 - Presentasi memakai internet pribadi, jadi login Google dipakai langsung. Profil `demo` dengan login form tiga akun contoh tetap ada untuk pengujian E2E dan untuk berjaga-jaga, tapi bukan jalur utama.
 - Client ID dan secret Google tidak pernah di-commit: di laptop lewat `.env`, di homelab lewat Vault (bagian 7). Redirect URI yang didaftarkan di Google Console: `http://localhost:8080/login/oauth2/code/google` dan `https://coachbook.arisjirat.com/login/oauth2/code/google`.
