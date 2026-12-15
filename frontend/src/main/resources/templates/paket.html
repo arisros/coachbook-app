@@ -42,7 +42,7 @@
         </dl>
         <div class="foot">
           <span class="price"><span th:text="${@fmt.rupiah(p.price)}">Rp350.000</span> <small>per sesi</small></span>
-          <a th:if="${me == null or me.role == 'CUSTOMER'}" class="btn btn-primary" th:href="@{/me/booking/baru(packageId=${p.packageId})}">Pesan</a>
+          <a th:if="${me == null or me.role == 'CUSTOMER'}" class="btn btn-primary" th:href="@{/me/booking/baru(packageId=${p.packageId})}"><svg class="icon" aria-hidden="true"><use href="#i-ticket"/></svg>Pesan</a>
         </div>
       </article>
       <p class="note" th:if="${packages.isEmpty()}">Belum ada paket yang cocok dengan pilihanmu.</p>

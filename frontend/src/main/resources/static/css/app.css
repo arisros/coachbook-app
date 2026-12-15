@@ -28,11 +28,13 @@ form.inline { display: inline; margin: 0; }
 .hero h1 { font-size: clamp(2.6rem, 6vw, 4.6rem); margin: 0 0 1rem; }
 .hero p { max-width: 34rem; color: #c9c9c4; margin: 0 0 1.4rem; font-size: 1.05rem; }
 .pick { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; }
-.pick button { display: grid; gap: .5rem; justify-items: start; padding: 1rem; border: 2px solid var(--paper); border-radius: 4px; background: rgba(30, 30, 36, .8); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); color: var(--paper); font: 800 1.1rem var(--font); text-align: left; cursor: pointer; }
-.pick button svg { width: 34px; height: 34px; }
-.pick button small { font-weight: 500; font-size: .82rem; color: #c9c9c4; }
-.pick button[aria-pressed="true"] { background: var(--accent); color: var(--ink); border-color: var(--accent); box-shadow: 4px 4px 0 var(--paper); }
-.pick button[aria-pressed="true"] small { color: var(--ink); }
+.pick a { display: grid; gap: .5rem; justify-items: start; padding: 1rem; border: 2px solid var(--paper); border-radius: 4px; background: rgba(30, 30, 36, .8); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); color: var(--paper); font: 800 1.1rem var(--font); text-decoration: none; transition: transform .12s, box-shadow .12s; }
+.pick a svg { width: 34px; height: 34px; }
+.pick a small { font-weight: 500; font-size: .82rem; color: #c9c9c4; }
+.pick a small::after { content: "  \2192"; font-weight: 800; }
+.pick a.on { background: var(--accent); color: var(--ink); border-color: var(--accent); box-shadow: 4px 4px 0 var(--paper); }
+.pick a.on small { color: var(--ink); }
+.pick a:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--paper); }
 .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 1rem 0 0; padding: 0; list-style: none; }
 .steps .card { padding: 1.2rem; }
 .step-icon { display: grid; place-items: center; width: 52px; height: 52px; border: 2px solid var(--ink); border-radius: 4px; background: var(--accent); box-shadow: 3px 3px 0 var(--ink); }
@@ -140,7 +142,7 @@ textarea.input { resize: vertical; }
    coachbook.css resets font-stretch on controls, so they are listed here, after it. */
 :root { --stretch: 108%; }
 body { font-stretch: var(--stretch); }
-button, input, select, textarea, .btn, .google, .modes a, .modes button, .pick button, .side-logout button, .status, .sticker { font-stretch: var(--stretch); }
+button, input, select, textarea, .btn, .google, .modes a, .modes button, .pick a, .side-logout button, .status, .sticker { font-stretch: var(--stretch); }
 .hero p { color: #d6d6d1; }
 
 /* customer area */
@@ -151,7 +153,9 @@ button, input, select, textarea, .btn, .google, .modes a, .modes button, .pick b
 .filters { display: flex; gap: .8rem; align-items: end; flex-wrap: wrap; margin-bottom: 1.2rem; }
 .filters .field { margin: 0; min-width: 14rem; }
 .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.1rem; }
-.pkg { display: flex; flex-direction: column; gap: .7rem; padding: 1.1rem; }
+.pkg { position: relative; display: flex; flex-direction: column; gap: .7rem; padding: 1.1rem; border-top: 8px solid var(--accent); transition: transform .12s, box-shadow .12s; }
+.pkg:hover, .pkg:focus-within { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); }
+.pkg .foot .btn-primary::before, .coachrow .btn::before { content: ""; position: absolute; inset: 0; }
 .pkg .top { display: flex; justify-content: space-between; align-items: start; gap: .5rem; }
 .pkg h2 { margin: 0; font-size: 1.25rem; line-height: 1.15; }
 .pkg dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: .25rem .8rem; font-size: .9rem; }
@@ -163,6 +167,31 @@ button, input, select, textarea, .btn, .google, .modes a, .modes button, .pick b
 @media (max-width: 960px) { .grid { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 620px) { .grid { grid-template-columns: 1fr; } }
 
+.booking-step { margin-bottom: 1.2rem; }
+.step-title { display: flex; align-items: center; gap: .6rem; margin: 0 0 .3rem; font-size: 1.15rem; }
+.step-title span { display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 50%; background: var(--ink); color: var(--paper); font-size: .9rem; }
+.day-strip { display: grid; grid-auto-flow: column; grid-auto-columns: 4.6rem; gap: .5rem; overflow-x: auto; padding: .3rem .3rem .7rem; margin: .6rem -.3rem .6rem; scroll-snap-type: x proximity; }
+.day { display: grid; justify-items: center; gap: .05rem; padding: .5rem .3rem; border: 2px solid var(--ink); border-radius: 4px; background: #fff; text-decoration: none; scroll-snap-align: start; transition: transform .12s; }
+.day b { font-size: 1.45rem; font-weight: 900; font-stretch: 112%; line-height: 1.1; }
+.day small { font-size: .7rem; font-weight: 700; text-transform: uppercase; color: var(--muted); }
+.day span { font-size: .72rem; font-weight: 800; }
+.day.off { border-style: dashed; background: var(--concrete); color: var(--muted); }
+.day:hover { transform: translateY(-2px); }
+.day[aria-current] { background: var(--accent); color: var(--ink); box-shadow: 3px 3px 0 var(--ink); }
+.day[aria-current] small { color: var(--ink); }
+.date-other { display: flex; gap: .6rem; align-items: end; flex-wrap: wrap; }
+.date-other .field { margin: 0; }
+#slot-panel { position: relative; min-height: 4.5rem; margin-bottom: 1rem; }
+#slot-panel.is-loading > * { opacity: .25; }
+#slot-panel.is-loading::after { content: "Memuat jam kosong"; position: absolute; inset: 0; display: grid; place-items: center; font-weight: 800; }
+.empty-state { display: flex; gap: .9rem; align-items: center; padding: 1rem 1.1rem; border: 2px dashed var(--ink); border-radius: 4px; background: #fff; }
+.empty-state svg { width: 32px; height: 32px; flex: none; }
+.empty-state b { display: block; font-size: 1.05rem; }
+.empty-state span { color: var(--muted); }
+.empty-state.off { border-style: solid; border-left-width: 8px; border-left-color: var(--accent); }
+.is-busy { pointer-events: none; }
+.is-busy::after { content: ""; width: 1em; height: 1em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: busy-spin .7s linear infinite; }
+@keyframes busy-spin { to { transform: rotate(360deg); } }
 .split { display: grid; grid-template-columns: 1fr 22rem; gap: 1.4rem; align-items: start; }
 .pkgsum { padding: 1rem 1.2rem; margin-bottom: 1.2rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
 .pkgsum h2 { margin: 0 0 .15rem; font-size: 1.2rem; }
@@ -245,7 +274,10 @@ ol.timeline li.now { border-color: var(--accent); color: var(--ink); font-weight
 .search .field { margin: 0; min-width: 16rem; }
 .nearby { display: grid; grid-template-columns: 24rem 1fr; gap: 1.2rem; align-items: start; }
 .nearby .list { display: grid; gap: .7rem; }
-.coachrow { display: grid; grid-template-columns: 2.2rem 1fr auto; gap: .8rem; align-items: center; padding: .8rem 1rem; }
+.coachrow { position: relative; display: grid; grid-template-columns: 2.2rem 1fr auto; gap: .8rem; align-items: center; padding: .8rem 1rem; transition: transform .12s, box-shadow .12s; }
+.coachrow:has(.btn):hover { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--ink); }
+.coachrow .btn { margin-top: .5rem; }
+.btn-small { padding: .35rem .7rem; font-size: .85rem; box-shadow: 3px 3px 0 var(--accent); }
 .coachrow .rank { font-weight: 900; font-stretch: 125%; font-size: 1.3rem; }
 .coachrow h3 { margin: 0; font-size: 1.05rem; }
 .coachrow p { margin: 0; color: var(--muted); font-size: .88rem; }

@@ -7,7 +7,7 @@
     <div>
       <h3 th:text="${row.coach.coachName}">Coach Bayu</h3>
       <p th:text="${row.trainingPackage.packageName} + ', ' + ${row.trainingPackage.venue.venueName}">Minisoccer taktik, Arena Kemang</p>
-      <p><a th:if="${me == null or me.role == 'CUSTOMER'}" th:href="@{/me/booking/baru(packageId=${row.trainingPackage.packageId})}">Pesan paket ini</a></p>
+      <a th:if="${me == null or me.role == 'CUSTOMER'}" class="btn btn-primary btn-small" th:href="@{/me/booking/baru(packageId=${row.trainingPackage.packageId})}"><svg class="icon" aria-hidden="true"><use href="#i-ticket"/></svg>Pesan paket ini</a>
     </div>
     <div class="km" th:if="${row.distanceKm != null}"><b th:text="${isHere} ? '0 km' : ${#numbers.formatDecimal(row.distanceKm, 1, 'POINT', 1, 'COMMA')} + ' km'">14,2 km</b><small th:text="${isHere} ? 'di tempat ini' : 'dari ' + ${origin.name}">dari Arena Kemang</small></div>
   </article>

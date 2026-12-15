@@ -29,4 +29,20 @@ public class ProfileProcess {
         body.put("email", get(customerId).email());
         backend.put("/customer/update/" + customerId, body);
     }
+
+    public void savePhone(Long customerId, String phoneNumber) {
+        Customer current = get(customerId);
+        save(
+                customerId,
+                new Customer(
+                        current.customerId(),
+                        current.customerNumber(),
+                        current.customerName(),
+                        current.email(),
+                        phoneNumber.trim(),
+                        current.dateOfBirth(),
+                        current.gender(),
+                        current.address(),
+                        current.photoUrl()));
+    }
 }

@@ -5,39 +5,58 @@
   <th:block th:replace="~{fragments/icons :: icons}"></th:block>
   <header th:replace="~{fragments/layout :: topbar}"></header>
   <main class="page">
-    <div class="page-head"><div><h1 class="display">Buat booking</h1><p>Pilih tanggal dan jam. Jam yang sudah diambil orang lain tidak bisa dipilih.</p></div></div>
+    <div class="page-head"><div><h1 class="display">Buat booking</h1><p>Pilih hari, lalu jam yang masih kosong.</p></div></div>
     <th:block th:replace="~{fragments/admin :: messages}"></th:block>
-    <p class="note error-box" th:if="${phoneMissing}">Isi nomor HP di <a th:href="@{/me/profil}">profilmu</a> dulu sebelum booking, supaya coach bisa menghubungimu.</p>
     <div class="split" th:if="${pkg != null}">
       <div>
         <div class="pkgsum card">
           <div><h2 th:text="${pkg.packageName}">Surfing pemula</h2><p th:text="${pkg.coach.coachName} + ', ' + ${pkg.venue.venueName} + '. ' + ${pkg.durationMinutes} + ' menit, maksimal ' + ${pkg.maxParticipants} + ' orang.'">Coach Made, Pantai Batu Bolong.</p></div>
           <span class="sticker" th:classappend="${pkg.sport.icon}"><svg class="icon"><use th:href="'#i-' + ${pkg.sport.icon}"/></svg><span th:text="${pkg.sport.sportName}">Surf</span></span>
         </div>
-        <form class="card card-pad" th:action="@{/me/booking/baru}" method="get" style="margin-bottom:1.2rem">
+
+        <section class="card card-pad booking-step">
+          <h2 class="step-title"><span>1</span>Pilih hari</h2>
+          <p class="muted" th:text="${workDays != null} ? 'Hari latihan coach: ' + ${workDays} + '. Hari lain ditandai libur.' : 'Jam kosong muncul setelah harinya dipilih.'">Hari latihan coach: Sen, Sel, Rab, Sab.</p>
+          <div class="day-strip" role="list" aria-label="14 hari ke depan">
+            <a th:each="day : ${days}" role="listitem" class="day" th:classappend="${!day.working} ? 'off'" th:href="@{/me/booking/baru(packageId=${pkg.packageId},date=${day.date})}" th:attr="data-date=${day.date},aria-current=${day.selected} ? 'date'">
+              <small th:text="${day.weekday}">Sen</small><b th:text="${day.dayOfMonth}">16</b><small th:text="${day.month}">Des</small><span th:text="${day.working} ? 'buka' : 'libur'">buka</span>
+            </a>
+          </div>
+          <form class="date-other" th:action="@{/me/booking/baru}" method="get">
+            <input type="hidden" name="packageId" th:value="${pkg.packageId}">
+            <div class="field"><label for="date">Atau tanggal lain</label><input id="date" name="date" class="input" type="date" required th:value="${date}" th:attr="min=${today}"></div>
+            <noscript><button class="btn btn-secondary" type="submit">Lihat jam kosong</button></noscript>
+          </form>
+        </section>
+
+        <form class="card card-pad booking-step" th:action="@{/me/booking/simpan}" method="post" id="booking-form">
+          <h2 class="step-title"><span>2</span>Pilih jam</h2>
           <input type="hidden" name="packageId" th:value="${pkg.packageId}">
-          <div class="field"><label for="date">Tanggal</label><input id="date" name="date" class="input" type="date" required th:value="${date}"></div>
-          <button class="btn btn-secondary" type="submit">Lihat jam kosong</button>
-        </form>
-        <form class="card card-pad" th:if="${slots != null}" th:action="@{/me/booking/simpan}" method="post" id="booking-form">
-          <input type="hidden" name="packageId" th:value="${pkg.packageId}">
-          <input type="hidden" name="date" th:value="${date}">
-          <p class="muted" th:if="${slots.isEmpty()}">Tidak ada jam yang bisa dipilih di hari ini: coach atau lapangan tidak bekerja. Coba hari lain.</p>
-          <fieldset class="slots" th:unless="${slots.isEmpty()}">
-            <legend>Jam mulai (jam yang terisi tidak bisa dipilih)</legend>
-            <label th:each="slot : ${slots}"><input type="radio" name="startTime" th:value="${slot.startTime}" th:disabled="${!slot.available}"><span th:text="${slot.startTime} + ' - ' + ${slot.endTime}">07:00 - 08:30</span><small th:text="${slot.available} ? 'kosong' : 'terisi'">kosong</small></label>
-          </fieldset>
+          <input type="hidden" name="date" id="booking-date" th:value="${date}">
+          <div id="slot-panel" aria-live="polite" th:attr="data-url=@{/me/booking/baru/jam(packageId=${pkg.packageId})}">
+            <div th:fragment="slotPanel" class="slot-body" th:attr="data-date-label=${dateLabel}">
+              <div class="empty-state" th:if="${slotError == null and (date == null or #strings.isEmpty(date))}"><svg aria-hidden="true"><use href="#i-calendar"/></svg><div><b>Pilih hari dulu</b><span>Jam yang masih kosong muncul di sini.</span></div></div>
+              <p class="note error-box" role="alert" th:if="${slotError}" th:text="${slotError}">Jam belum bisa dimuat</p>
+              <div class="empty-state off" role="status" th:if="${slots != null and slots.isEmpty()}"><svg aria-hidden="true"><use href="#i-calendar"/></svg><div><b>Coach tidak latihan di hari ini</b><span th:text="${workDays != null} ? 'Pilih hari yang buka: ' + ${workDays} + '.' : 'Coba hari lain.'">Pilih hari yang buka.</span></div></div>
+              <div class="empty-state off" role="status" th:if="${slots != null and !slots.isEmpty() and !hasFreeSlot}"><svg aria-hidden="true"><use href="#i-calendar"/></svg><div><b>Semua jam di hari ini sudah terisi</b><span>Coba hari lain.</span></div></div>
+              <fieldset class="slots" th:if="${slots != null and !slots.isEmpty()}">
+                <legend>Jam mulai</legend>
+                <label th:each="slot : ${slots}"><input type="radio" name="startTime" required th:value="${slot.startTime}" th:disabled="${!slot.available}"><span th:text="${slot.startTime} + ' - ' + ${slot.endTime}">07:00 - 08:30</span><small th:text="${slot.available} ? 'kosong' : 'terisi'">kosong</small></label>
+              </fieldset>
+            </div>
+          </div>
           <div class="row-2">
             <div class="field"><label for="participants">Jumlah peserta</label><input id="participants" name="participants" class="input" type="number" min="1" th:max="${pkg.maxParticipants}" value="1" required><span class="hint" th:text="'Paket ini maksimal ' + ${pkg.maxParticipants} + ' orang'">maksimal 2 orang</span></div>
+            <div class="field" th:if="${phoneMissing}"><label for="phoneNumber">Nomor HP</label><input id="phoneNumber" name="phoneNumber" class="input" type="tel" inputmode="tel" autocomplete="tel" required minlength="9" maxlength="16" placeholder="0812xxxxxxxx"><span class="hint">Untuk dihubungi coach. Disimpan juga ke profilmu.</span></div>
           </div>
           <div class="field"><label for="notes">Catatan untuk coach</label><textarea id="notes" name="notes" class="input" rows="3" maxlength="500" placeholder="Contoh: belum pernah surfing, butuh papan sewaan"></textarea></div>
-          <button class="btn btn-primary" type="submit" th:disabled="${slots.isEmpty() or phoneMissing}">Lanjut ke pembayaran</button>
+          <button class="btn btn-primary" type="submit" id="submit-booking" th:disabled="${hasFreeSlot != true}"><svg class="icon" aria-hidden="true"><use href="#i-pay"/></svg>Lanjut ke pembayaran</button>
         </form>
       </div>
       <aside class="summary card">
         <h2 class="display">Ringkasan</h2>
         <dl>
-          <dt>Tanggal</dt><dd th:text="${date != null and !#strings.isEmpty(date)} ? ${@fmt.date(date)} : 'belum dipilih'">Sab, 10 Jan 2027</dd>
+          <dt>Tanggal</dt><dd id="summary-date" th:text="${dateLabel}">Sab, 10 Jan 2027</dd>
           <dt>Durasi</dt><dd th:text="${pkg.durationMinutes} + ' menit'">90 menit</dd>
           <dt>Pemesan</dt><dd th:text="${me.displayName}">Raka Pratama</dd>
         </dl>
@@ -47,5 +66,6 @@
     </div>
     <p th:if="${pkg == null}"><a class="btn btn-secondary" th:href="@{/paket}">Kembali ke paket</a></p>
   </main>
+  <script th:src="@{/js/booking-hours.js}"></script>
 </body>
 </html>

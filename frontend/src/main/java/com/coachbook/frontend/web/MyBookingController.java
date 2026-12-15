@@ -1,19 +1,24 @@
 package com.coachbook.frontend.web;
 
 import com.coachbook.frontend.backend.BackendException;
+import com.coachbook.frontend.master.WeeklyHours;
 import com.coachbook.frontend.process.BookingProcess;
 import com.coachbook.frontend.process.CatalogProcess;
 import com.coachbook.frontend.process.PaymentProcess;
 import com.coachbook.frontend.process.ProfileProcess;
 import com.coachbook.frontend.security.CoachbookPrincipal;
+import com.coachbook.frontend.transaction.BookingDay;
 import com.coachbook.frontend.transaction.BookingView;
 import com.coachbook.frontend.transaction.PaymentView;
+import com.coachbook.frontend.transaction.SlotView;
 import com.coachbook.frontend.transaction.TicketTab;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Duration;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -28,23 +33,30 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 public class MyBookingController {
 
+    private static final int DAYS_IN_STRIP = 14;
+    private static final List<String> MONTHS =
+            List.of("Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des");
+
     private final BookingProcess bookingProcess;
     private final PaymentProcess paymentProcess;
     private final CatalogProcess catalogProcess;
     private final ProfileProcess profileProcess;
     private final Clock clock;
+    private final Fmt fmt;
 
     public MyBookingController(
             BookingProcess bookingProcess,
             PaymentProcess paymentProcess,
             CatalogProcess catalogProcess,
             ProfileProcess profileProcess,
-            Clock clock) {
+            Clock clock,
+            Fmt fmt) {
         this.bookingProcess = bookingProcess;
         this.paymentProcess = paymentProcess;
         this.catalogProcess = catalogProcess;
         this.profileProcess = profileProcess;
         this.clock = clock;
+        this.fmt = fmt;
     }
 
     @GetMapping("/me/booking")
@@ -74,20 +86,65 @@ public class MyBookingController {
             Model model) {
         model.addAttribute("page", "packages");
         model.addAttribute("date", date);
+        LocalDate today = LocalDate.now(clock);
+        model.addAttribute("today", today.toString());
         try {
             var trainingPackage = catalogProcess.packageById(packageId);
             model.addAttribute("pkg", trainingPackage);
             model.addAttribute("sport", trainingPackage.sport().icon());
-            if (date != null && !date.isBlank()) {
-                model.addAttribute("slots", bookingProcess.slots(packageId, date));
-            }
-            Long customerId = ((CoachbookPrincipal) authentication.getPrincipal()).customerId();
-            String phone = profileProcess.get(customerId).phoneNumber();
+            var week = bookingProcess.coachWeek(trainingPackage.coach().coachId());
+            model.addAttribute("days", nextDays(today, date, week));
+            hours(model, packageId, date, week);
+            String phone = profileProcess.get(customerId(authentication)).phoneNumber();
             model.addAttribute("phoneMissing", phone == null || phone.isBlank());
         } catch (BackendException e) {
             model.addAttribute("error", e.getMessage());
         }
         return "me/baru";
+    }
+
+    // Only the free hours of one day, for the booking page to swap in when the day changes.
+    @GetMapping("/me/booking/baru/jam")
+    public String hours(@RequestParam Long packageId, @RequestParam String date, Model model) {
+        model.addAttribute("date", date);
+        try {
+            var trainingPackage = catalogProcess.packageById(packageId);
+            hours(
+                    model,
+                    packageId,
+                    date,
+                    bookingProcess.coachWeek(trainingPackage.coach().coachId()));
+        } catch (BackendException e) {
+            model.addAttribute("slotError", e.getMessage());
+        }
+        return "me/baru :: slotPanel";
+    }
+
+    private void hours(Model model, Long packageId, String date, BookingProcess.CoachWeek week) {
+        model.addAttribute("workDays", week.summary());
+        if (date == null || date.isBlank()) {
+            model.addAttribute("dateLabel", "belum dipilih");
+            return;
+        }
+        model.addAttribute("dateLabel", fmt.date(date));
+        List<SlotView> slots = bookingProcess.slots(packageId, date);
+        model.addAttribute("slots", slots);
+        model.addAttribute("hasFreeSlot", slots.stream().anyMatch(SlotView::available));
+    }
+
+    private static List<BookingDay> nextDays(LocalDate today, String selected, BookingProcess.CoachWeek week) {
+        List<BookingDay> days = new ArrayList<>();
+        for (int i = 0; i < DAYS_IN_STRIP; i++) {
+            LocalDate day = today.plusDays(i);
+            days.add(new BookingDay(
+                    day.toString(),
+                    WeeklyHours.DAYS.get(day.getDayOfWeek().getValue() - 1).substring(0, 3),
+                    day.getDayOfMonth(),
+                    MONTHS.get(day.getMonthValue() - 1),
+                    week.workingDays().contains(day.getDayOfWeek()),
+                    day.toString().equals(selected)));
+        }
+        return days;
     }
 
     @PostMapping("/me/booking/simpan")
@@ -97,10 +154,15 @@ public class MyBookingController {
             @RequestParam(required = false) String startTime,
             @RequestParam(required = false) Integer participants,
             @RequestParam(required = false) String notes,
+            @RequestParam(required = false) String phoneNumber,
+            Authentication authentication,
             RedirectAttributes flash) {
         try {
             if (startTime == null || startTime.isBlank()) {
                 throw new IllegalArgumentException("Pilih jam mulai dari daftar jam kosong");
+            }
+            if (phoneNumber != null && !phoneNumber.isBlank()) {
+                profileProcess.savePhone(customerId(authentication), phoneNumber);
             }
             BookingView booking = bookingProcess.addOwn(packageId, date, startTime, participants, notes);
             return "redirect:/me/booking/" + booking.bookingId();
@@ -177,6 +239,10 @@ public class MyBookingController {
         long seconds = Duration.between(LocalDateTime.now(clock), LocalDateTime.parse(open.expiresAt()))
                 .getSeconds();
         return Math.max(seconds, 0);
+    }
+
+    private static Long customerId(Authentication authentication) {
+        return ((CoachbookPrincipal) authentication.getPrincipal()).customerId();
     }
 
     private static String encode(String value) {

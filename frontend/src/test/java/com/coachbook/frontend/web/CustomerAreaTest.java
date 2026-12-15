@@ -71,6 +71,9 @@ class CustomerAreaTest {
                 .thenReturn(read(
                         "{\"customer\":[{\"customerId\":1,\"customerNumber\":\"CUS-0001\",\"customerName\":\"Raka Pratama\","
                                 + "\"email\":\"raka.pratama@example.com\",\"phoneNumber\":\"081300000001\"}]}"));
+        when(backend.get("/coach/1/availability"))
+                .thenReturn(
+                        read("{\"availability\":[{\"dayOfWeek\":1,\"startTime\":\"06:00\",\"endTime\":\"11:00\"}]}"));
     }
 
     private JsonNode read(String text) throws Exception {
@@ -212,7 +215,54 @@ class CustomerAreaTest {
                 .thenReturn(read(
                         "{\"customer\":[{\"customerId\":1,\"customerName\":\"Raka\",\"email\":\"r@example.com\"}]}"));
         mvc.perform(get("/me/booking/baru").param("packageId", "1").session(raka))
-                .andExpect(content().string(containsString("profilmu")));
+                .andExpect(content().string(containsString("name=\"phoneNumber\"")))
+                .andExpect(content().string(containsString("profilmu")))
+                .andExpect(content().string(containsString("Hari latihan coach: Sen.")))
+                .andExpect(content().string(containsString(">libur<")))
+                .andExpect(content().string(containsString(">buka<")))
+                .andExpect(content().string(containsString("Pilih hari dulu")));
+    }
+
+    @Test
+    void testHoursOfOneDayComeAsAFragmentAndExplainAnEmptyDay() throws Exception {
+        when(backend.get("/booking/slots?packageId=1&date=2027-01-21")).thenReturn(read("{\"slot\":[]}"));
+        when(backend.get("/booking/slots?packageId=1&date=2027-01-18"))
+                .thenReturn(read("{\"slot\":[{\"startTime\":\"06:00\",\"endTime\":\"07:30\",\"available\":false}]}"));
+
+        mvc.perform(get("/me/booking/baru/jam")
+                        .param("packageId", "1")
+                        .param("date", "2027-01-21")
+                        .session(raka))
+                .andExpect(status().isOk())
+                .andExpect(content().string(not(containsString("<html"))))
+                .andExpect(content().string(containsString("Coach tidak latihan di hari ini")))
+                .andExpect(content().string(containsString("Pilih hari yang buka: Sen.")));
+        mvc.perform(get("/me/booking/baru/jam")
+                        .param("packageId", "1")
+                        .param("date", "2027-01-18")
+                        .session(raka))
+                .andExpect(content().string(containsString("Semua jam di hari ini sudah terisi")));
+    }
+
+    @Test
+    void testPhoneTypedOnTheBookingFormIsSavedBeforeBooking() throws Exception {
+        when(backend.post(eq("/booking/add"), any()))
+                .thenReturn(read("{\"booking\":[" + booking(7, "PENDING_PAYMENT", "2027-01-21") + "]}"));
+
+        mvc.perform(post("/me/booking/simpan")
+                        .session(raka)
+                        .with(csrf())
+                        .param("packageId", "1")
+                        .param("date", "2027-01-21")
+                        .param("startTime", "06:00")
+                        .param("participants", "1")
+                        .param("phoneNumber", " 081377778888 "))
+                .andExpect(redirectedUrl("/me/booking/7"));
+
+        ArgumentCaptor<Map<String, Object>> profile = ArgumentCaptor.captor();
+        verify(backend).put(eq("/customer/update/1"), profile.capture());
+        assertEquals("081377778888", profile.getValue().get("phoneNumber"));
+        assertEquals("raka.pratama@example.com", profile.getValue().get("email"));
     }
 
     @Test

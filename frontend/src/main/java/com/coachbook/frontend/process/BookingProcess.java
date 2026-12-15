@@ -1,18 +1,24 @@
 package com.coachbook.frontend.process;
 
 import com.coachbook.frontend.backend.BackendClient;
+import com.coachbook.frontend.backend.BackendException;
 import com.coachbook.frontend.backend.BackendPath;
 import com.coachbook.frontend.master.Customer;
 import com.coachbook.frontend.master.Json;
+import com.coachbook.frontend.master.WeeklyHours;
 import com.coachbook.frontend.transaction.BookingView;
 import com.coachbook.frontend.transaction.SlotView;
 import com.coachbook.frontend.transaction.TicketTab;
 import com.coachbook.frontend.transaction.TrainingPackage;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.time.DayOfWeek;
 import java.util.Comparator;
+import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -49,6 +55,26 @@ public class BookingProcess {
     public List<TrainingPackage> activePackages() {
         return Json.list(
                 mapper, backend.get("/package/getAll?activeOnly=true"), "trainingPackage", TrainingPackage.class);
+    }
+
+    public record CoachWeek(Set<DayOfWeek> workingDays, String summary) {}
+
+    // The weekdays a coach trains on. When the schedule cannot be read every day counts and the summary is null.
+    public CoachWeek coachWeek(Long coachId) {
+        try {
+            JsonNode rows = backend.get("/coach/" + coachId + "/availability").path("availability");
+            Set<DayOfWeek> days = EnumSet.noneOf(DayOfWeek.class);
+            rows.forEach(row -> {
+                int day = row.path("dayOfWeek").asInt();
+                if (day >= 1 && day <= 7) {
+                    days.add(DayOfWeek.of(day));
+                }
+            });
+            List<String> names = WeeklyHours.workDays(rows);
+            return new CoachWeek(days, names.isEmpty() ? "belum ada jadwal" : String.join(", ", names));
+        } catch (BackendException e) {
+            return new CoachWeek(EnumSet.allOf(DayOfWeek.class), null);
+        }
     }
 
     public List<SlotView> slots(Long packageId, String date) {

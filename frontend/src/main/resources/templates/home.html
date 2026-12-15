@@ -15,13 +15,13 @@
           <a th:if="${me != null and me.role == 'CUSTOMER'}" class="btn btn-primary" th:href="@{/me/booking}"><svg class="icon" aria-hidden="true"><use href="#i-ticket"/></svg>Booking saya</a>
         </div>
       </div>
-      <div class="pick" role="group" aria-label="Pilih olahraga">
-        <button type="button" th:each="sport, row : ${sports}" th:attr="data-mode=${sport.icon},aria-pressed=${row.first}">
+      <nav class="pick" aria-label="Lihat paket per olahraga">
+        <a th:each="sport, row : ${sports}" th:href="@{/paket(sport=${sport.icon})}" th:classappend="${row.first} ? 'on'" th:attr="data-mode=${sport.icon}">
           <svg aria-hidden="true"><use th:href="'#i-' + ${sport.icon}"/></svg>
           <span th:text="${sport.name}">Surfing</span>
           <small th:text="${sport.packages} + ' paket, ' + ${sport.coaches} + ' coach'">3 paket, 2 coach</small>
-        </button>
-      </div>
+        </a>
+      </nav>
     </div>
   </section>
 
