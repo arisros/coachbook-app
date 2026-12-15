@@ -196,6 +196,24 @@ class CustomerAreaTest {
     }
 
     @Test
+    void testPaidTicketCountsDownToTheSessionAndLinksToTheMap() throws Exception {
+        when(backend.get("/booking/getAll"))
+                .thenReturn(read("{\"booking\":[" + booking(1, "CONFIRMED", "2099-01-10") + "]}"));
+        when(backend.get("/booking/getById/1"))
+                .thenReturn(read("{\"booking\":[" + booking(1, "CONFIRMED", "2099-01-10") + "]}"));
+        when(backend.get("/payment/getAll")).thenReturn(read("{\"payment\":[]}"));
+        String mapsSearch = "https://www.google.com/maps/search/?api=1&amp;query=Pantai+Batu+Bolong%2C+Badung";
+
+        mvc.perform(get("/me/booking").session(raka))
+                .andExpect(content().string(containsString("data-seconds-to-start=\"")))
+                .andExpect(content().string(containsString(mapsSearch)));
+        mvc.perform(get("/me/booking/1").session(raka))
+                .andExpect(content().string(containsString("Latihan mulai dalam")))
+                .andExpect(content().string(containsString(mapsSearch)))
+                .andExpect(content().string(not(containsString("Peserta"))));
+    }
+
+    @Test
     void testNewBookingShowsTheHoursAndWarnsWhenThePhoneIsMissing() throws Exception {
         when(backend.get("/booking/slots?packageId=1&date=2027-01-21"))
                 .thenReturn(read("{\"slot\":[{\"startTime\":\"06:00\",\"endTime\":\"07:30\",\"available\":true},"

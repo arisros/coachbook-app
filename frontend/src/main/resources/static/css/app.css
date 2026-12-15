@@ -239,7 +239,13 @@ ol.timeline li.now { border-color: var(--accent); color: var(--ink); font-weight
 .tix h2 { margin: 0; font-size: 1.25rem; grid-column: 1; }
 .tix .meta { grid-column: 1; color: var(--muted); font-size: .9rem; }
 .tix .when { grid-column: 1; font-weight: 800; font-stretch: 112%; font-size: 1.05rem; margin-top: .3rem; }
-.tix .side { grid-column: 2; grid-row: 1 / span 4; display: grid; justify-items: end; align-content: space-between; gap: .6rem; }
+.tix .starts { grid-column: 1; font-size: .9rem; }
+.tix .starts b { font-weight: 900; font-stretch: 112%; font-variant-numeric: tabular-nums; }
+.tix .maps { padding-inline: .3rem; }
+.clock.session { border-style: solid; background: var(--accent); }
+.clock.session b { font-size: 1.5rem; }
+.bill .maps { margin-bottom: 1rem; }
+.tix .side { grid-column: 2; grid-row: 1 / span 5; display: grid; justify-items: end; align-content: space-between; gap: .6rem; }
 .tix .stub { display: grid; place-items: center; text-align: center; gap: .3rem; padding: .8rem; background: var(--c); border-radius: 0 4px 4px 0; font-weight: 900; font-stretch: 125%; text-transform: uppercase; font-size: .9rem; color: var(--ink); }
 .tix .stub svg { width: 38px; height: 38px; }
 .tix.dim { opacity: .65; }

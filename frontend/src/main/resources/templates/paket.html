@@ -38,7 +38,6 @@
           <dt>Coach</dt><dd th:text="${p.coach.coachName} + (${p.coach.rating} != null ? ', rating ' + ${#numbers.formatDecimal(p.coach.rating, 1, 1)} : '')">Coach Made, rating 4,9</dd>
           <dt>Tempat</dt><dd th:text="${p.venue.venueName} + (${p.venue.city} != null ? ', ' + ${p.venue.city} : '')">Pantai Batu Bolong</dd>
           <dt>Durasi</dt><dd th:text="${p.durationMinutes} + ' menit'">90 menit</dd>
-          <dt>Peserta</dt><dd th:text="'maksimal ' + ${p.maxParticipants} + ' orang'">maksimal 2 orang</dd>
         </dl>
         <div class="foot">
           <span class="price"><span th:text="${@fmt.rupiah(p.price)}">Rp350.000</span> <small>per sesi</small></span>

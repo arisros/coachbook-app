@@ -78,7 +78,6 @@ public class BookingController extends AdminSupport {
             @RequestParam Long packageId,
             @RequestParam String date,
             @RequestParam(required = false) String startTime,
-            @RequestParam(required = false) Integer participants,
             @RequestParam(required = false) String notes,
             @RequestParam(required = false) String customerLabel,
             @RequestParam(required = false) String packageLabel,
@@ -88,7 +87,7 @@ public class BookingController extends AdminSupport {
             if (startTime == null || startTime.isBlank()) {
                 throw new IllegalArgumentException("Pilih jam mulai dari daftar jam kosong");
             }
-            BookingView booking = bookingProcess.add(customerId, packageId, date, startTime, participants, notes);
+            BookingView booking = bookingProcess.add(customerId, packageId, date, startTime, notes);
             flash.addFlashAttribute("notice", "Booking " + booking.bookingNumber() + " dibuat, menunggu pembayaran");
             return "redirect:/admin/booking/" + booking.bookingId();
         } catch (IllegalArgumentException | BackendException e) {
@@ -117,11 +116,10 @@ public class BookingController extends AdminSupport {
             @PathVariable Long bookingId,
             @RequestParam String date,
             @RequestParam String startTime,
-            @RequestParam Integer participants,
             @RequestParam(required = false) String notes,
             RedirectAttributes flash) {
         try {
-            bookingProcess.move(bookingId, date, startTime, participants, notes);
+            bookingProcess.move(bookingId, date, startTime, notes);
             flash.addFlashAttribute("notice", "Jadwal booking diubah");
         } catch (BackendException e) {
             flash.addFlashAttribute("error", e.getMessage());

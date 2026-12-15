@@ -21,7 +21,7 @@
                 <div class="time"><b th:text="${item.start}">07:00</b><small th:text="'sampai ' + ${item.end}">sampai 08:30</small></div>
                 <div>
                   <h2 th:text="${item.booking.customer.customerName}">Raka Pratama</h2>
-                  <p th:text="${item.booking.trainingPackage.packageName} + ', ' + ${item.booking.participants} + ' peserta, ' + ${item.booking.bookingNumber}">Surfing pemula, 1 peserta</p>
+                  <p th:text="${item.booking.trainingPackage.packageName} + ', ' + ${item.booking.bookingNumber}">Surfing pemula, BKG-20270110-0001</p>
                   <div class="note-c" th:if="${item.booking.notes}" th:text="${item.booking.notes}">Catatan</div>
                 </div>
                 <div class="end">

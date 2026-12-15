@@ -10,7 +10,7 @@
     <div class="split" th:if="${pkg != null}">
       <div>
         <div class="pkgsum card">
-          <div><h2 th:text="${pkg.packageName}">Surfing pemula</h2><p th:text="${pkg.coach.coachName} + ', ' + ${pkg.venue.venueName} + '. ' + ${pkg.durationMinutes} + ' menit, maksimal ' + ${pkg.maxParticipants} + ' orang.'">Coach Made, Pantai Batu Bolong.</p></div>
+          <div><h2 th:text="${pkg.packageName}">Surfing pemula</h2><p th:text="${pkg.coach.coachName} + ', ' + ${pkg.venue.venueName} + '. ' + ${pkg.durationMinutes} + ' menit, untuk 1 orang.'">Coach Made, Pantai Batu Bolong.</p></div>
           <span class="sticker" th:classappend="${pkg.sport.icon}"><svg class="icon"><use th:href="'#i-' + ${pkg.sport.icon}"/></svg><span th:text="${pkg.sport.sportName}">Surf</span></span>
         </div>
 
@@ -45,9 +45,8 @@
               </fieldset>
             </div>
           </div>
-          <div class="row-2">
-            <div class="field"><label for="participants">Jumlah peserta</label><input id="participants" name="participants" class="input" type="number" min="1" th:max="${pkg.maxParticipants}" value="1" required><span class="hint" th:text="'Paket ini maksimal ' + ${pkg.maxParticipants} + ' orang'">maksimal 2 orang</span></div>
-            <div class="field" th:if="${phoneMissing}"><label for="phoneNumber">Nomor HP</label><input id="phoneNumber" name="phoneNumber" class="input" type="tel" inputmode="tel" autocomplete="tel" required minlength="9" maxlength="16" placeholder="0812xxxxxxxx"><span class="hint">Untuk dihubungi coach. Disimpan juga ke profilmu.</span></div>
+          <div class="row-2" th:if="${phoneMissing}">
+            <div class="field"><label for="phoneNumber">Nomor HP</label><input id="phoneNumber" name="phoneNumber" class="input" type="tel" inputmode="tel" autocomplete="tel" required minlength="9" maxlength="16" placeholder="0812xxxxxxxx"><span class="hint">Untuk dihubungi coach. Disimpan juga ke profilmu.</span></div>
           </div>
           <div class="field"><label for="notes">Catatan untuk coach</label><textarea id="notes" name="notes" class="input" rows="3" maxlength="500" placeholder="Contoh: belum pernah surfing, butuh papan sewaan"></textarea></div>
           <button class="btn btn-primary" type="submit" id="submit-booking" th:disabled="${hasFreeSlot != true}"><svg class="icon" aria-hidden="true"><use href="#i-pay"/></svg>Lanjut ke pembayaran</button>
@@ -61,7 +60,7 @@
           <dt>Pemesan</dt><dd th:text="${me.displayName}">Raka Pratama</dd>
         </dl>
         <div class="total"><span>Total</span><span class="price" th:text="${@fmt.rupiah(pkg.price)}">Rp350.000</span></div>
-        <p class="muted" style="font-size:.82rem;margin:0">Jam selesai dihitung dari durasi paket. Harga per sesi, tidak dikali jumlah peserta.</p>
+        <p class="muted" style="font-size:.82rem;margin:0">Satu booking untuk satu orang. Datang berdua? Booking lagi untuk temanmu di jam yang sama.</p>
       </aside>
     </div>
     <p th:if="${pkg == null}"><a class="btn btn-secondary" th:href="@{/paket}">Kembali ke paket</a></p>

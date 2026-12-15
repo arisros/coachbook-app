@@ -187,13 +187,23 @@ class BookingServiceTest {
     }
 
     @Test
-    void testTooManyParticipants() {
-        request.setParticipants(3);
+    void testABookingIsForOnePerson() {
+        request.setParticipants(2);
 
         ServiceException e = assertThrows(ServiceException.class, () -> bookingService.saveBooking(request, RAKA));
 
-        assertEquals("Field participants must be 1 to 2 for Surfing pemula", e.getMessage());
+        assertEquals(
+                "A booking is for one person; book Surfing pemula again for every other participant", e.getMessage());
         verify(bookingRepository, never()).save(any());
+    }
+
+    @Test
+    void testParticipantsDefaultToOne() {
+        request.setParticipants(null);
+
+        bookingService.saveBooking(request, RAKA);
+
+        assertEquals(1, request.getParticipants());
     }
 
     @Test

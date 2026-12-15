@@ -18,8 +18,11 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -69,6 +72,9 @@ public class MyBookingController {
             var tickets = bookingProcess.tickets(current);
             model.addAttribute("rows", tickets.rows());
             model.addAttribute("counts", tickets.counts());
+            Map<Long, Long> secondsToStart = new HashMap<>();
+            tickets.rows().forEach(b -> secondsToStart.put(b.bookingId(), secondsToStart(b)));
+            model.addAttribute("secondsToStart", secondsToStart);
         } catch (BackendException e) {
             model.addAttribute("rows", List.of());
             model.addAttribute("counts", java.util.Map.of());
@@ -152,7 +158,6 @@ public class MyBookingController {
             @RequestParam Long packageId,
             @RequestParam String date,
             @RequestParam(required = false) String startTime,
-            @RequestParam(required = false) Integer participants,
             @RequestParam(required = false) String notes,
             @RequestParam(required = false) String phoneNumber,
             Authentication authentication,
@@ -164,7 +169,7 @@ public class MyBookingController {
             if (phoneNumber != null && !phoneNumber.isBlank()) {
                 profileProcess.savePhone(customerId(authentication), phoneNumber);
             }
-            BookingView booking = bookingProcess.addOwn(packageId, date, startTime, participants, notes);
+            BookingView booking = bookingProcess.addOwn(packageId, date, startTime, notes);
             return "redirect:/me/booking/" + booking.bookingId();
         } catch (IllegalArgumentException | BackendException e) {
             flash.addFlashAttribute("error", e.getMessage());
@@ -186,6 +191,7 @@ public class MyBookingController {
             model.addAttribute("sport", booking.sportIcon());
             model.addAttribute("attempts", payments.size());
             model.addAttribute("secondsLeft", open == null ? 0 : secondsLeft(open));
+            model.addAttribute("secondsToStart", secondsToStart(booking));
         } catch (BackendException e) {
             flash.addFlashAttribute("error", e.getMessage());
             return "redirect:/me/booking";
@@ -239,6 +245,13 @@ public class MyBookingController {
         long seconds = Duration.between(LocalDateTime.now(clock), LocalDateTime.parse(open.expiresAt()))
                 .getSeconds();
         return Math.max(seconds, 0);
+    }
+
+    // Zero once the session has started. Booking times are wall-clock times at the venue, like the clock bean.
+    private long secondsToStart(BookingView booking) {
+        LocalDateTime start =
+                LocalDateTime.of(LocalDate.parse(booking.bookingDate()), LocalTime.parse(booking.startTime()));
+        return Math.max(Duration.between(LocalDateTime.now(clock), start).getSeconds(), 0);
     }
 
     private static Long customerId(Authentication authentication) {

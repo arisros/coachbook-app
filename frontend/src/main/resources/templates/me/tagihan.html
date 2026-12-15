@@ -26,7 +26,6 @@
             <dt>Coach</dt><dd th:text="${booking.coach.coachName}">Coach Made</dd>
             <dt>Tempat</dt><dd th:text="${booking.venue.venueName} + (${booking.venue.city} != null ? ', ' + ${booking.venue.city} : '')">Pantai Batu Bolong, Badung</dd>
             <dt>Jadwal</dt><dd th:text="${@fmt.date(booking.bookingDate)} + ', ' + ${@fmt.range(booking.startTime, booking.endTime)}">Sab, 10 Jan 2027, 07:00 sampai 08:30</dd>
-            <dt>Peserta</dt><dd th:text="${booking.participants} + ' orang'">1 orang</dd>
             <dt th:if="${booking.notes}">Catatan</dt><dd th:if="${booking.notes}" th:text="${booking.notes}">catatan</dd>
           </dl>
           <div class="total"><span>Total</span><span class="price" th:text="${@fmt.rupiah(booking.totalPrice)}">Rp350.000</span></div>
@@ -57,6 +56,11 @@
           </th:block>
 
           <p class="note" th:if="${booking.isConfirmed()}">Pembayaran diterima. Tunjukkan nomor <b th:text="${booking.bookingNumber}">BKG</b> ke coach saat datang.</p>
+          <div class="clock session" th:if="${booking.isConfirmed() and secondsToStart > 0}">
+            <span>Latihan mulai dalam</span>
+            <b th:attr="data-seconds-to-start=${secondsToStart}">3 hari 04:12:09</b>
+          </div>
+          <a th:if="${booking.mapsUrl() != null and (booking.isPending() or booking.isConfirmed())}" class="btn btn-secondary btn-block maps" th:href="${booking.mapsUrl()}" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>Buka lokasi di Google Maps</a>
 
           <ol class="timeline" aria-label="Status booking" th:if="${booking.status == 'PENDING_PAYMENT' or booking.status == 'CONFIRMED' or booking.status == 'COMPLETED'}">
             <li class="done">Booking dibuat</li>

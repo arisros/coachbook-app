@@ -19,7 +19,6 @@
               <dt>Lapangan</dt><dd th:text="${booking.venue.venueName}">Pantai Batu Bolong</dd>
               <dt>Tanggal</dt><dd th:text="${booking.bookingDate}">2027-01-10</dd>
               <dt>Jam</dt><dd th:text="${booking.startTime} + ' sampai ' + ${booking.endTime} + ' (' + ${booking.durationMinutes} + ' menit)'">07:00 sampai 08:30</dd>
-              <dt>Peserta</dt><dd th:text="${booking.participants}">1</dd>
               <dt>Total</dt><dd class="price" th:text="'Rp' + ${#numbers.formatInteger(booking.totalPrice, 1, 'POINT')}">Rp350.000</dd>
               <dt th:if="${booking.notes}">Catatan</dt><dd th:if="${booking.notes}" th:text="${booking.notes}">catatan</dd>
               <dt th:if="${booking.cancelledReason}">Alasan batal</dt><dd th:if="${booking.cancelledReason}" th:text="${booking.cancelledReason}">alasan</dd>
@@ -32,10 +31,7 @@
                 <div class="field"><label for="date">Tanggal</label><input id="date" name="date" class="input" type="date" required th:value="${booking.bookingDate}"></div>
                 <div class="field"><label for="startTime">Jam mulai</label><input id="startTime" name="startTime" class="input" type="time" step="1800" required th:value="${booking.startTime}"></div>
               </div>
-              <div class="row-2">
-                <div class="field"><label for="participants">Peserta</label><input id="participants" name="participants" class="input" type="number" min="1" required th:value="${booking.participants}"></div>
-                <div class="field"><label for="notes">Catatan</label><input id="notes" name="notes" class="input" maxlength="500" th:value="${booking.notes}"></div>
-              </div>
+              <div class="field"><label for="notes">Catatan</label><input id="notes" name="notes" class="input" maxlength="500" th:value="${booking.notes}"></div>
               <button class="btn btn-primary" type="submit">Simpan jadwal</button>
             </form>
             <div class="card card-pad" th:if="${booking.canCancel() or booking.isConfirmed()}">

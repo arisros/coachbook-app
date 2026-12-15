@@ -27,6 +27,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class BookingService {
 
+    static final int PARTICIPANTS_PER_BOOKING = 1;
+
     @Autowired
     private BookingRepository bookingRepository;
 
@@ -238,11 +240,14 @@ public class BookingService {
         }
     }
 
+    // One booking is one person, so each participant books and pays for their own session.
     private static void requireParticipants(Booking request, TrainingPackage trainingPackage) {
-        Integer participants = request.getParticipants();
-        if (participants == null || participants < 1 || participants > trainingPackage.getMaxParticipants()) {
-            throw new ServiceException("Field participants must be 1 to " + trainingPackage.getMaxParticipants()
-                    + " for " + trainingPackage.getPackageName());
+        if (request.getParticipants() == null) {
+            request.setParticipants(PARTICIPANTS_PER_BOOKING);
+        }
+        if (request.getParticipants() != PARTICIPANTS_PER_BOOKING) {
+            throw new ServiceException("A booking is for one person; book " + trainingPackage.getPackageName()
+                    + " again for every other participant");
         }
     }
 

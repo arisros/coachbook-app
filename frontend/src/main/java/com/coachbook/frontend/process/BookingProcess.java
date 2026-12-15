@@ -86,8 +86,7 @@ public class BookingProcess {
     }
 
     // An admin books for a customer, so the customer id goes in the body; the backend checks everything else.
-    public BookingView add(
-            Long customerId, Long packageId, String date, String startTime, Integer participants, String notes) {
+    public BookingView add(Long customerId, Long packageId, String date, String startTime, String notes) {
         if (customerId == null) {
             throw new IllegalArgumentException("Pilih pelanggan dari daftar yang muncul saat mengetik");
         }
@@ -96,18 +95,16 @@ public class BookingProcess {
         body.put("trainingPackage", Map.of("packageId", packageId));
         body.put("bookingDate", date);
         body.put("startTime", startTime);
-        body.put("participants", participants);
         body.put("notes", blankToNull(notes));
         return Json.first(mapper, backend.post("/booking/add", body), "booking", BookingView.class);
     }
 
     // A customer books for themselves: the backend reads the customer from the token.
-    public BookingView addOwn(Long packageId, String date, String startTime, Integer participants, String notes) {
+    public BookingView addOwn(Long packageId, String date, String startTime, String notes) {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("trainingPackage", Map.of("packageId", packageId));
         body.put("bookingDate", date);
         body.put("startTime", startTime);
-        body.put("participants", participants);
         body.put("notes", blankToNull(notes));
         return Json.first(mapper, backend.post("/booking/add", body), "booking", BookingView.class);
     }
@@ -130,11 +127,10 @@ public class BookingProcess {
         return new Tickets(rows, counts);
     }
 
-    public void move(Long bookingId, String date, String startTime, Integer participants, String notes) {
+    public void move(Long bookingId, String date, String startTime, String notes) {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("bookingDate", date);
         body.put("startTime", startTime);
-        body.put("participants", participants);
         body.put("notes", blankToNull(notes));
         backend.put("/booking/update/" + bookingId, body);
     }

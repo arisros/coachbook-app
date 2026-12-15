@@ -30,7 +30,6 @@
             <label th:each="slot : ${slots}"><input type="radio" name="startTime" th:value="${slot.startTime}" th:disabled="${!slot.available}"><span th:text="${slot.startTime} + ' - ' + ${slot.endTime}">07:00 - 08:30</span><small th:text="${slot.available} ? 'kosong' : ${slot.reason}">kosong</small></label>
           </fieldset>
           <div class="row-2">
-            <div class="field"><label for="participants">Jumlah peserta</label><input id="participants" name="participants" class="input" type="number" min="1" value="1" required></div>
             <div class="field"><label for="notes">Catatan</label><input id="notes" name="notes" class="input" maxlength="500"></div>
           </div>
           <div class="form-foot"><a class="btn btn-secondary" th:href="@{/admin/booking}">Batal</a><button class="btn btn-primary" type="submit" th:disabled="${slots.isEmpty()}">Simpan booking</button></div>
