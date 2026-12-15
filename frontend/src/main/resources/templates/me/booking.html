@@ -18,11 +18,11 @@
           <div class="meta" th:text="${b.coach.coachName} + ', ' + ${b.venue.venueName} + (${b.venue.city} != null ? ', ' + ${b.venue.city} : '')">Coach Made, Pantai Batu Bolong</div>
           <div class="when" th:text="${@fmt.date(b.bookingDate)} + ', ' + ${@fmt.range(b.startTime, b.endTime)}">Sab, 10 Jan 2027, 07:00 sampai 08:30</div>
           <div class="starts" th:if="${b.isConfirmed() and secondsToStart.get(b.bookingId) > 0}">Mulai dalam <b th:attr="data-seconds-to-start=${secondsToStart.get(b.bookingId)}">3 hari 04:12:09</b></div>
-          <div class="side">
+          <div class="tix-actions">
             <span class="status" th:classappend="${b.statusLabel.css}" th:text="${b.statusLabel.text}">Terkonfirmasi</span>
             <a th:if="${b.isPending()}" class="btn btn-primary" th:href="@{/me/booking/{id}(id=${b.bookingId})}">Bayar</a>
             <a th:unless="${b.isPending()}" class="btn btn-secondary" th:href="@{/me/booking/{id}(id=${b.bookingId})}">Lihat</a>
-            <a th:if="${b.mapsUrl() != null and (b.isPending() or b.isConfirmed())}" class="btn btn-ghost maps" th:href="${b.mapsUrl()}" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>Maps</a>
+            <a th:if="${b.mapsUrl() != null and (b.isPending() or b.isConfirmed())}" class="btn btn-secondary" th:href="${b.mapsUrl()}" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>Maps</a>
           </div>
         </div>
         <div class="stub"><svg aria-hidden="true"><use th:href="'#i-' + ${b.sportIcon()}"/></svg><span th:text="${b.sportIcon()}">surf</span></div>
