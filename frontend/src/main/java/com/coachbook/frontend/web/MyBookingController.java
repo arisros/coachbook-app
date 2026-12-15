@@ -12,6 +12,7 @@ import com.coachbook.frontend.transaction.BookingView;
 import com.coachbook.frontend.transaction.PaymentView;
 import com.coachbook.frontend.transaction.SlotView;
 import com.coachbook.frontend.transaction.TicketTab;
+import com.coachbook.frontend.transaction.TrainingPackage;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
@@ -98,6 +99,7 @@ public class MyBookingController {
             var trainingPackage = catalogProcess.packageById(packageId);
             model.addAttribute("pkg", trainingPackage);
             model.addAttribute("sport", trainingPackage.sport().icon());
+            addCoachAndVenue(model, trainingPackage);
             var week = bookingProcess.coachWeek(trainingPackage.coach().coachId());
             model.addAttribute("days", nextDays(today, date, week));
             hours(model, packageId, date, week);
@@ -136,6 +138,22 @@ public class MyBookingController {
         List<SlotView> slots = bookingProcess.slots(packageId, date);
         model.addAttribute("slots", slots);
         model.addAttribute("hasFreeSlot", slots.stream().anyMatch(SlotView::available));
+    }
+
+    // Who trains and where, to decide before booking. The page still works when either cannot be read.
+    private void addCoachAndVenue(Model model, TrainingPackage trainingPackage) {
+        try {
+            model.addAttribute(
+                    "coach", catalogProcess.coachById(trainingPackage.coach().coachId()));
+        } catch (BackendException e) {
+            model.addAttribute("coach", null);
+        }
+        try {
+            model.addAttribute(
+                    "venue", catalogProcess.venueById(trainingPackage.venue().venueId()));
+        } catch (BackendException e) {
+            model.addAttribute("venue", null);
+        }
     }
 
     private static List<BookingDay> nextDays(LocalDate today, String selected, BookingProcess.CoachWeek week) {

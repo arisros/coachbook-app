@@ -1,7 +1,9 @@
 package com.coachbook.frontend.process;
 
 import com.coachbook.frontend.backend.BackendClient;
+import com.coachbook.frontend.master.Coach;
 import com.coachbook.frontend.master.Json;
+import com.coachbook.frontend.master.Venue;
 import com.coachbook.frontend.transaction.TrainingPackage;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -58,6 +60,14 @@ public class CatalogProcess {
     public TrainingPackage packageById(Long packageId) {
         return Json.first(
                 mapper, backend.get("/package/getById/" + packageId), "trainingPackage", TrainingPackage.class);
+    }
+
+    public Coach coachById(Long coachId) {
+        return Json.first(mapper, backend.get("/coach/getById/" + coachId), "coach", Coach.class);
+    }
+
+    public Venue venueById(Long venueId) {
+        return Json.first(mapper, backend.get("/venue/getById/" + venueId), "venue", Venue.class);
     }
 
     private List<TrainingPackage> all() {

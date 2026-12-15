@@ -14,6 +14,31 @@
           <span class="sticker" th:classappend="${pkg.sport.icon}"><svg class="icon"><use th:href="'#i-' + ${pkg.sport.icon}"/></svg><span th:text="${pkg.sport.sportName}">Surf</span></span>
         </div>
 
+        <section class="card card-pad booking-step about" th:if="${coach != null or venue != null}" aria-label="Coach dan tempat latihan">
+          <div class="about-grid">
+            <div class="about-item" th:if="${coach != null}">
+              <div class="about-icon"><svg aria-hidden="true"><use href="#i-whistle"/></svg></div>
+              <div>
+                <small class="muted">Coach</small>
+                <h3 th:text="${coach.coachName}">Coach Made</h3>
+                <p class="about-facts"><span th:if="${coach.rating != null}" th:text="'Rating ' + ${#numbers.formatDecimal(coach.rating, 1, 'POINT', 1, 'COMMA')}">Rating 4,9</span><span th:if="${coach.experienceYears != null}" th:text="${coach.experienceYears} + ' tahun melatih'">8 tahun melatih</span></p>
+                <p th:if="${coach.bio}" th:text="${coach.bio}">Surfer lokal Canggu, spesialis pemula dan anak.</p>
+              </div>
+            </div>
+            <div class="about-item" th:if="${venue != null}">
+              <div class="about-icon"><svg aria-hidden="true"><use href="#i-court"/></svg></div>
+              <div>
+                <small class="muted">Tempat latihan</small>
+                <h3 th:text="${venue.venueName}">Pantai Batu Bolong</h3>
+                <p th:text="${venue.address} + (${venue.city} != null ? ', ' + ${venue.city} : '')">Jl. Pantai Batu Bolong, Canggu, Badung</p>
+                <p class="about-facts"><span th:if="${venue.openTime != null and venue.closeTime != null}" th:text="'Buka ' + ${#strings.substring(venue.openTime, 0, 5)} + ' sampai ' + ${#strings.substring(venue.closeTime, 0, 5)}">Buka 05:30 sampai 18:00</span><span th:if="${venue.courtCount != null}" th:text="${venue.courtCount} + ' lapangan'">1 lapangan</span></p>
+                <a class="btn btn-secondary btn-small" th:href="${venue.mapsUrl()}" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>Buka di Google Maps</a>
+              </div>
+            </div>
+          </div>
+          <div id="venue-map" class="venue-map" role="img" th:if="${venue != null and venue.hasCoordinate()}" th:attr="aria-label='Peta lokasi ' + ${venue.venueName},data-lat=${venue.latitude},data-lng=${venue.longitude},data-title=${venue.venueName}">Memuat peta</div>
+        </section>
+
         <section class="card card-pad booking-step">
           <h2 class="step-title"><span>1</span>Pilih hari</h2>
           <p class="muted" th:text="${workDays != null} ? 'Hari latihan coach: ' + ${workDays} + '. Hari lain ditandai libur.' : 'Jam kosong muncul setelah harinya dipilih.'">Hari latihan coach: Sen, Sel, Rab, Sab.</p>
@@ -60,11 +85,16 @@
           <dt>Pemesan</dt><dd th:text="${me.displayName}">Raka Pratama</dd>
         </dl>
         <div class="total"><span>Total</span><span class="price" th:text="${@fmt.rupiah(pkg.price)}">Rp350.000</span></div>
-        <p class="muted" style="font-size:.82rem;margin:0">Satu booking untuk satu orang. Datang berdua? Booking lagi untuk temanmu di jam yang sama.</p>
+        <p class="muted" style="font-size:.82rem;margin:0">Satu booking untuk satu orang: sesi privat dengan coach.</p>
       </aside>
     </div>
     <p th:if="${pkg == null}"><a class="btn btn-secondary" th:href="@{/paket}">Kembali ke paket</a></p>
   </main>
   <script th:src="@{/js/booking-hours.js}"></script>
+  <th:block th:if="${venue != null and venue.hasCoordinate()}">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script th:src="@{/js/venue-map.js}"></script>
+  </th:block>
 </body>
 </html>

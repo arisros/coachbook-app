@@ -71,6 +71,14 @@ class CustomerAreaTest {
                 .thenReturn(read(
                         "{\"customer\":[{\"customerId\":1,\"customerNumber\":\"CUS-0001\",\"customerName\":\"Raka Pratama\","
                                 + "\"email\":\"raka.pratama@example.com\",\"phoneNumber\":\"081300000001\"}]}"));
+        when(backend.get("/coach/getById/1"))
+                .thenReturn(read("{\"coach\":[{\"coachId\":1,\"coachName\":\"Coach Made\",\"experienceYears\":8,"
+                        + "\"rating\":4.9,\"bio\":\"Surfer lokal Canggu\",\"active\":true}]}"));
+        when(backend.get("/venue/getById/1"))
+                .thenReturn(
+                        read("{\"venue\":[{\"venueId\":1,\"venueName\":\"Pantai Batu Bolong\",\"address\":\"Jl. Pantai"
+                                + " Batu Bolong\",\"city\":\"Badung\",\"latitude\":-8.659,\"longitude\":115.13,"
+                                + "\"courtCount\":1,\"openTime\":\"05:30\",\"closeTime\":\"18:00\"}]}"));
         when(backend.get("/coach/1/availability"))
                 .thenReturn(
                         read("{\"availability\":[{\"dayOfWeek\":1,\"startTime\":\"06:00\",\"endTime\":\"11:00\"}]}"));
@@ -239,6 +247,26 @@ class CustomerAreaTest {
                 .andExpect(content().string(containsString(">libur<")))
                 .andExpect(content().string(containsString(">buka<")))
                 .andExpect(content().string(containsString("Pilih hari dulu")));
+    }
+
+    @Test
+    void testNewBookingIntroducesTheCoachAndTheVenueWithAMap() throws Exception {
+        mvc.perform(get("/me/booking/baru").param("packageId", "1").session(raka))
+                .andExpect(content().string(containsString("Surfer lokal Canggu")))
+                .andExpect(content().string(containsString("Rating 4,9")))
+                .andExpect(content().string(containsString("8 tahun melatih")))
+                .andExpect(content().string(containsString("Buka 05:30 sampai 18:00")))
+                .andExpect(content().string(containsString("data-lat=\"-8.659\"")))
+                .andExpect(content().string(containsString("venue-map.js")))
+                .andExpect(content()
+                        .string(containsString(
+                                "https://www.google.com/maps/dir/?api=1&amp;destination=-8.659,115.13")));
+
+        when(backend.get("/venue/getById/1")).thenThrow(new BackendException(503, "down"));
+        mvc.perform(get("/me/booking/baru").param("packageId", "1").session(raka))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Surfer lokal Canggu")))
+                .andExpect(content().string(not(containsString("venue-map.js"))));
     }
 
     @Test

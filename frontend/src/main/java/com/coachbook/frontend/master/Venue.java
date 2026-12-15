@@ -20,4 +20,8 @@ public record Venue(
     public boolean hasCoordinate() {
         return latitude != null && longitude != null;
     }
+
+    public String mapsUrl() {
+        return MapsLink.to(latitude, longitude, venueName, city);
+    }
 }
