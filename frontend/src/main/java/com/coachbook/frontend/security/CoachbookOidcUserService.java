@@ -1,7 +1,7 @@
 package com.coachbook.frontend.security;
 
-import com.coachbook.frontend.backend.BackendClient;
-import com.coachbook.frontend.backend.BackendException;
+import com.coachbook.frontend.client.BackendClient;
+import com.coachbook.frontend.client.BackendException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.oauth2.client.oidc.userinfo.OidcUserRequest;
 import org.springframework.security.oauth2.client.oidc.userinfo.OidcUserService;

@@ -1,6 +1,6 @@
 package com.coachbook.frontend.process;
 
-import com.coachbook.frontend.backend.BackendClient;
+import com.coachbook.frontend.client.BackendClient;
 import com.coachbook.frontend.master.Json;
 import com.coachbook.frontend.master.Sport;
 import com.fasterxml.jackson.databind.JsonNode;

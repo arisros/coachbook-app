@@ -5,9 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.coachbook.frontend.FrontendProperties;
-import com.coachbook.frontend.backend.BackendClient;
-import com.coachbook.frontend.backend.BackendException;
-import com.coachbook.frontend.backend.BackendPath;
+import com.coachbook.frontend.client.BackendClient;
+import com.coachbook.frontend.client.BackendException;
+import com.coachbook.frontend.client.BackendPath;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;

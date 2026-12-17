@@ -1,6 +1,6 @@
 package com.coachbook.frontend.web;
 
-import com.coachbook.frontend.backend.BackendException;
+import com.coachbook.frontend.client.BackendException;
 import com.coachbook.frontend.master.Sport;
 import com.coachbook.frontend.process.SportProcess;
 import java.util.List;

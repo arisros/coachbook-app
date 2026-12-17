@@ -1,8 +1,8 @@
 package com.coachbook.frontend.process;
 
-import com.coachbook.frontend.backend.BackendClient;
-import com.coachbook.frontend.backend.BackendException;
-import com.coachbook.frontend.backend.BackendPath;
+import com.coachbook.frontend.client.BackendClient;
+import com.coachbook.frontend.client.BackendException;
+import com.coachbook.frontend.client.BackendPath;
 import com.coachbook.frontend.master.Customer;
 import com.coachbook.frontend.master.Json;
 import com.coachbook.frontend.master.WeeklyHours;

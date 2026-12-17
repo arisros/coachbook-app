@@ -1,4 +1,4 @@
-package com.coachbook.frontend.backend;
+package com.coachbook.frontend.client;
 
 import com.coachbook.frontend.FrontendProperties;
 import com.coachbook.frontend.security.CoachbookPrincipal;

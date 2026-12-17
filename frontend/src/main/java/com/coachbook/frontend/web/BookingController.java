@@ -1,6 +1,6 @@
 package com.coachbook.frontend.web;
 
-import com.coachbook.frontend.backend.BackendException;
+import com.coachbook.frontend.client.BackendException;
 import com.coachbook.frontend.process.BookingProcess;
 import com.coachbook.frontend.process.PaymentProcess;
 import com.coachbook.frontend.transaction.BookingView;

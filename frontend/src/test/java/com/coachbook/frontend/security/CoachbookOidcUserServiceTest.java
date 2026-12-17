@@ -9,8 +9,8 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.coachbook.frontend.backend.BackendClient;
-import com.coachbook.frontend.backend.BackendException;
+import com.coachbook.frontend.client.BackendClient;
+import com.coachbook.frontend.client.BackendException;
 import jakarta.servlet.http.HttpSession;
 import java.time.Instant;
 import java.util.Map;

@@ -1,4 +1,4 @@
-package com.coachbook.frontend.backend;
+package com.coachbook.frontend.client;
 
 import java.util.LinkedHashMap;
 import java.util.Map;

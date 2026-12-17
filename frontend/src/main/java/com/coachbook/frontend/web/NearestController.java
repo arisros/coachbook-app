@@ -1,6 +1,6 @@
 package com.coachbook.frontend.web;
 
-import com.coachbook.frontend.backend.BackendException;
+import com.coachbook.frontend.client.BackendException;
 import com.coachbook.frontend.master.Venue;
 import com.coachbook.frontend.process.NearestProcess;
 import com.fasterxml.jackson.core.JsonProcessingException;

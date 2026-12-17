@@ -1,7 +1,7 @@
 package com.coachbook.frontend.process;
 
-import com.coachbook.frontend.backend.BackendClient;
-import com.coachbook.frontend.backend.BackendException;
+import com.coachbook.frontend.client.BackendClient;
+import com.coachbook.frontend.client.BackendException;
 import com.coachbook.frontend.master.Coach;
 import com.coachbook.frontend.master.Json;
 import com.coachbook.frontend.master.SportTag;

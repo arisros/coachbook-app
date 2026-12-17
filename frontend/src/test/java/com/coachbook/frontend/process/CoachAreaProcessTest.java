@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 
-import com.coachbook.frontend.backend.BackendClient;
+import com.coachbook.frontend.client.BackendClient;
 import com.coachbook.frontend.transaction.AgendaItem;
 import com.coachbook.frontend.transaction.BookingView;
 import com.coachbook.frontend.transaction.DayCell;

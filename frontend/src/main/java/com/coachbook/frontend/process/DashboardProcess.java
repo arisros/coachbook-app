@@ -1,6 +1,6 @@
 package com.coachbook.frontend.process;
 
-import com.coachbook.frontend.backend.BackendClient;
+import com.coachbook.frontend.client.BackendClient;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.util.List;
 import org.springframework.stereotype.Component;
