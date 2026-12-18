@@ -61,7 +61,7 @@ public class VenueController extends AdminSupport {
         } catch (BackendException e) {
             return form(model, form, e.getMessage());
         }
-        flash.addFlashAttribute("notice", "Lapangan " + form.venueName() + " berhasil disimpan");
+        flash.addFlashAttribute("notice", "Venue " + form.venueName() + " berhasil disimpan");
         return "redirect:/admin/venue";
     }
 
@@ -69,7 +69,7 @@ public class VenueController extends AdminSupport {
     public String delete(@PathVariable Long venueId, RedirectAttributes flash) {
         try {
             venueProcess.delete(venueId);
-            flash.addFlashAttribute("notice", "Lapangan berhasil dihapus");
+            flash.addFlashAttribute("notice", "Venue berhasil dihapus");
         } catch (BackendException e) {
             flash.addFlashAttribute("error", e.getMessage());
         }

@@ -114,7 +114,7 @@ tr.inactive td { color: var(--muted); }
 .icon-pick input { position: absolute; opacity: 0; }
 .icon-pick label:has(input:checked) { background: var(--accent); box-shadow: 3px 3px 0 var(--ink); }
 .icon-pick label:has(input:focus-visible) { outline: 3px solid var(--ink); outline-offset: 3px; }
-.days .field { margin-bottom: .6rem; }
+.weekly-hours .field { grid-template-columns: 6rem 1fr; align-items: center; margin-bottom: .6rem; }
 textarea.input { resize: vertical; }
 @media (max-width: 1100px) { .cols, .row-3 { grid-template-columns: 1fr; } }
 

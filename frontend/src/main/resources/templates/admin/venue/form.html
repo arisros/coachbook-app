@@ -1,19 +1,19 @@
 <!DOCTYPE html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Admin CoachBook: form lapangan')}"></head>
+<head th:replace="~{fragments/layout :: head('Admin CoachBook: form venue')}"></head>
 <body data-sport="soccer">
   <th:block th:replace="~{fragments/icons :: icons}"></th:block>
   <div class="shell">
     <aside th:replace="~{fragments/layout :: sidebar(${menu}, ${page})}"></aside>
     <div class="main">
-      <header class="band on-dark"><div class="row"><div><h1 class="display" th:text="${venue.venueId == null} ? 'Tambah lapangan' : 'Edit lapangan'">Edit lapangan</h1><p th:text="${venue.venueName}">Arena Kemang</p></div></div></header>
+      <header class="band on-dark"><div class="row"><div><h1 class="display" th:text="${venue.venueId == null} ? 'Tambah venue' : 'Edit venue'">Edit venue</h1><p th:text="${venue.venueName}">Arena Kemang</p></div></div></header>
       <form class="content" th:action="@{/admin/venue/simpan}" method="post">
         <th:block th:replace="~{fragments/admin :: messages}"></th:block>
         <input type="hidden" name="venueId" th:value="${venue.venueId}">
         <div class="cols">
           <div>
             <section class="card card-pad" style="margin-bottom:1.2rem">
-              <h2 class="display">Data lapangan</h2>
+              <h2 class="display">Data venue</h2>
               <div class="field"><label for="venueName">Nama</label><input id="venueName" name="venueName" class="input" required maxlength="100" th:value="${venue.venueName}"></div>
               <div class="field"><label for="address">Alamat</label><input id="address" name="address" class="input" required th:value="${venue.address}"></div>
               <div class="row-2">
@@ -38,17 +38,17 @@
               <span id="placeStatus" class="hint" aria-live="polite">Pilih hasil, lalu geser pin jika kurang pas.</span>
               <ul id="placeResults" class="place-results" hidden></ul>
             </div>
-            <div id="venuePicker" class="venue-map venue-picker" th:attr="aria-label='Peta titik lapangan'">Memuat peta</div>
+            <div id="venuePicker" class="venue-map venue-picker" th:attr="aria-label='Peta titik venue'">Memuat peta</div>
             <p class="muted" style="margin:.5rem 0 1rem;font-size:.85rem">Klik peta atau geser pin untuk memindah titik.</p>
             <div class="field"><label for="gmapsUrl">Link Google Maps</label><input id="gmapsUrl" name="gmapsUrl" class="input" th:value="${venue.gmapsUrl}"><span class="hint">Opsional. Pakai alamat lengkap dari address bar browser, bukan link pendek. Mengganti link akan mengganti titik.</span></div>
             <div class="row-2">
               <div class="field"><label for="latitude">Latitude</label><input id="latitude" name="latitude" class="input" type="number" step="any" min="-90" max="90" th:value="${venue.latitude}"></div>
               <div class="field"><label for="longitude">Longitude</label><input id="longitude" name="longitude" class="input" type="number" step="any" min="-180" max="180" th:value="${venue.longitude}"></div>
             </div>
-            <p class="muted" style="margin:0;font-size:.85rem">Lapangan tanpa koordinat tidak muncul di pencarian coach terdekat.</p>
+            <p class="muted" style="margin:0;font-size:.85rem">Venue tanpa koordinat tidak muncul di pencarian coach terdekat.</p>
           </section>
         </div>
-        <div class="form-foot"><a class="btn btn-secondary" th:href="@{/admin/venue}">Batal</a><button class="btn btn-primary" type="submit">Simpan lapangan</button></div>
+        <div class="form-foot"><a class="btn btn-secondary" th:href="@{/admin/venue}">Batal</a><button class="btn btn-primary" type="submit">Simpan venue</button></div>
       </form>
     </div>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">

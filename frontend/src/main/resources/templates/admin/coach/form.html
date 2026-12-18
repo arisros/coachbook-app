@@ -23,9 +23,9 @@
             <div class="field"><label for="bio">Bio</label><textarea id="bio" name="bio" class="input" rows="3" th:text="${coach.bio}"></textarea></div>
             <label class="toggle"><input type="checkbox" name="active" value="true" th:checked="${coach.active}"> Aktif menerima booking</label>
           </section>
-          <section class="card card-pad days">
+          <section class="card card-pad weekly-hours">
             <h2 class="display">Jadwal ketersediaan mingguan</h2>
-            <p class="muted" style="margin:-.4rem 0 1rem">Jam di sini menjadi slot yang bisa dipilih pelanggan, dipotong jam buka lapangan dan booking yang sudah ada. Tulis seperti <b>06:00-11:00, 15:00-18:00</b>; kosongkan jika libur.</p>
+            <p class="muted" style="margin:-.4rem 0 1rem">Jam di sini menjadi slot yang bisa dipilih pelanggan, dipotong jam buka venue dan booking yang sudah ada. Tulis seperti <b>06:00-11:00, 15:00-18:00</b>; kosongkan jika libur.</p>
             <div class="field" th:each="day, row : ${days}">
               <label th:for="${'hours' + row.index}" th:text="${day}">Senin</label>
               <input th:id="${'hours' + row.index}" name="hours" class="input" placeholder="libur" th:value="${hours[row.index]}">

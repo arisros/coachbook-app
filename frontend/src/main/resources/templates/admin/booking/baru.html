@@ -24,7 +24,7 @@
           <input type="hidden" name="packageId" th:value="${packageId}">
           <input type="hidden" name="packageLabel" th:value="${packageLabel}">
           <input type="hidden" name="date" th:value="${date}">
-          <p class="muted" th:if="${slots.isEmpty()}">Tidak ada jam yang bisa dipilih di hari ini: coach atau lapangan tidak bekerja. Coba hari lain.</p>
+          <p class="muted" th:if="${slots.isEmpty()}">Tidak ada jam yang bisa dipilih di hari ini: coach atau venue tidak bekerja. Coba hari lain.</p>
           <fieldset class="slots" th:unless="${slots.isEmpty()}">
             <legend>Jam mulai (jam yang terisi tidak bisa dipilih)</legend>
             <label th:each="slot : ${slots}"><input type="radio" name="startTime" th:value="${slot.startTime}" th:disabled="${!slot.available}"><span th:text="${slot.startTime} + ' - ' + ${slot.endTime}">07:00 - 08:30</span><small th:text="${slot.available} ? 'kosong' : ${slot.reason}">kosong</small></label>

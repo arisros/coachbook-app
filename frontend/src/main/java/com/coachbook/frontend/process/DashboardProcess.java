@@ -28,7 +28,7 @@ public class DashboardProcess {
                 backend.get("/payment/getAll?status=REFUND_DUE").path("payment").size();
         return List.of(
                 new Counter("Olahraga", size("/sport/getAll", "sport"), "master"),
-                new Counter("Lapangan", size("/venue/getAll", "venue"), "master"),
+                new Counter("Venue", size("/venue/getAll", "venue"), "master"),
                 new Counter("Coach", size("/coach/getAll", "coach"), "master"),
                 new Counter("Pelanggan", size("/customer/getAll", "customer"), "master"),
                 new Counter("Paket latihan", size("/package/getAll", "trainingPackage"), "transaksi"),

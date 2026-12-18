@@ -10,7 +10,7 @@
       <div class="content">
         <th:block th:replace="~{fragments/admin :: messages}"></th:block>
         <table class="table">
-          <thead><tr><th>Paket</th><th>Lapangan</th><th>Durasi</th><th>Peserta</th><th>Harga</th><th>Status</th></tr></thead>
+          <thead><tr><th>Paket</th><th>Venue</th><th>Durasi</th><th>Peserta</th><th>Harga</th><th>Status</th></tr></thead>
           <tbody>
             <tr th:each="p : ${rows}" th:classappend="${!p.isActive()} ? 'inactive'">
               <td><span class="sticker" th:classappend="${p.sport.icon}"><svg class="icon"><use th:href="'#i-' + ${p.sport.icon}"/></svg><span th:text="${p.sport.sportName}">Surfing</span></span><small th:text="${p.packageName}">Surfing pemula</small></td>

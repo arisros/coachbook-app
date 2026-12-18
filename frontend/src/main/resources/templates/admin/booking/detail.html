@@ -16,7 +16,7 @@
               <dt>Pelanggan</dt><dd th:text="${booking.customer.customerName} + ' (' + ${booking.customer.customerNumber} + ')'">Raka</dd>
               <dt>Paket</dt><dd th:text="${booking.trainingPackage.packageName}">Surfing pemula</dd>
               <dt>Coach</dt><dd th:text="${booking.coach.coachName}">Coach Made</dd>
-              <dt>Lapangan</dt><dd th:text="${booking.venue.venueName}">Pantai Batu Bolong</dd>
+              <dt>Venue</dt><dd th:text="${booking.venue.venueName}">Pantai Batu Bolong</dd>
               <dt>Tanggal</dt><dd th:text="${booking.bookingDate}">2027-01-10</dd>
               <dt>Jam</dt><dd th:text="${booking.startTime} + ' sampai ' + ${booking.endTime} + ' (' + ${booking.durationMinutes} + ' menit)'">07:00 sampai 08:30</dd>
               <dt>Total</dt><dd class="price" th:text="'Rp' + ${#numbers.formatInteger(booking.totalPrice, 1, 'POINT')}">Rp350.000</dd>

@@ -7,7 +7,7 @@
     <aside th:replace="~{fragments/layout :: sidebar(${menu}, ${page})}"></aside>
     <div class="main">
       <header class="band on-dark">
-        <div class="row"><div><h1 class="display">Paket latihan</h1><p>Transaksi 1: coach, olahraga, dan lapangan dalam satu paket.</p></div><a class="btn btn-primary" th:href="@{/admin/paket/baru}">Tambah paket</a></div>
+        <div class="row"><div><h1 class="display">Paket latihan</h1><p>Transaksi 1: coach, olahraga, dan venue dalam satu paket.</p></div><a class="btn btn-primary" th:href="@{/admin/paket/baru}">Tambah paket</a></div>
         <div class="modes" role="group" aria-label="Saring olahraga" style="margin-top:.9rem">
           <a th:href="@{/admin/paket}" th:attr="aria-current=${#strings.isEmpty(sport)} ? 'true'">Semua</a>
           <a th:each="key : ${ {'surf','skate','soccer','swim'} }" th:href="@{/admin/paket(sport=${key})}" th:attr="aria-current=${key == sport} ? 'true'"><svg class="icon"><use th:href="'#i-' + ${key}"/></svg><span th:text="${key}">surf</span></a>
@@ -21,7 +21,7 @@
           <button class="btn btn-secondary" type="submit">Cari</button>
         </form>
         <table class="table">
-          <thead><tr><th>Nomor</th><th>Paket</th><th>Coach dan lapangan</th><th>Durasi</th><th>Harga</th><th>Status</th><th>Aksi</th></tr></thead>
+          <thead><tr><th>Nomor</th><th>Paket</th><th>Coach dan venue</th><th>Durasi</th><th>Harga</th><th>Status</th><th>Aksi</th></tr></thead>
           <tbody>
             <tr th:each="p : ${rows}" th:classappend="${!p.isActive()} ? 'inactive'">
               <td th:text="${p.packageNumber}">PKT-20261201-0001</td>

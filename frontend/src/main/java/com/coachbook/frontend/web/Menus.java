@@ -18,7 +18,7 @@ public final class Menus {
                         "Master",
                         List.of(
                                 new Item("sport", "Olahraga", "i-ball", "/admin/sport", true),
-                                new Item("venue", "Lapangan", "i-court", "/admin/venue", true),
+                                new Item("venue", "Venue", "i-court", "/admin/venue", true),
                                 new Item("coach", "Coach", "i-whistle", "/admin/coach", true),
                                 new Item("customer", "Pelanggan", "i-user", "/admin/customer", true))),
                 new Group(

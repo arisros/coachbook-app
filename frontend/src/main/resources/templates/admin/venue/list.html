@@ -1,16 +1,16 @@
 <!DOCTYPE html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Admin CoachBook: lapangan')}"></head>
+<head th:replace="~{fragments/layout :: head('Admin CoachBook: venue')}"></head>
 <body data-sport="soccer">
   <th:block th:replace="~{fragments/icons :: icons}"></th:block>
   <div class="shell">
     <aside th:replace="~{fragments/layout :: sidebar(${menu}, ${page})}"></aside>
     <div class="main">
-      <header class="band on-dark"><div class="row"><div><h1 class="display">Lapangan</h1><p>Tempat latihan, jumlah lapangan, jam buka, dan titik peta.</p></div><a class="btn btn-primary" th:href="@{/admin/venue/baru}">Tambah lapangan</a></div></header>
+      <header class="band on-dark"><div class="row"><div><h1 class="display">Venue</h1><p>Tempat latihan, jumlah lapangan, jam buka, dan titik peta.</p></div><a class="btn btn-primary" th:href="@{/admin/venue/baru}">Tambah venue</a></div></header>
       <div class="content">
         <th:block th:replace="~{fragments/admin :: messages}"></th:block>
         <form class="toolbar" th:action="@{/admin/venue}" method="get">
-          <div class="field"><label for="q">Cari</label><input id="q" name="q" class="input" placeholder="Nama lapangan" th:value="${q}"></div>
+          <div class="field"><label for="q">Cari</label><input id="q" name="q" class="input" placeholder="Nama venue" th:value="${q}"></div>
           <div class="field"><label for="city">Kota</label>
             <select id="city" name="city" class="input">
               <option value="">Semua kota</option>
@@ -19,7 +19,7 @@
           <button class="btn btn-secondary" type="submit">Cari</button>
         </form>
         <table class="table">
-          <thead><tr><th>Nama</th><th>Kota</th><th>Lapangan</th><th>Jam buka</th><th>Titik peta</th><th>Olahraga</th><th>Aksi</th></tr></thead>
+          <thead><tr><th>Nama</th><th>Kota</th><th>Jumlah lapangan</th><th>Jam buka</th><th>Titik peta</th><th>Olahraga</th><th>Aksi</th></tr></thead>
           <tbody>
             <tr th:each="row : ${rows}">
               <td><span th:text="${row.venue.venueName}">Arena Kemang</span><small th:text="${row.venue.address}">Jl. Kemang Raya 10</small></td>
@@ -34,7 +34,7 @@
                 <button class="btn btn-danger-fill" type="button" th:attr="data-delete-url=@{/admin/venue/{id}/hapus(id=${row.venue.venueId})},data-delete-name=${row.venue.venueName}">Hapus</button>
               </div></td>
             </tr>
-            <tr th:if="${rows.isEmpty()}"><td colspan="7" class="muted">Belum ada lapangan yang cocok.</td></tr>
+            <tr th:if="${rows.isEmpty()}"><td colspan="7" class="muted">Belum ada venue yang cocok.</td></tr>
           </tbody>
         </table>
       </div>

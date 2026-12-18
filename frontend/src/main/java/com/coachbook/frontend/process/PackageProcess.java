@@ -55,7 +55,7 @@ public class PackageProcess {
     public void save(PackageForm form) {
         requirePicked(form.coachId(), "coach");
         requirePicked(form.sportId(), "olahraga");
-        requirePicked(form.venueId(), "lapangan");
+        requirePicked(form.venueId(), "venue");
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("coach", Map.of("coachId", form.coachId()));
         body.put("sport", Map.of("sportId", form.sportId()));
