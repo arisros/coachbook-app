@@ -133,6 +133,71 @@
   const bubble = `<path d="M-90 -70H90V40H-10L-50 78V40H-90Z" fill="${PAPER}" ${OUTLINE}/>
     <text x="0" y="22" text-anchor="middle" font-family="Archivo" font-weight="900" font-stretch="125%" font-size="96" fill="${INK}">?</text>`;
 
+  const BODY_FONT = 'font-family="Bricolage Grotesque, sans-serif"';
+  const TITLE_FONT = 'font-family="Archivo, sans-serif" font-weight="900" font-stretch="125%"';
+
+  const service = (x, y, w, h, fill, ink, title, lines) => `<g class="lift">
+      <rect x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="4" fill="${fill}" ${OUTLINE}/>
+      <text x="${x}" y="${y - h / 2 + 30}" text-anchor="middle" ${TITLE_FONT} font-size="19" fill="${ink}">${title}</text>
+      ${lines.map((line, i) => `<text x="${x}" y="${y - h / 2 + 54 + i * 19}" text-anchor="middle" ${BODY_FONT} font-size="15" fill="${ink}">${line}</text>`).join("")}
+    </g>`;
+
+  const cylinder = (x, y, w, h, fill, title, lines) => `<g class="lift">
+      <path d="M${x - w / 2} ${y - h / 2 + 12}V${y + h / 2 - 12}A${w / 2} 12 0 0 0 ${x + w / 2} ${y + h / 2 - 12}V${y - h / 2 + 12}Z" fill="${fill}" ${OUTLINE}/>
+      <ellipse cx="${x}" cy="${y - h / 2 + 12}" rx="${w / 2}" ry="12" fill="${fill}" ${OUTLINE}/>
+      <text x="${x}" y="${y + 8}" text-anchor="middle" ${TITLE_FONT} font-size="19" fill="${INK}">${title}</text>
+      ${lines.map((line, i) => `<text x="${x}" y="${y + 30 + i * 19}" text-anchor="middle" ${BODY_FONT} font-size="15" fill="${INK}">${line}</text>`).join("")}
+    </g>`;
+
+  const cloud = (x, y, fill, title, sub) => `<g transform="translate(${x} ${y})"><g class="lift">
+      <path d="M-70 34H70C92 34 99 2 80 -7C84 -36 53 -48 36 -34C26 -58 -17 -60 -26 -31C-53 -41 -75 -19 -65 2C-89 7 -87 34 -70 34Z" fill="${fill}" ${OUTLINE}/>
+      <text x="0" y="12" text-anchor="middle" ${TITLE_FONT} font-size="13" fill="${INK}">${title}</text></g>
+      <text x="0" y="60" text-anchor="middle" ${BODY_FONT} font-size="15" fill="currentColor">${sub}</text>
+    </g>`;
+
+  const pill = (x, y, text) => {
+    const w = text.length * 8.4 + 22;
+    return `<g><rect x="${x - w / 2}" y="${y - 14}" width="${w}" height="28" rx="14" fill="${PAPER}" stroke="${INK}" stroke-width="2"/>
+      <text x="${x}" y="${y + 5}" text-anchor="middle" ${BODY_FONT} font-weight="700" font-size="14" fill="${INK}">${text}</text></g>`;
+  };
+
+  const system = () => {
+    const arrow = `art-arrow-${uid++}`;
+    const wire = (points, dashed = false) => `<polyline points="${points}" fill="none" stroke="${INK}" stroke-width="3" stroke-linejoin="round"${dashed ? ' stroke-dasharray="9 7"' : ""} marker-end="url(#${arrow})"/>`;
+    return scene("0 96 1190 534",`<defs><marker id="${arrow}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="${INK}"/></marker></defs>
+      <rect x="590" y="122" width="580" height="500" rx="6" fill="rgba(30,30,36,.05)" stroke="${INK}" stroke-width="2.5" stroke-dasharray="10 8"/>
+      <rect x="606" y="106" width="420" height="32" fill="${INK}"/>
+      <text x="620" y="128" ${TITLE_FONT} font-size="15" fill="${PAPER}">K3D DI HOMELAB</text>
+      <text x="800" y="128" ${BODY_FONT} font-size="15" fill="${PAPER}">ArgoCD sync, secret dari Vault</text>
+      ${dots(100, 360, 110, SKATE)}
+      ${wire("196,360 230,360")}
+      ${wire("428,372 444,372")}
+      ${wire("562,380 604,380")}
+      ${wire("506,322 506,205 884,205")}
+      ${wire("792,380 884,380")}
+      ${wire("945,322 945,260")}
+      ${wire("1015,260 1015,322", true)}
+      ${wire("980,438 980,496")}
+      ${wire("700,438 700,560 418,560")}
+      ${at(100, 352, 0, .58, laptop(adminTable))}
+      <text x="100" y="448" text-anchor="middle" ${TITLE_FONT} font-size="19" fill="${INK}">BROWSER</text>
+      <text x="100" y="470" text-anchor="middle" ${BODY_FONT} font-size="15" fill="${INK}">admin, coach, pelanggan</text>
+      ${cloud(332, 352, PAPER, "CLOUDFLARE", "DNS + proxy")}
+      ${service(506, 380, 112, 84, CONCRETE, INK, "CADDY", ["VPS lalu", "WireGuard"])}
+      ${service(700, 380, 180, 112, SKATE, INK, "FRONTEND", ["Spring Boot", "Thymeleaf, sesi"])}
+      ${service(980, 380, 180, 112, INK, PAPER, "BACKEND", ["REST API", "JWT, aturan bisnis"])}
+      ${service(980, 205, 180, 104, SWIM, INK, "MOCKPAY", ["gateway tiruan", "halaman bayar"])}
+      ${cylinder(980, 550, 170, 96, SOCCER, "MYSQL 8", ["schema coachbook"])}
+      ${service(330, 560, 170, 84, "#ffffff", INK, "GOOGLE", ["OAuth 2.0"])}
+      ${pill(213, 328, "HTTPS")}
+      ${pill(690, 205, "coachbook-pay: bayar")}
+      ${pill(838, 350, "REST + JWT")}
+      ${pill(880, 291, "tagihan")}
+      ${pill(1090, 291, "webhook HMAC")}
+      ${pill(1066, 467, "JPA + Flyway")}
+      ${pill(560, 560, "login")}`);
+  };
+
   const scene = (viewBox, body) => `<svg viewBox="${viewBox}" role="img" aria-hidden="true">${body}</svg>`;
 
   const ART = {
@@ -166,6 +231,7 @@
       ${at(186, 196, -6, 1.12, ticketScreen("TERKONFIRMASI"))}
       ${at(340, 128, 12, .9, card)}
       ${at(330, 330, -10, .9, skateboard)}`),
+    system,
     nearest: () => scene("0 0 400 280", `${at(200, 140, -2, 1.08, map)}`),
     tests: () => scene("0 0 340 340", `${dots(170, 170, 150, SOCCER)}
       ${at(160, 176, -4, 1, clipboard)}

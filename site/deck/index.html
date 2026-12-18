@@ -35,6 +35,24 @@
     .diagram .mermaid { background: var(--paper); border: 2px solid var(--ink); border-radius: 4px; padding: .8rem; text-align: center; }
     .diagram .mermaid svg { max-height: 64vh; width: auto; max-width: 100%; margin: 0 auto; }
     .diagram .in > p.small { text-align: center; }
+    .seq { display: grid; grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem); gap: 1.4rem; align-items: start; }
+    .seq .mermaid svg { max-height: 74vh; }
+    .keys { display: grid; gap: .8rem; }
+    .key { display: grid; grid-template-columns: auto 1fr; gap: .7rem; align-items: start; background: var(--paper); border: 2px solid var(--ink); border-radius: 4px; padding: .7rem .85rem; box-shadow: 4px 4px 0 var(--c, var(--ink)); }
+    .key p { margin: 0; font-size: .95rem; line-height: 1.4; }
+    .key .n { min-width: 2rem; height: 2rem; padding: 0 .45rem; border-radius: 1rem; display: grid; place-items: center; background: var(--c, var(--ink)); color: var(--ink); border: 2px solid var(--ink); font: 800 .85rem/1 "Archivo", sans-serif; white-space: nowrap; }
+    .key:not([style]) .n { color: var(--paper); }
+    .keys .table { font-size: .82rem; }
+    .keys .table td, .keys .table th { padding: .4rem .55rem; }
+    .legend { display: flex; gap: .8rem; align-items: center; margin: -.4rem 0 .9rem; font-size: .9rem; }
+    .chip { display: inline-flex; align-items: center; gap: .4rem; font-weight: 700; }
+    .chip::before { content: ""; width: 1rem; height: 1rem; background: var(--c); border: 2px solid var(--ink); border-radius: 3px; }
+    .mermaid rect.actor { filter: drop-shadow(3px 3px 0 var(--ink)); }
+    .mermaid .messageLine0, .mermaid .messageLine1 { stroke-width: 1.6px !important; }
+    .mermaid [id$="sequencenumber"] { fill: var(--skate) !important; stroke: var(--ink); }
+    .mermaid .sequenceNumber { fill: var(--ink) !important; font-weight: 800; }
+    .mermaid g.node { filter: drop-shadow(3px 3px 0 var(--ink)); }
+    .art.system svg { max-height: 70vh; display: block; margin: 0 auto; }
     .diagram.wide .in { width: 94vw; }
     .diagram.wide .mermaid svg { max-height: 72vh; }
     .diagram:has(.table) .mermaid svg { max-height: 50vh; }
@@ -73,13 +91,13 @@
 </div><div class="art" data-art="hero"></div></div></section>
 <section class="slide "><div class="in"><h2 class="display">Masalah dan solusi</h2><p class="lead">Mencari pelatih, mencocokkan jadwal, dan membayar biasanya lewat chat. Jadwal bentrok dan pembayaran tidak jelas statusnya.</p>
 <div class="three">
-<div class="card pad"><div class="art" data-art="customer"></div><b>Pelanggan</b><p>Melihat paket, mencari coach terdekat, memilih jam yang masih kosong, membayar, dan memegang tiket booking.</p></div>
-<div class="card pad"><div class="art" data-art="coach"></div><b>Coach</b><p>Melihat jadwal per hari beserta jam kosongnya, lalu menandai sesi selesai.</p></div>
+<div class="card pad"><div class="art" data-art="customer"></div><b>Customer</b><p>Melihat paket, mencari coach terdekat, memilih slot yang masih available, membayar, dan memegang tiket booking.</p></div>
+<div class="card pad"><div class="art" data-art="coach"></div><b>Coach</b><p>Melihat jadwal per hari beserta slot yang masih available, lalu menandai sesi selesai.</p></div>
 <div class="card pad"><div class="art" data-art="admin"></div><b>Admin</b><p>Mengelola master dan transaksi, memeriksa pembayaran, dan menangani pembayaran yang perlu refund.</p></div>
 </div>
 <p class="note">Satu aturan inti: <b>satu coach dan satu lapangan tidak bisa dipakai dua sesi di jam yang sama</b>, sekalipun dua orang menekan Simpan di detik yang sama.</p></div></section>
 <section class="slide "><div class="in"><h2 class="display">Syarat UAS dan cara memenuhinya</h2><table class="table"><thead><tr><th>Syarat</th><th>CoachBook</th></tr></thead><tbody>
-<tr><td>3 master, CRUD backend dan frontend</td><td>4 master: Olahraga, Lapangan, Coach (dengan jadwal mingguan), Pelanggan</td></tr>
+<tr><td>3 master, CRUD backend dan frontend</td><td>4 master: Olahraga, Lapangan, Coach (dengan jadwal mingguan), Customer</td></tr>
 <tr><td>2 transaksi, relasi <code>@ManyToOne</code>, nomor transaksi</td><td>Paket Latihan (PKT) dan Booking (BKG), ditambah Pembayaran (PAY) lewat gateway tiruan</td></tr>
 <tr><td>Backend: entity, controller, service, repository, <code>Status</code></td><td>pola yang sama di semua fitur; semua error berbentuk <code>{"status":{...}}</code></td></tr>
 <tr><td>Frontend: datalist, tabel relasi, modal hapus, notifikasi</td><td>kotak ketik dengan daftar yang mengirim id, tabel dengan relasi, dialog konfirmasi, toast</td></tr>
@@ -87,46 +105,74 @@
 <tr><td>Uji Postman</td><td>Slumber (<code>slumber.yml</code>) dan script token; 200+ test otomatis</td></tr>
 <tr><td>Git</td><td>commit kecil per fitur, daftar di slide riwayat commit</td></tr>
 </tbody></table></div></section>
-<section class="slide diagram"><div class="in"><h2 class="display">Gambaran sistem</h2><pre class="mermaid">flowchart TB
-  U[Browser: admin, coach, customer] --&gt;|HTTPS, cookie sesi| FE[frontend&lt;br/&gt;Spring Boot + Thymeleaf&lt;br/&gt;Spring Security OAuth2 login]
-  FE --&gt;|login| G[Google OAuth 2.0]
-  FE --&gt;|REST + Bearer JWT&lt;br/&gt;RestTemplate| BE[backend&lt;br/&gt;Spring Boot REST API :8090&lt;br/&gt;Spring Security resource server]
-  BE --&gt; DB[(MySQL 8&lt;br/&gt;schema coachbook&lt;br/&gt;Flyway migration)]
-  BE --&gt;|buat tagihan, cek status| MP[mockpay&lt;br/&gt;gateway pembayaran tiruan :8095]
-  MP --&gt;|webhook bertanda tangan HMAC| BE</pre><p class="small">Frontend memegang sesi browser dan login Google. Backend adalah REST API murni yang menerima JWT. mockpay adalah gateway pembayaran tiruan yang berdiri sendiri.</p></div></section>
-<section class="slide diagram"><div class="in"><h2 class="display">ERD</h2><pre class="mermaid">erDiagram
+<section class="slide diagram wide"><div class="in"><h2 class="display">Gambaran sistem</h2><div class="art system" data-art="system"></div><p class="small">Frontend memegang sesi browser dan login Google. Backend adalah REST API murni yang menerima JWT. mockpay adalah gateway pembayaran tiruan yang berdiri sendiri.</p></div></section>
+<section class="slide diagram wide"><div class="in"><h2 class="display">ERD</h2><div class="legend"><span class="chip" style="--c: var(--swim)">Master</span><span class="chip" style="--c: var(--skate)">Transaksi</span><span class="chip" style="--c: var(--soccer)">Pembayaran dan jejak</span><span class="muted">PK kunci utama, FK relasi, UK unik</span></div><pre class="mermaid" data-groups="SPORT:master VENUE:master COACH:master CUSTOMER:master COACH_AVAILABILITY:master TRAINING_PACKAGE:trx BOOKING:trx PAYMENT:pay PAYMENT_EVENT:pay NOTIFICATION_LOG:pay">erDiagram
+  direction LR
   SPORT ||--o{ TRAINING_PACKAGE : &quot;olahraga&quot;
   COACH ||--o{ TRAINING_PACKAGE : &quot;pelatih&quot;
   VENUE ||--o{ TRAINING_PACKAGE : &quot;tempat&quot;
-  COACH ||--o{ COACH_AVAILABILITY : &quot;jam kerja&quot;
+  COACH ||--o{ COACH_AVAILABILITY : &quot;working hours&quot;
   CUSTOMER ||--o{ BOOKING : &quot;pemesan&quot;
   TRAINING_PACKAGE ||--o{ BOOKING : &quot;paket&quot;
-  COACH ||--o{ BOOKING : &quot;salinan dari paket&quot;
-  VENUE ||--o{ BOOKING : &quot;salinan dari paket&quot;
+  COACH ||--o{ BOOKING : &quot;salinan&quot;
+  VENUE ||--o{ BOOKING : &quot;salinan&quot;
   BOOKING ||--o{ PAYMENT : &quot;tagihan&quot;
-  PAYMENT ||--o{ PAYMENT_EVENT : &quot;hasil dari gateway&quot;
+  PAYMENT ||--o{ PAYMENT_EVENT : &quot;webhook&quot;
   BOOKING ||--o{ NOTIFICATION_LOG : &quot;notifikasi&quot;
 
-  SPORT { bigint sport_id PK }
-  VENUE { bigint venue_id PK }
-  COACH { bigint coach_id PK }
-  CUSTOMER { bigint customer_id PK }
-  COACH_AVAILABILITY { bigint availability_id PK }
-  TRAINING_PACKAGE { bigint package_id PK }
-  BOOKING { bigint booking_id PK }
-  PAYMENT { bigint payment_id PK }
-  PAYMENT_EVENT { bigint id PK }
-  NOTIFICATION_LOG { bigint id PK }</pre></div></section>
-<section class="slide diagram"><div class="in"><h2 class="display">Login dan peran</h2><pre class="mermaid">sequenceDiagram
+  SPORT { bigint sport_id PK
+    varchar sport_name UK
+    int max_players }
+  VENUE { bigint venue_id PK
+    varchar venue_name
+    double latitude
+    int court_count }
+  COACH { bigint coach_id PK
+    varchar email UK
+    double rating }
+  CUSTOMER { bigint customer_id PK
+    varchar customer_number UK
+    varchar email UK }
+  COACH_AVAILABILITY { bigint availability_id PK
+    bigint coach_id FK
+    int day_of_week }
+  TRAINING_PACKAGE { bigint package_id PK
+    varchar package_number UK
+    bigint coach_id FK
+    bigint sport_id FK
+    bigint venue_id FK
+    decimal price }
+  BOOKING { bigint booking_id PK
+    varchar booking_number UK
+    bigint customer_id FK
+    bigint package_id FK
+    bigint coach_id FK
+    bigint venue_id FK
+    date booking_date
+    varchar status }
+  PAYMENT { bigint payment_id PK
+    varchar payment_number UK
+    bigint booking_id FK
+    varchar status
+    varchar provider_ref UK }
+  PAYMENT_EVENT { bigint id PK
+    varchar event_id UK
+    bigint payment_id FK
+    json raw_payload }
+  NOTIFICATION_LOG { bigint id PK
+    bigint booking_id FK
+    varchar event_type }</pre></div></section>
+<section class="slide diagram"><div class="in"><h2 class="display">Login dan role</h2><div class="seq"><pre class="mermaid" data-lanes="B:person F:fe G:google A:be">sequenceDiagram
+  autonumber
   participant B as Browser
   participant F as frontend
   participant G as Google
   participant A as backend
-  B-&gt;&gt;F: GET /login, pilih mode (pelanggan atau coach)
+  B-&gt;&gt;F: GET /login, pilih mode (customer atau coach)
   F-&gt;&gt;F: simpan mode di sesi
   F-&gt;&gt;G: redirect authorization code flow
   G--&gt;&gt;F: code, lalu id token (email, nama, foto)
-  F-&gt;&gt;A: POST /auth/resolve {email, nama, mode} (JWT peran SYSTEM)
+  F-&gt;&gt;A: POST /auth/resolve {email, nama, mode} (JWT role SYSTEM)
   alt email admin
     A--&gt;&gt;F: ADMIN
   else mode coach dan email ada di data coach
@@ -134,19 +180,30 @@
   else mode coach tapi email bukan coach
     A--&gt;&gt;F: 400 &quot;belum terdaftar sebagai coach&quot;
     F--&gt;&gt;B: pesan + tombol &quot;masuk sebagai pelanggan saja&quot;
-  else mode pelanggan
+  else mode customer
     A--&gt;&gt;F: CUSTOMER (+ customerId, dibuat jika baru)
   end
-  F-&gt;&gt;F: simpan peran dan id di sesi
-  F--&gt;&gt;B: cookie sesi, redirect ke halaman sesuai peran</pre><p class="small">Admin dari daftar email, coach dari data coach, pelanggan dibuat otomatis. Frontend ke backend memakai JWT HS256 berumur 5 menit.</p></div></section>
-<section class="slide diagram wide"><div class="in"><h2 class="display">Satu alur kode: admin menambah paket</h2><pre class="mermaid">sequenceDiagram
+  F-&gt;&gt;F: simpan role dan id di sesi
+  F--&gt;&gt;B: cookie sesi, redirect ke halaman sesuai role</pre><aside class="keys">
+<div class="key"><span class="n">1-2</span><p>Mode (customer atau coach) dipilih <b>sebelum</b> ke Google dan disimpan di sesi.</p></div>
+<div class="key"><span class="n">5</span><p>Frontend menanyakan "siapa orang ini" ke backend dengan JWT role SYSTEM.</p></div>
+<div class="key"><span class="n">6-10</span><p>Backend yang memutuskan role: admin dari daftar email, coach dari data coach, customer dibuat otomatis.</p></div>
+<div class="key"><span class="n">8-9</span><p>Email yang bukan coach tidak dibuang dengan error, tapi ditawari masuk sebagai customer.</p></div>
+<div class="key"><span class="n">12</span><p>Setelah itu frontend memanggil backend dengan JWT HS256 berumur 5 menit berisi role dan id.</p></div>
+</aside></div></div></section>
+<section class="slide diagram wide"><div class="in"><h2 class="display">Satu alur kode: admin menambah paket</h2><pre class="mermaid" data-lanes="B:person TC:fe PP:fe BC:fe AC:be PS:be RP:be DB:db">sequenceDiagram
+  autonumber
   participant B as Browser (admin)
-  participant TC as frontend PackageController
+  box rgba(255,107,26,.12) frontend
+  participant TC as PackageController
   participant PP as PackageProcess
   participant BC as BackendClient
-  participant AC as backend TrainingPackageController
+  end
+  box rgba(30,30,36,.08) backend
+  participant AC as TrainingPackageController
   participant PS as TrainingPackageService
   participant RP as Repositories
+  end
   participant DB as MySQL
   B-&gt;&gt;TC: GET /admin/paket/baru
   TC-&gt;&gt;PP: coaches(), sports(), venues()
@@ -155,8 +212,8 @@
   B-&gt;&gt;TC: POST /admin/paket/simpan (form)
   TC-&gt;&gt;PP: save(form), id coach, olahraga, lapangan wajib terpilih
   PP-&gt;&gt;BC: POST /package/add (JSON bersarang)
-  BC-&gt;&gt;AC: + Authorization: Bearer JWT (peran ADMIN)
-  Note over AC: Spring Security: tanda tangan sah, belum kedaluwarsa, peran ADMIN
+  BC-&gt;&gt;AC: + Authorization: Bearer JWT (role ADMIN)
+  Note over AC: Spring Security: signature sah, belum kedaluwarsa, role ADMIN
   AC-&gt;&gt;PS: savePackage(package)
   PS-&gt;&gt;RP: findById coach, sport, venue
   RP-&gt;&gt;DB: SELECT
@@ -165,9 +222,10 @@
   RP-&gt;&gt;DB: INSERT training_package
   AC--&gt;&gt;BC: 200 Status Success (atau 400 dengan pesan)
   TC--&gt;&gt;B: redirect /admin/paket + notifikasi (jika 400: form dibuka lagi dengan isian dan pesannya)</pre></div></section>
-<section class="slide diagram"><div class="in"><h2 class="display">Booking tanpa bentrok</h2><pre class="mermaid">sequenceDiagram
-  participant X as Pelanggan X
-  participant Y as Pelanggan Y
+<section class="slide diagram"><div class="in"><h2 class="display">Booking tanpa bentrok</h2><div class="seq"><pre class="mermaid" data-lanes="X:person Y:person A:be DB:db">sequenceDiagram
+  autonumber
+  participant X as Customer X
+  participant Y as Customer Y
   participant A as backend BookingService
   participant DB as MySQL
   par bersamaan
@@ -175,21 +233,34 @@
   and
     Y-&gt;&gt;A: POST /booking/add 07.00
   end
-  A-&gt;&gt;DB: BEGIN lalu SELECT coach FOR UPDATE (X)
-  Note over A,DB: Y menunggu kunci baris coach yang sama
-  A-&gt;&gt;DB: cek bentrok coach dan kapasitas venue: aman
+  rect rgba(255,107,26,.14)
+  A-&gt;&gt;DB: BEGIN, SELECT coach FOR UPDATE (X)
+  Note over A,DB: Y menunggu row lock coach yang sama
+  A-&gt;&gt;DB: cek bentrok dan kapasitas venue: aman
   A-&gt;&gt;DB: INSERT booking X dan payment, COMMIT
-  A--&gt;&gt;X: 200, booking PENDING_PAYMENT
-  A-&gt;&gt;DB: BEGIN lalu SELECT coach FOR UPDATE (Y)
-  A-&gt;&gt;DB: cek bentrok: ada booking X 07.00 sampai 08.30
+  A--&gt;&gt;X: 200, PENDING_PAYMENT
+  end
+  rect rgba(122,160,255,.18)
+  A-&gt;&gt;DB: BEGIN, SELECT coach FOR UPDATE (Y)
+  A-&gt;&gt;DB: cek bentrok: ada booking X 07.00-08.30
   A-&gt;&gt;DB: ROLLBACK
-  A--&gt;&gt;Y: 400 &quot;Coach Made already has a booking on 2027-01-10 07:00-08:30&quot;</pre><table class="table small"><thead><tr><th>Percobaan: 8 permintaan serentak untuk slot yang sama</th><th>Hasil</th></tr></thead><tbody>
-<tr><td>kunci baris + <code>READ COMMITTED</code> (dipakai)</td><td>1 berhasil, 7 ditolak</td></tr>
-<tr><td>kunci baris + <code>REPEATABLE READ</code> (bawaan MySQL)</td><td>8 berhasil (salah)</td></tr>
-<tr><td>tanpa kunci + <code>READ COMMITTED</code></td><td>8 berhasil (salah)</td></tr></tbody></table></div></section>
+  A--&gt;&gt;Y: 400 "Coach Made already has a booking ..."
+  end</pre><aside class="keys">
+<div class="key" style="--c: var(--skate)"><span class="n">3</span><p>Transaksi X mengunci baris coach. Y harus menunggu, tidak bisa menyalip.</p></div>
+<div class="key" style="--c: var(--swim)"><span class="n">7-8</span><p>Y baru membaca setelah X commit, jadi booking X sudah kelihatan dan Y ditolak.</p></div>
+<table class="table small"><thead><tr><th>8 permintaan serentak</th><th>Hasil</th></tr></thead><tbody>
+<tr><td>kunci + <code>READ COMMITTED</code> (dipakai)</td><td><b>1 berhasil, 7 ditolak</b></td></tr>
+<tr><td>kunci + <code>REPEATABLE READ</code></td><td>8 berhasil (salah)</td></tr>
+<tr><td>tanpa kunci + <code>READ COMMITTED</code></td><td>8 berhasil (salah)</td></tr></tbody></table>
+</aside></div></div></section>
 <section class="slide diagram wide"><div class="in"><h2 class="display">Pembayaran: webhook dan satu handler</h2><pre class="mermaid">flowchart LR
-  A[mockpay: Bayar atau Gagalkan] --&gt; C[POST /payment/webhook]
-  C --&gt; S{tanda tangan sah&lt;br/&gt;dan umur di bawah 5 menit?}
+  classDef pay fill:#7aa0ff,stroke:#1e1e24,stroke-width:2px,color:#1e1e24
+  classDef be fill:#1e1e24,stroke:#1e1e24,color:#f4f4f1
+  classDef ok fill:#3fbf55,stroke:#1e1e24,stroke-width:2px,color:#1e1e24
+  classDef bad fill:#ff6b1a,stroke:#1e1e24,stroke-width:2px,color:#1e1e24
+  classDef ask fill:#f4f4f1,stroke:#1e1e24,stroke-width:2px
+  A[mockpay: Bayar atau Gagalkan]:::pay --&gt; C[POST /payment/webhook]:::be
+  C --&gt; S{signature sah&lt;br/&gt;dan umur di bawah 5 menit?}
   S --&gt;|tidak| R[401]
   S --&gt;|ya| F{event_id sudah diproses?}
   F --&gt;|ya| G[200, hasil yang sama&lt;br/&gt;tidak ada yang berubah]
@@ -198,76 +269,122 @@
   N --&gt;|tidak| X[REJECTED]
   N --&gt;|ya| H{type}
   H --&gt;|payment.paid| I[payment PAID, booking CONFIRMED&lt;br/&gt;catat notifikasi booking.confirmed]
-  H --&gt;|payment.failed| J[payment FAILED, booking tetap menunggu&lt;br/&gt;pelanggan bisa bayar ulang]</pre><p class="small">Gateway hanya mengirim webhook bertanda tangan HMAC. Event yang sama diproses sekali dan nominal diperiksa. Jika pemrosesan gagal, transaksi dibatalkan dan mockpay mengirim ulang webhook-nya.</p></div></section>
-<section class="slide diagram wide"><div class="in"><h2 class="display">Pembayaran dari awal sampai akhir</h2><pre class="mermaid">sequenceDiagram
-  participant C as Pelanggan
+  H --&gt;|payment.failed| J[payment FAILED, booking tetap menunggu&lt;br/&gt;customer bisa bayar ulang]
+  class S,F,N,H,J ask
+  class R,X bad
+  class G,I ok
+  class L be</pre><p class="small">Gateway hanya mengirim webhook dengan signature HMAC. Event yang sama diproses sekali dan nominal diperiksa. Jika pemrosesan gagal, transaksi dibatalkan dan mockpay mengirim ulang webhook-nya.</p></div></section>
+<section class="slide diagram wide"><div class="in"><h2 class="display">Pembayaran dari awal sampai akhir</h2><div class="seq"><pre class="mermaid" data-lanes="C:person F:fe A:be DB:db P:pay">sequenceDiagram
+  autonumber
+  participant C as Customer
   participant F as frontend
   participant A as backend
   participant DB as MySQL
   participant P as mockpay
+  rect rgba(255,107,26,.12)
   C-&gt;&gt;F: pilih paket, tanggal, jam, lalu Booking
   F-&gt;&gt;A: POST /booking/add (JWT CUSTOMER)
-  A-&gt;&gt;DB: satu transaksi: kunci coach dan venue, cek bentrok, INSERT booking PENDING_PAYMENT + payment PENDING (batas 15 menit)
-  A-&gt;&gt;P: setelah commit: POST /charges + Idempotency-Key PAY-...
+  A-&gt;&gt;DB: 1 transaksi: kunci, cek bentrok, INSERT booking + payment (15 menit)
+  A-&gt;&gt;P: setelah commit: POST /charges + Idempotency-Key
   P--&gt;&gt;A: providerRef, checkoutUrl
   A-&gt;&gt;DB: simpan providerRef dan checkoutUrl
   A--&gt;&gt;F: booking + checkoutUrl
-  F--&gt;&gt;C: halaman tagihan dengan tombol Bayar di MockPay
+  F--&gt;&gt;C: halaman tagihan, tombol Bayar di MockPay
+  end
+  rect rgba(122,160,255,.18)
   C-&gt;&gt;P: buka checkoutUrl, klik Bayar
-  P-&gt;&gt;A: POST /payment/webhook, X-Timestamp, X-Signature (HMAC)
-  A-&gt;&gt;DB: satu transaksi: kunci payment, simpan payment_event, cek nominal
+  P-&gt;&gt;A: POST /payment/webhook + X-Signature (HMAC)
+  A-&gt;&gt;DB: 1 transaksi: kunci payment, simpan event, cek nominal
   A-&gt;&gt;DB: payment PAID, booking CONFIRMED
   A--&gt;&gt;P: 200 APPLIED
-  A-&gt;&gt;DB: setelah commit: notification_log booking.confirmed
-  C-&gt;&gt;F: kembali ke tagihan: Terkonfirmasi</pre><p class="small">Booking disimpan dulu, baru tagihan diminta ke mockpay, jadi gateway yang lambat atau mati tidak pernah menahan kunci di database. Idempotency-Key membuat permintaan yang terkirim dua kali tetap menjadi satu tagihan.</p></div></section>
-<section class="slide diagram wide"><div class="in"><h2 class="display">Kalau sesuatu mati</h2><pre class="mermaid">sequenceDiagram
-  participant C as Pelanggan
+  A-&gt;&gt;DB: setelah commit: notification_log
+  C-&gt;&gt;F: kembali ke tagihan: Terkonfirmasi
+  end</pre><aside class="keys">
+<div class="key" style="--c: var(--skate)"><span class="n">3</span><p>Booking dan tagihan lahir di satu transaksi. Batas bayar 15 menit mulai berjalan.</p></div>
+<div class="key" style="--c: var(--skate)"><span class="n">4</span><p>mockpay dipanggil <b>setelah</b> commit, jadi gateway yang lambat tidak menahan kunci. Idempotency-Key membuat kiriman ganda tetap satu tagihan.</p></div>
+<div class="key" style="--c: var(--swim)"><span class="n">10</span><p>Hanya webhook dengan signature HMAC yang bisa mengonfirmasi pembayaran.</p></div>
+<div class="key" style="--c: var(--swim)"><span class="n">11-12</span><p>Payment dikunci, event disimpan, nominal dicek, baru PAID dan CONFIRMED.</p></div>
+</aside></div></div></section>
+<section class="slide diagram wide"><div class="in"><h2 class="display">Kalau sesuatu mati</h2><div class="seq"><pre class="mermaid" data-lanes="C:person F:fe A:be DB:db P:pay">sequenceDiagram
+  autonumber
+  participant C as Customer
   participant F as frontend
   participant A as backend
   participant DB as MySQL
   participant P as mockpay
-  Note over C,P: mockpay mati saat booking
+  rect rgba(122,160,255,.2)
+  Note over C,P: A. mockpay mati saat booking
   A-&gt;&gt;DB: booking dan payment sudah COMMIT
-  A--xP: POST /charges gagal, payment disimpan tanpa checkoutUrl
+  A--xP: POST /charges gagal, payment tanpa checkoutUrl
   C-&gt;&gt;F: klik Bayar
-  F-&gt;&gt;A: POST /payment/add: minta ulang dengan Idempotency-Key yang sama
-  F--&gt;&gt;C: &quot;Halaman bayar belum siap&quot;, batas 15 menit tetap berjalan
-  Note over C,P: MySQL mati saat booking
+  F-&gt;&gt;A: POST /payment/add, Idempotency-Key sama
+  F--&gt;&gt;C: "Halaman bayar belum siap"
+  end
+  rect rgba(63,191,85,.18)
+  Note over C,P: B. MySQL mati saat booking
   F-&gt;&gt;A: POST /booking/add
   A--xDB: menunggu koneksi Hikari (sampai 30 detik)
-  F--&gt;&gt;C: setelah 10 detik: &quot;The backend cannot be reached&quot;, tidak ada yang tersimpan
-  Note over C,P: MySQL mati saat webhook datang
+  F--&gt;&gt;C: setelah 10 detik: "The backend cannot be reached"
+  end
+  rect rgba(25,195,207,.18)
+  Note over C,P: C. MySQL mati saat webhook datang
   P-&gt;&gt;A: webhook
-  A--xDB: transaksi tidak bisa dimulai, bukan 2xx
-  P-&gt;&gt;A: kirim ulang setelah 2, 10, 30 detik dengan event id yang sama
+  A--xDB: transaksi gagal dimulai, bukan 2xx
+  P-&gt;&gt;A: kirim ulang setelah 2, 10, 30 detik
   C-&gt;&gt;F: setelah MySQL hidup: Cek status
   F-&gt;&gt;A: POST /payment/checkStatus
   A-&gt;&gt;P: GET /charges/{providerRef}
-  A-&gt;&gt;DB: handler yang sama: PAID dan CONFIRMED, atau REFUND_DUE jika sudah lewat 15 menit
-  Note over C,P: backend mati saat login
+  A-&gt;&gt;DB: handler yang sama: PAID atau REFUND_DUE
+  end
+  rect rgba(255,107,26,.16)
+  Note over C,P: D. backend mati saat login
   F--xA: POST /auth/resolve gagal (503)
-  F--&gt;&gt;C: &quot;CoachBook sedang tidak bisa dihubungi&quot;, bukan &quot;tidak terdaftar&quot;</pre><p class="small">Pola yang sama di setiap kasus: tidak ada data setengah jadi, mencoba lagi aman, dan uang yang sudah masuk selalu tercatat.</p></div></section>
-<section class="slide diagram wide"><div class="in"><h2 class="display">Batal, hangus, dan refund</h2><pre class="mermaid">sequenceDiagram
-  participant P as Pelanggan
+  F--&gt;&gt;C: "CoachBook sedang tidak bisa dihubungi"
+  end</pre><aside class="keys">
+<div class="key" style="--c: var(--swim)"><span class="n">A</span><p>Booking tetap tersimpan. Tagihan diminta ulang dengan Idempotency-Key yang sama, batas 15 menit tetap berjalan.</p></div>
+<div class="key" style="--c: var(--soccer)"><span class="n">B</span><p>Frontend menyerah setelah 10 detik. Tidak ada booking setengah jadi.</p></div>
+<div class="key" style="--c: var(--surf)"><span class="n">C</span><p>mockpay mengirim ulang dengan event id yang sama. Cek status menjalankan handler yang sama; jika lewat 15 menit jadi REFUND_DUE.</p></div>
+<div class="key" style="--c: var(--skate)"><span class="n">D</span><p>Pesannya "tidak bisa dihubungi", bukan "tidak terdaftar", jadi pengguna tidak salah paham.</p></div>
+<p class="small">Polanya sama: tidak ada data setengah jadi, mencoba lagi aman, uang yang masuk selalu tercatat.</p>
+</aside></div></div></section>
+<section class="slide diagram wide"><div class="in"><h2 class="display">Batal, hangus, dan refund</h2><div class="seq"><pre class="mermaid" data-lanes="P:person Ad:person A:be J:job DB:db">sequenceDiagram
+  autonumber
+  participant P as Customer
   participant Ad as Admin
   participant A as backend
   participant J as Job tiap menit
   participant DB as MySQL
-  Note over P,DB: pelanggan batal sebelum bayar
+  rect rgba(255,107,26,.14)
+  Note over P,DB: A. customer batal sebelum bayar
   P-&gt;&gt;A: PUT /booking/updateStatus CANCELLED
-  A-&gt;&gt;DB: kunci booking, payment PENDING jadi EXPIRED, booking CANCELLED
+  A-&gt;&gt;DB: kunci booking, payment EXPIRED, booking CANCELLED
   A--&gt;&gt;P: 200, slot terbuka lagi
-  Note over P,DB: pelanggan mencoba membatalkan booking yang sudah dibayar
+  end
+  rect rgba(30,30,36,.07)
+  Note over P,DB: B. customer membatalkan booking yang sudah dibayar
   P-&gt;&gt;A: PUT /booking/updateStatus CANCELLED
-  A--&gt;&gt;P: 403 &quot;Only an admin can cancel a paid booking&quot;
-  Note over P,DB: admin membatalkan booking yang sudah dibayar
+  A--&gt;&gt;P: 403 "Only an admin can cancel a paid booking"
+  end
+  rect rgba(122,160,255,.18)
+  Note over P,DB: C. admin membatalkan booking yang sudah dibayar
   Ad-&gt;&gt;A: PUT /booking/updateStatus CANCELLED + alasan
-  A-&gt;&gt;DB: payment PAID jadi REFUND_DUE, booking CANCELLED
-  A--&gt;&gt;Ad: 200, muncul di daftar Perlu refund
-  Note over J,DB: tidak dibayar 15 menit
-  J-&gt;&gt;DB: payment PENDING lewat batas jadi EXPIRED, lalu booking EXPIRED
-  Note over A,DB: hasil bayar datang setelah batal atau hangus
-  A-&gt;&gt;DB: booking tidak dihidupkan lagi, payment jadi REFUND_DUE</pre><p class="small">Uang yang sudah masuk tidak pernah hilang dari catatan: setiap pembayaran untuk booking yang batal atau hangus menjadi REFUND_DUE. Pengembalian uangnya dilakukan admin di luar aplikasi. Setiap perubahan status menulis notifikasi setelah commit.</p></div></section>
+  A-&gt;&gt;DB: payment REFUND_DUE, booking CANCELLED
+  A--&gt;&gt;Ad: 200, masuk daftar Perlu refund
+  end
+  rect rgba(63,191,85,.18)
+  Note over J,DB: D. tidak dibayar 15 menit
+  J-&gt;&gt;DB: payment EXPIRED, lalu booking EXPIRED
+  end
+  rect rgba(25,195,207,.18)
+  Note over A,DB: E. uang datang setelah batal atau hangus
+  A-&gt;&gt;DB: booking tetap mati, payment REFUND_DUE
+  end</pre><aside class="keys">
+<div class="key" style="--c: var(--skate)"><span class="n">A</span><p>Batal sebelum bayar langsung membuka slot lagi.</p></div>
+<div class="key"><span class="n">B</span><p>Booking yang sudah dibayar hanya bisa dibatalkan admin. 403 menyebut alasannya.</p></div>
+<div class="key" style="--c: var(--swim)"><span class="n">C</span><p>Admin membatalkan: uangnya masuk daftar Perlu refund, dikembalikan di luar aplikasi.</p></div>
+<div class="key" style="--c: var(--soccer)"><span class="n">D-E</span><p>Job tiap menit menghanguskan tagihan. Uang yang telat datang tidak menghidupkan booking, tapi tercatat REFUND_DUE.</p></div>
+<p class="small">Setiap perubahan status menulis notifikasi setelah commit.</p>
+</aside></div></div></section>
 <section class="slide " data-sport="surf"><div class="in split"><div><h2 class="display">Demo 1: master</h2><ol class="steps">
 <li>Masuk sebagai admin, buka <b>Venue</b>: tabel dengan koordinat dan olahraga.</li>
 <li><b>Tambah venue</b>: cari nama tempat, pilih hasilnya, lalu geser pin di peta jika kurang pas.</li>
@@ -276,7 +393,7 @@
 </ol></div><div class="art" data-art="demoMaster"></div></div></section>
 <section class="slide " data-sport="skate"><div class="in split"><div><h2 class="display">Demo 2: transaksi</h2><ol class="steps">
 <li><b>Paket latihan</b>: tambah paket dengan tiga kotak ketik (coach, olahraga, venue). Durasi 50 menit ditolak.</li>
-<li><b>Booking</b> sebagai pelanggan: pilih paket, tanggal, jam. Jam terisi tidak bisa dipilih.</li>
+<li><b>Booking</b> sebagai customer: pilih paket, tanggal, jam. Jam terisi tidak bisa dipilih.</li>
 <li><b>Bayar di MockPay</b>: booking menjadi Terkonfirmasi, tiket muncul di Booking saya.</li>
 <li>Admin: <b>Pembayaran</b> memperlihatkan event webhook beserta isi aslinya.</li>
 <li>Coach: <b>Jadwal saya</b>, tandai sesi selesai.</li>
@@ -286,21 +403,21 @@
 <pre class="code span">GET /coach/nearest?venueId=4&amp;sportId=3&amp;limit=8
 { "venue": {...}, "nearest": [ { "coach": {...}, "trainingPackage": {...}, "distanceKm": 4.92 } ] }</pre></div></section>
 <section class="slide "><div class="in split"><h2 class="display span">Bukti pengujian</h2><table class="table"><thead><tr><th>Jenis</th><th>Isi</th><th>Jumlah</th></tr></thead><tbody>
-<tr><td>Unit dan controller</td><td>aturan bisnis, keamanan per peran, parser peta, handler pembayaran</td><td>sekitar 150</td></tr>
+<tr><td>Unit dan controller</td><td>aturan bisnis, keamanan per role, parser peta, handler pembayaran</td><td>sekitar 150</td></tr>
 <tr><td>Integrasi dengan MySQL sungguhan (Testcontainers)</td><td>migrasi, seed, balapan 8 permintaan, alur webhook sampai booking terkonfirmasi, webhook tidak lengkap, kedaluwarsa</td><td>sekitar 30</td></tr>
-<tr><td>Frontend (MockMvc)</td><td>halaman, peran, form, pesan kesalahan, login kembali ke halaman asal</td><td>110</td></tr>
-<tr><td>mockpay</td><td>tanda tangan sama dengan openssl, idempotensi tagihan</td><td>15</td></tr>
+<tr><td>Frontend (MockMvc)</td><td>halaman, role, form, pesan kesalahan, login kembali ke halaman asal</td><td>110</td></tr>
+<tr><td>mockpay</td><td>signature sama dengan openssl, idempotensi tagihan</td><td>15</td></tr>
 </tbody></table>
 <div class="art" data-art="tests"></div>
 <pre class="code span">mvn verify                                  # semua modul
 slumber request booking_add -p customer      # uji endpoint seperti Postman
-scripts/webhook.sh mp_xxx paid 350000        # webhook bertanda tangan, event ganda, secret salah, timestamp lama</pre></div></section>
+scripts/webhook.sh mp_xxx paid 350000        # webhook dengan signature, event ganda, secret salah, timestamp lama</pre></div></section>
 <section class="slide "><div class="in split"><h2 class="display span">Keamanan yang bisa dijelaskan</h2><table class="table"><thead><tr><th>Ancaman</th><th>Penangkal</th></tr></thead><tbody>
-<tr><td>Memalsukan identitas ke backend</td><td>JWT HS256 dengan secret 32 byte, umur 5 menit, peran dan id di dalam token</td></tr>
-<tr><td>Pelanggan membuka data orang lain</td><td>pemeriksaan kepemilikan di service, bukan hanya di URL; 403 menyebut alasannya</td></tr>
+<tr><td>Memalsukan identitas ke backend</td><td>JWT HS256 dengan secret 32 byte, umur 5 menit, role dan id di dalam token</td></tr>
+<tr><td>Customer membuka data orang lain</td><td>pemeriksaan kepemilikan di service, bukan hanya di URL; 403 menyebut alasannya</td></tr>
 <tr><td>Webhook palsu atau diputar ulang</td><td>HMAC-SHA256 atas timestamp dan isi, umur maksimal 5 menit</td></tr>
-<tr><td>Event pembayaran diproses dua kali</td><td><code>event_id</code> UNIQUE dan kunci baris</td></tr>
-<tr><td>Dua booking di slot yang sama</td><td>kunci baris coach dan lapangan, isolasi <code>READ COMMITTED</code></td></tr>
+<tr><td>Event pembayaran diproses dua kali</td><td><code>event_id</code> UNIQUE dan row lock</td></tr>
+<tr><td>Dua booking di slot yang sama</td><td>row lock coach dan lapangan, isolasi <code>READ COMMITTED</code></td></tr>
 <tr><td>Kebocoran secret</td><td>Vault, tidak pernah di Git; <code>.env</code> di-gitignore</td></tr>
 </tbody></table><div class="art" data-art="security"></div></div></section>
 <section class="slide diagram"><div class="in"><h2 class="display">Dari commit sampai online</h2><pre class="mermaid">flowchart LR
@@ -308,7 +425,11 @@ scripts/webhook.sh mp_xxx paid 350000        # webhook bertanda tangan, event ga
   B --&gt; C[push ghcr.io/arisros/coachbook-*:sha]
   C --&gt; D[update tag di homelab-platform&lt;br/&gt;apps/coachbook/overlays/production]
   D --&gt; E[ArgoCD sync ke k3d]
-  E --&gt; F[coachbook-app.arisjirat.com]</pre><p class="small">Image diberi tag commit, tidak pernah <code>latest</code>. ArgoCD menyinkronkan manifest dari repo homelab; rahasia disinkronkan dari Vault.</p></div></section>
+  E --&gt; F[coachbook-app.arisjirat.com]
+  classDef step fill:#f4f4f1,stroke:#1e1e24,stroke-width:2px
+  classDef live fill:#ff6b1a,stroke:#1e1e24,stroke-width:2px,color:#1e1e24
+  class A,B,C,D,E step
+  class F live</pre><p class="small">Image diberi tag commit, tidak pernah <code>latest</code>. ArgoCD menyinkronkan manifest dari repo homelab; rahasia disinkronkan dari Vault.</p></div></section>
 <section class="slide "><div class="in"><h2 class="display">Riwayat commit (1/2)</h2><p class="small">Kode ada di <b>github.com/arisros/coachbook-app</b>.</p><table class="table small commits"><thead><tr><th>Commit</th><th>Tanggal</th><th>Pesan</th></tr></thead><tbody><tr><td>f0d808e</td><td>14 Dec 2026</td><td>docs: plan, architecture and brand direction for coachbook</td></tr><tr><td>62ba5f0</td><td>14 Dec 2026</td><td>docs(site): wireframes for the customer flow, batch 1</td></tr><tr><td>79c2dcb</td><td>14 Dec 2026</td><td>docs: pick customer or coach mode before google login</td></tr><tr><td>cf12c24</td><td>14 Dec 2026</td><td>docs: admin and coach wireframes, coach availability and venue capacity</td></tr><tr><td>376c13e</td><td>14 Dec 2026</td><td>docs: database structure and sequence diagrams for every flow</td></tr><tr><td>f1d4775</td><td>14 Dec 2026</td><td>feat(backend): master data api with flyway, api key and docker compose</td></tr><tr><td>3311523</td><td>14 Dec 2026</td><td>feat(backend): jwt auth with per-role rules instead of the api key</td></tr><tr><td>89c3707</td><td>14 Dec 2026</td><td>feat(backend): training packages linking coach, sport and venue</td></tr><tr><td>5560a36</td><td>15 Dec 2026</td><td>feat(backend): bookings with slots, clash checks and status rules</td></tr><tr><td>20d1853</td><td>15 Dec 2026</td><td>feat(mockpay): simulated payment gateway with signed webhooks</td></tr><tr><td>d439c78</td><td>15 Dec 2026</td><td>feat(backend): payments through mockpay, signed webhook and expiry</td></tr><tr><td>bd59e80</td><td>15 Dec 2026</td><td>feat(backend): nearest coach from a venue by haversine distance</td></tr><tr><td>b2ef97d</td><td>15 Dec 2026</td><td>feat(frontend): thymeleaf layout, google login with mode, roles and demo accounts</td></tr><tr><td>b153da0</td><td>15 Dec 2026</td><td>feat(frontend): admin pages for sport, venue, coach and customer masters</td></tr><tr><td>3945529</td><td>15 Dec 2026</td><td>feat(frontend): admin pages for packages, bookings and payments</td></tr><tr><td>b415329</td><td>15 Dec 2026</td><td>fix(frontend): widen body text to match the display headings and tidy the home and dashboard</td></tr><tr><td>9de303f</td><td>15 Dec 2026</td><td>feat(frontend): customer area with catalog, booking, bill, tickets and profile</td></tr><tr><td>9139731</td><td>15 Dec 2026</td><td>feat(frontend): coach area with day schedule, free time and mark as done</td></tr></tbody></table></div></section>
 <section class="slide "><div class="in"><h2 class="display">Riwayat commit (2/2)</h2><table class="table small commits"><thead><tr><th>Commit</th><th>Tanggal</th><th>Pesan</th></tr></thead><tbody><tr><td>9fe02cc</td><td>15 Dec 2026</td><td>feat(frontend): nearest coach page with an OpenStreetMap map</td></tr><tr><td>ffb9d2e</td><td>15 Dec 2026</td><td>feat: sample bookings, seed profile and a mockpay switch for the online setup</td></tr><tr><td>1366ab0</td><td>15 Dec 2026</td><td>docs: deck, demo script, Q and A and the deploy status</td></tr><tr><td>c2ecd9e</td><td>15 Dec 2026</td><td>docs: prompt for the homelab deploy session</td></tr><tr><td>d7ed7ba</td><td>15 Dec 2026</td><td>feat: sort coaches by visitor location and polish the home page</td></tr><tr><td>3de405c</td><td>15 Dec 2026</td><td>feat(frontend): use Material Symbols icons across the UI</td></tr><tr><td>a44e011</td><td>15 Dec 2026</td><td>fix(frontend): close the corner of the B in the favicon</td></tr><tr><td>03f245b</td><td>15 Dec 2026</td><td>fix(frontend): let new customers book and pay, with clearer days and loading states</td></tr><tr><td>810210b</td><td>15 Dec 2026</td><td>fix(frontend): fit the booking form, login, tickets and tables to small screens</td></tr><tr><td>9a45df7</td><td>15 Dec 2026</td><td>feat: one person per booking, session countdown and directions to the venue</td></tr><tr><td>0d1f89b</td><td>15 Dec 2026</td><td>feat(frontend): introduce the coach and the venue with a map on the booking page</td></tr><tr><td>48a6920</td><td>15 Dec 2026</td><td>fix(frontend): keep the admin sidebar style off the ticket buttons</td></tr><tr><td>f54863b</td><td>18 Dec 2026</td><td>build: add make format and format-check for spotless</td></tr><tr><td>eec0ad9</td><td>18 Dec 2026</td><td>refactor(frontend): rename the backend package to client</td></tr><tr><td>68ee5ed</td><td>18 Dec 2026</td><td>feat(frontend): search a venue by name and pin it on a map in the admin form</td></tr><tr><td>ef3b34e</td><td>18 Dec 2026</td><td>test(backend): book coach Dimas on a day he works</td></tr><tr><td>1895dff</td><td>18 Dec 2026</td><td>fix(frontend): lay out the coach weekly hours and call a place a venue</td></tr><tr><td>23f0ee9</td><td>18 Dec 2026</td><td>fix(frontend): align form fields that sit side by side</td></tr></tbody></table></div></section>
 <section class="slide band on-dark title" data-sport="surf"><div class="in split"><div>
@@ -332,14 +453,35 @@ scripts/webhook.sh mp_xxx paid 350000        # webhook bertanda tangan, event ga
         noteBkgColor: "#e6e6e1", noteBorderColor: ink, noteTextColor: ink, activationBkgColor: "#e6e6e1", activationBorderColor: ink,
         edgeLabelBackground: paper, clusterBkg: paper, clusterBorder: ink,
       },
-      sequence: { useMaxWidth: true, actorFontWeight: 700, messageFontSize: 15, noteFontSize: 14, actorFontSize: 15 },
+      sequence: { useMaxWidth: true, mirrorActors: false, actorFontWeight: 700, messageFontSize: 15, noteFontSize: 14, actorFontSize: 15, messageMargin: 30, boxMargin: 8, height: 46 },
       flowchart: { useMaxWidth: true, curve: "linear" },
     });
+    const color = (name) => css.getPropertyValue(name).trim();
+    const LANE = {
+      person: [paper, ink], fe: [color("--skate"), ink], be: [ink, paper], db: [color("--soccer"), ink],
+      pay: [color("--swim"), ink], google: ["#ffffff", ink], job: [color("--concrete"), ink],
+    };
+    const GROUP = { master: color("--swim"), trx: color("--skate"), pay: color("--soccer") };
+    const pairs = (text = "") => Object.fromEntries(text.split(/\s+/).filter(Boolean).map((pair) => pair.split(":")));
+    const paint = (node) => {
+      const lanes = pairs(node.dataset.lanes);
+      for (const actor of node.querySelectorAll('[data-et="participant"]')) {
+        const [fill, text] = LANE[lanes[actor.dataset.id]] || LANE.person;
+        actor.querySelectorAll("rect").forEach((rect) => Object.assign(rect.style, { fill, stroke: ink, strokeWidth: "2px" }));
+        actor.querySelectorAll("text, tspan").forEach((label) => { label.style.fill = text; });
+      }
+      const groups = pairs(node.dataset.groups);
+      for (const entity of node.querySelectorAll("g.node")) {
+        const name = entity.id.match(/entity-(.+)-\d+$/)?.[1];
+        const fill = GROUP[groups[name]];
+        if (fill) entity.querySelector(".outer-path path")?.setAttribute("fill", fill);
+      }
+    };
     await document.fonts.ready;
     // A diagram is drawn when its slide is first shown, because a hidden slide has no size to draw into.
     window.drawDiagrams = async () => {
       for (const node of document.querySelectorAll(".slide.on .mermaid:not([data-processed])")) {
-        try { await mermaid.run({ nodes: [node] }); }
+        try { await mermaid.run({ nodes: [node] }); paint(node); }
         catch (error) { node.dataset.processed = "failed"; node.insertAdjacentHTML("afterbegin", "<b>Diagram tidak bisa digambar, ini sumbernya:</b>\n"); }
       }
     };
