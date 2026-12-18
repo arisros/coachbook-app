@@ -58,12 +58,13 @@ img, svg { display: block; }
 .note { border: 2px dashed var(--ink); border-radius: 4px; padding: .8rem 1rem; background: var(--paper); }
 
 /* forms */
-.field { display: grid; gap: .35rem; margin-bottom: 1rem; }
+.field { display: grid; gap: .35rem; align-content: start; margin-bottom: 1rem; }
 .field label { font-weight: 700; font-size: .9rem; }
 .field .hint { font-size: .82rem; color: var(--muted); }
 .field .error { font-size: .82rem; font-weight: 700; }
 .field .error::before { content: "! "; }
-.input { width: 100%; padding: .6rem .75rem; border: 2px solid var(--ink); border-radius: 3px; background: #fff; font: 500 .95rem var(--font); color: var(--ink); }
+.input { width: 100%; padding: .6rem .75rem; border: 2px solid var(--ink); border-radius: 3px; background: #fff; font: 500 .95rem var(--font); color: var(--ink); box-sizing: border-box; }
+.input:not(textarea) { height: 2.85rem; }
 .input[readonly] { background: var(--concrete); }
 .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
 
