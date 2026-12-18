@@ -69,7 +69,7 @@ sequenceDiagram
 - Halaman admin bisa dibuka langsung di `/admin`; jika belum login, diarahkan ke halaman masuk, dan setelah login hanya email admin yang diterima.
 - Profil `demo` dengan tiga tombol akun contoh (admin, coach Made, pelanggan Raka) ada untuk pengujian E2E dan selama Google belum dikonfigurasi, bukan jalur utama. Tanpa `GOOGLE_CLIENT_ID`, tombol Google di halaman masuk dinonaktifkan dengan penjelasan.
 - Email Google yang belum terverifikasi ditolak sebelum menyentuh backend.
-- Client ID dan secret Google tidak pernah di-commit: di laptop lewat `.env`, di homelab lewat Vault (bagian 7). Redirect URI yang didaftarkan di Google Console: `http://localhost:8080/login/oauth2/code/google` dan `https://coachbook.arisjirat.com/login/oauth2/code/google`.
+- Client ID dan secret Google tidak pernah di-commit: di laptop lewat `.env`, di homelab lewat Vault (bagian 7). Redirect URI yang didaftarkan di Google Console: `http://localhost:8080/login/oauth2/code/google` dan `https://coachbook-app.arisjirat.com/login/oauth2/code/google`.
 
 ### Dua hubungan, dua cara
 
@@ -287,7 +287,7 @@ flowchart TB
 
 | Domain | Ke | Kenapa publik |
 |---|---|---|
-| `coachbook.arisjirat.com` | frontend | aplikasi utama, login Google |
+| `coachbook-app.arisjirat.com` | frontend | aplikasi utama, login Google |
 | `coachbook-pay.arisjirat.com` | mockpay | browser customer membuka halaman bayar |
 | `coachbook-api.arisjirat.com` | backend | pengujian dengan Slumber dan webhook manual ke versi online; setiap endpoint dijaga JWT dan peran, webhook dijaga tanda tangan |
 
@@ -320,7 +320,7 @@ Homelab sudah memakai sekitar 5,5 GB, jadi setiap komponen diberi batas:
 
 - Vault di homelab tercatat sering ter-seal setelah k3d restart. Jika belum dibuka, Secret dibuat sementara dengan `kubectl` seperti catatan payslipmu, lalu dipindah ke VaultStaticSecret.
 - NodePort 30111 sampai 30113 belum dipakai app lain saat dicek (14 Desember 2026); dicek ulang sebelum deploy.
-- Spring di belakang proxy memakai `server.forward-headers-strategy=framework`, supaya redirect login Google memakai `https://coachbook.arisjirat.com`.
+- Spring di belakang proxy memakai `server.forward-headers-strategy=framework`, supaya redirect login Google memakai `https://coachbook-app.arisjirat.com`.
 
 ## 8. Pengujian
 

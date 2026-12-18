@@ -12,7 +12,7 @@ CoachBook is a Spring Boot and Thymeleaf app (UAS PG191). Three images and two s
 
 | Pod | Image | Port | Public name |
 |---|---|---|---|
-| coachbook-frontend | `ghcr.io/arisros/coachbook-frontend:<sha>` | 8080, NodePort 30700 | https://coachbook.arisjirat.com |
+| coachbook-frontend | `ghcr.io/arisros/coachbook-frontend:<sha>` | 8080, NodePort 30700 | https://coachbook-app.arisjirat.com |
 | coachbook-backend | `ghcr.io/arisros/coachbook-backend:<sha>` | 8090, NodePort 30701 | https://coachbook-api.arisjirat.com |
 | coachbook-mockpay | `ghcr.io/arisros/coachbook-mockpay:<sha>` | 8095, NodePort 30702 | https://coachbook-pay.arisjirat.com |
 | coachbook-mysql | `mysql:8.4` | 3306, ClusterIP | none |
@@ -66,7 +66,7 @@ vault kv put secret/apps/coachbook \
 If the secret already exists, do not overwrite it: use `vault kv patch`. Verify the key names afterwards. `jwt-secret` and `webhook-secret` must be at least 32 bytes or the apps refuse to start.
 
 ### 4. Network, one port at a time (ask before each)
-For 30700 (`coachbook.arisjirat.com`), 30701 (`coachbook-api.arisjirat.com`) and 30702 (`coachbook-pay.arisjirat.com`): homelab Caddy block, the `wg0` firewall rule, VPS Caddy block, Cloudflare A record (proxied, to the VPS IP). Either use `scripts/deploy-app.sh coachbook <domain> <port>` or apply the blocks already written in `vps/caddy/Caddyfile.homelab` and `vps/caddy/Caddyfile` (the VPS file is normally deployed by the `vps-deploy` workflow). Keep `trusted_proxies 10.10.0.2/32` on the homelab blocks: the frontend needs `X-Forwarded-Proto: https` to build correct redirects. Run `caddy validate` before every reload, and show me the diff first.
+For 30700 (`coachbook-app.arisjirat.com`), 30701 (`coachbook-api.arisjirat.com`) and 30702 (`coachbook-pay.arisjirat.com`): homelab Caddy block, the `wg0` firewall rule, VPS Caddy block, Cloudflare A record (proxied, to the VPS IP). Either use `scripts/deploy-app.sh coachbook <domain> <port>` or apply the blocks already written in `vps/caddy/Caddyfile.homelab` and `vps/caddy/Caddyfile` (the VPS file is normally deployed by the `vps-deploy` workflow). Keep `trusted_proxies 10.10.0.2/32` on the homelab blocks: the frontend needs `X-Forwarded-Proto: https` to build correct redirects. Run `caddy validate` before every reload, and show me the diff first.
 
 ### 5. Merge and let ArgoCD sync (ask first)
 Merge `feat/coachbook` into `master` (the app-of-apps root registers `argocd/applications/apps/coachbook.yaml`). Then:
@@ -82,11 +82,11 @@ Expected: mysql Ready first, then the backend (Flyway applies V1 to V4 and the r
 curl -s https://coachbook-api.arisjirat.com/actuator/health            # {"status":"UP"}
 curl -s -o /dev/null -w '%{http_code}\n' https://coachbook-api.arisjirat.com/sport/getAll     # 401, no token
 curl -s -o /dev/null -w '%{http_code}\n' -X POST https://coachbook-api.arisjirat.com/payment/webhook -d '{}' -H 'Content-Type: application/json'   # 401, unsigned
-curl -s -o /dev/null -w '%{http_code}\n' https://coachbook.arisjirat.com/                    # 200
-curl -s -o /dev/null -w '%{http_code}\n' https://coachbook.arisjirat.com/paket               # 200
-curl -s https://coachbook.arisjirat.com/ | grep -oE '[0-9]+ paket, [0-9]+ coach'             # the four sports from the seed
-curl -sD - -o /dev/null https://coachbook.arisjirat.com/admin | grep -i '^location'          # https://coachbook.arisjirat.com/login
-curl -sD - -o /dev/null https://coachbook.arisjirat.com/oauth2/authorization/google | grep -io 'redirect_uri=[^&]*'   # https%3A%2F%2Fcoachbook.arisjirat.com%2Flogin%2Foauth2%2Fcode%2Fgoogle
+curl -s -o /dev/null -w '%{http_code}\n' https://coachbook-app.arisjirat.com/                    # 200
+curl -s -o /dev/null -w '%{http_code}\n' https://coachbook-app.arisjirat.com/paket               # 200
+curl -s https://coachbook-app.arisjirat.com/ | grep -oE '[0-9]+ paket, [0-9]+ coach'             # the four sports from the seed
+curl -sD - -o /dev/null https://coachbook-app.arisjirat.com/admin | grep -i '^location'          # https://coachbook-app.arisjirat.com/login
+curl -sD - -o /dev/null https://coachbook-app.arisjirat.com/oauth2/authorization/google | grep -io 'redirect_uri=[^&]*'   # https%3A%2F%2Fcoachbook-app.arisjirat.com%2Flogin%2Foauth2%2Fcode%2Fgoogle
 curl -s https://coachbook-pay.arisjirat.com/ | grep -o dimatikan                            # charge list is off
 ```
 Then ask me to do the browser part, because it needs my Google account: open the site, log in with Google in customer mode, open Paket, book a package for a weekday in the future, pay on the MockPay page, and confirm the booking turns "Terkonfirmasi". After that check `kubectl -n apps logs deploy/coachbook-backend | grep -E 'APPLIED|email to'`.
@@ -98,7 +98,7 @@ Give me: the commit sha running, pod status and memory (`kubectl -n apps top pod
 
 - `ImagePullBackOff`: tags still `initial` (CI has not rewritten them yet), or `ghcr-pull` cannot read the package.
 - Backend crash loop right after start: `JWT_SECRET` or `WEBHOOK_SECRET` shorter than 32 bytes, or MySQL not ready yet (it retries; give it a minute).
-- Redirect loop or `redirect_uri_mismatch` on Google login: the homelab Caddy block is missing `trusted_proxies`, or the Google client lacks `https://coachbook.arisjirat.com/login/oauth2/code/google`, or my account is not a test user while the consent screen is in Testing.
+- Redirect loop or `redirect_uri_mismatch` on Google login: the homelab Caddy block is missing `trusted_proxies`, or the Google client lacks `https://coachbook-app.arisjirat.com/login/oauth2/code/google`, or my account is not a test user while the consent screen is in Testing.
 - Booking works but the payment never confirms: the backend cannot reach `http://coachbook-mockpay:8095` or mockpay cannot reach `http://coachbook-backend:8090/payment/webhook`; check both services with `kubectl -n apps get endpoints`.
 - mockpay forgets open charges when its pod restarts (in memory by design). A restart in the middle of a demo means booking again.
 

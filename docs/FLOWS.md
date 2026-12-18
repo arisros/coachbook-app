@@ -203,5 +203,5 @@ flowchart TB
   B --> C[push ghcr.io/arisros/coachbook-*:sha]
   C --> D[update tag di homelab-platform<br/>apps/coachbook/overlays/production]
   D --> E[ArgoCD sync ke k3d]
-  E --> F[coachbook.arisjirat.com]
+  E --> F[coachbook-app.arisjirat.com]
 ```

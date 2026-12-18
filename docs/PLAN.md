@@ -253,7 +253,7 @@ Statis, dibuka langsung dari file atau `python -m http.server`, tanpa internet k
 | 13 | Coach terdekat + peta | halaman fitur |
 | 14 | Seeder, Slumber final, evidence, E2E opsional | data demo siap |
 | 15 | Deck, script demo, persiapan tanya jawab | situs presentasi lengkap |
-| 16 | Deploy ke homelab: GitHub Actions, manifest di `homelab-platform/apps/coachbook`, Vault, DNS dan Caddy | aplikasi hidup di `coachbook.arisjirat.com` |
+| 16 | Deploy ke homelab: GitHub Actions, manifest di `homelab-platform/apps/coachbook`, Vault, DNS dan Caddy | aplikasi hidup di `coachbook-app.arisjirat.com` |
 | 17 | Gladi: demo dari versi online dan dari laptop | checklist presentasi |
 
 Kode ditulis sesederhana pola dosen (controller, process, service, repository) supaya setiap bagian bisa dijelaskan saat tanya jawab.
@@ -270,7 +270,7 @@ Kode ditulis sesederhana pola dosen (controller, process, service, repository) s
 | Visual | arah B+ Grip: beton, griptape, stiker, aksen berganti per olahraga; aturan warna dan kontras di `site/brand/guide.html` |
 | Bahan presentasi | situs statis di repo |
 | Login | Google OAuth (client pribadi), peran admin, coach, customer; profil `demo` dengan login form untuk E2E |
-| Deploy | homelab pribadi lewat ArgoCD: `coachbook.arisjirat.com`, `coachbook-pay.arisjirat.com`, `coachbook-api.arisjirat.com` |
+| Deploy | homelab pribadi lewat ArgoCD: `coachbook-app.arisjirat.com`, `coachbook-pay.arisjirat.com`, `coachbook-api.arisjirat.com` |
 | Database | MySQL 8 di Docker, schema lewat Flyway |
 | Pembayaran | mockpay terpisah; hasil masuk lewat webhook bertanda tangan HMAC, satu handler, idempoten |
 | Kelompok | belum pasti, rencana berlaku untuk sendiri maupun kelompok |
