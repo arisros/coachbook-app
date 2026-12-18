@@ -214,17 +214,28 @@ class BookingServiceTest {
 
         assertEquals(BookingStatus.CANCELLED, booking.getStatus());
         assertEquals("ganti jadwal", booking.getCancelledReason());
-        verify(paymentService).closeOpenPayments(10L);
+        verify(paymentService).closePaymentsOfCancelledBooking(10L);
         verify(events).publishEvent(BookingEvent.of(BookingEvent.CANCELLED, booking));
+    }
+
+    @Test
+    void testAdminCancelsAPaidBooking() {
+        Booking booking = stored(BookingStatus.CONFIRMED, SATURDAY);
+
+        bookingService.updateStatus(10L, BookingStatus.CANCELLED, "coach sakit", ADMIN);
+
+        assertEquals(BookingStatus.CANCELLED, booking.getStatus());
+        verify(paymentService).closePaymentsOfCancelledBooking(10L);
     }
 
     @Test
     void testCustomerCannotCancelAPaidBooking() {
         stored(BookingStatus.CONFIRMED, SATURDAY);
 
-        assertThrows(
+        AccessDeniedException e = assertThrows(
                 AccessDeniedException.class,
                 () -> bookingService.updateStatus(10L, BookingStatus.CANCELLED, null, RAKA));
+        assertEquals("Only an admin can cancel a paid booking", e.getMessage());
     }
 
     @Test

@@ -201,10 +201,14 @@ public class PaymentService {
         paymentRepository.deleteByBookingBookingId(bookingId);
     }
 
-    public void closeOpenPayments(Long bookingId) {
+    // Money already received for a cancelled booking is owed back, so it shows up in the admin's refund list.
+    public void closePaymentsOfCancelledBooking(Long bookingId) {
         for (Payment p : paymentRepository.findByBookingBookingIdOrderByPaymentIdDesc(bookingId)) {
             if (p.getStatus() == PaymentStatus.PENDING) {
                 p.setStatus(PaymentStatus.EXPIRED);
+                paymentRepository.save(p);
+            } else if (p.getStatus() == PaymentStatus.PAID) {
+                p.setStatus(PaymentStatus.REFUND_DUE);
                 paymentRepository.save(p);
             }
         }

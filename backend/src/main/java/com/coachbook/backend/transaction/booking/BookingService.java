@@ -1,6 +1,7 @@
 package com.coachbook.backend.transaction.booking;
 
 import com.coachbook.backend.auth.CurrentUser;
+import com.coachbook.backend.base.GlobalExceptionHandler;
 import com.coachbook.backend.base.Numbers;
 import com.coachbook.backend.base.ServiceException;
 import com.coachbook.backend.master.coach.CoachRepository;
@@ -168,7 +169,7 @@ public class BookingService {
                 throw new AccessDeniedException("Only an admin can cancel a paid booking");
             }
             booking.setCancelledReason(blankToNull(reason));
-            paymentService.closeOpenPayments(bookingId);
+            paymentService.closePaymentsOfCancelledBooking(bookingId);
         }
         if (next == BookingStatus.COMPLETED) {
             if (!user.isAdmin() && !user.isCoach(booking.getCoach().getCoachId())) {
@@ -260,7 +261,7 @@ public class BookingService {
         if (!user.isAdmin()
                 && !user.isCustomer(booking.getCustomer().getCustomerId())
                 && !user.isCoach(booking.getCoach().getCoachId())) {
-            throw new AccessDeniedException("Not your booking");
+            throw new AccessDeniedException(GlobalExceptionHandler.ACCESS_DENIED);
         }
     }
 

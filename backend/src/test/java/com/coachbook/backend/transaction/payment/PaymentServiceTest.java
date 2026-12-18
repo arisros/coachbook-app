@@ -160,6 +160,20 @@ class PaymentServiceTest {
     }
 
     @Test
+    void testCancellingClosesOpenPaymentsAndOwesBackPaidOnes() {
+        Payment open = payment(PaymentStatus.PENDING, NOW.plusMinutes(10));
+        Payment paid = payment(PaymentStatus.PAID, NOW.minusMinutes(5));
+        Payment failed = payment(PaymentStatus.FAILED, NOW.minusMinutes(20));
+        when(paymentRepository.findByBookingBookingIdOrderByPaymentIdDesc(5L)).thenReturn(List.of(open, paid, failed));
+
+        paymentService.closePaymentsOfCancelledBooking(5L);
+
+        assertEquals(PaymentStatus.EXPIRED, open.getStatus());
+        assertEquals(PaymentStatus.REFUND_DUE, paid.getStatus());
+        assertEquals(PaymentStatus.FAILED, failed.getStatus());
+    }
+
+    @Test
     void testCannotPayForSomeoneElse() {
         assertThrows(AccessDeniedException.class, () -> paymentService.addPayment(request(null), NADIA));
     }
