@@ -4,11 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CoachBook: script demo</title>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/coachbook.css">
   <style>
-    :root { --stretch: 108%; }
-    body { font-stretch: var(--stretch); }
+    :root { --font: "Bricolage Grotesque", system-ui, sans-serif; }
+    .display { font-family: "Archivo", sans-serif; }
+    code, pre { font-family: "IBM Plex Mono", ui-monospace, monospace; font-stretch: 100%; }
     main { max-width: 56rem; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
     h1 { font-size: clamp(2rem, 5vw, 3rem); margin: 0 0 .4rem; }
     h2 { font-size: 1.25rem; margin: 2.2rem 0 .6rem; }

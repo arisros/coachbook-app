@@ -4,14 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CoachBook: deck UAS</title>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/coachbook.css">
   <style>
-    :root { --stretch: 108%; }
+    :root { --font: "Bricolage Grotesque", system-ui, sans-serif; --stretch: 100%; --nav-h: 2.9rem; --mono: "IBM Plex Mono", ui-monospace, monospace; }
+    .display, .brandline, .price { font-family: "Archivo", sans-serif; }
     html, body { height: 100%; overflow: hidden; }
     body { font-stretch: var(--stretch); background: var(--ink); }
+    code, .code, .commits td:first-child { font-family: var(--mono); font-stretch: 100%; }
     .deck { height: 100%; position: relative; }
-    .slide { position: absolute; inset: 0; display: none; align-items: center; background: var(--concrete); overflow: auto; }
+    .slide { position: absolute; inset: 0 0 var(--nav-h) 0; display: none; align-items: safe center; background: var(--concrete); overflow: auto; }
+    .slide.band { background: var(--ink); }
     .slide.on { display: flex; }
     .slide .in { width: min(76rem, 92vw); margin: 0 auto; padding: 2.2rem 0 3.5rem; }
     .slide h2 { font-size: clamp(1.6rem, 3.4vw, 2.6rem); margin: 0 0 1.2rem; }
@@ -26,39 +29,53 @@
     .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 1.2rem 0; }
     .pad { padding: 1.1rem 1.2rem; }
     .pad p { margin: .4rem 0 0; color: var(--muted); }
-    .steps { font-size: 1.15rem; line-height: 1.6; max-width: 52rem; }
+    .steps { font-size: 1.4rem; line-height: 1.55; max-width: 62rem; }
     .steps li { margin-bottom: .6rem; }
-    .code { background: var(--ink); color: var(--paper); padding: 1rem 1.2rem; border-radius: 4px; font: 500 .95rem/1.5 ui-monospace, Menlo, monospace; overflow-x: auto; }
+    .code { background: var(--ink); color: var(--paper); padding: 1rem 1.2rem; border-radius: 4px; font: 500 .95rem/1.5 var(--mono); overflow-x: auto; }
     .diagram .mermaid { background: var(--paper); border: 2px solid var(--ink); border-radius: 4px; padding: .8rem; text-align: center; }
-    .diagram .mermaid svg { max-height: 64vh; width: auto; max-width: 100%; }
+    .diagram .mermaid svg { max-height: 64vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .diagram .in > p.small { text-align: center; }
     .diagram.wide .in { width: 94vw; }
     .diagram.wide .mermaid svg { max-height: 72vh; }
+    .diagram:has(.table) .mermaid svg { max-height: 50vh; }
     .commits { font-size: .85rem; }
+    .commits td, .commits th { padding: .3rem .7rem; }
     .commits td:first-child { font-family: ui-monospace, Menlo, monospace; }
-    .nav { position: fixed; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: .8rem; padding: .5rem 1rem; background: var(--ink); color: var(--paper); font-size: .85rem; z-index: 5; }
+    .nav { position: fixed; left: 0; right: 0; bottom: 0; height: var(--nav-h); display: flex; align-items: center; gap: .8rem; padding: .5rem 1rem; background: var(--ink); color: var(--paper); font-size: .85rem; z-index: 5; }
     .nav button { background: transparent; color: var(--paper); border: 2px solid var(--paper); border-radius: 3px; padding: .2rem .7rem; font: 700 .85rem var(--font); cursor: pointer; font-stretch: var(--stretch); }
     .nav .bar { flex: 1; height: 4px; background: #44444c; }
     .nav .bar i { display: block; height: 100%; background: var(--accent); width: 0; }
     .table.small { font-size: .88rem; }
+    .split { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); gap: 2.5rem; align-items: center; }
+    .split.even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .split > .span { grid-column: 1 / -1; }
+    .art svg { width: 100%; height: auto; max-height: 62vh; overflow: visible; }
+    .art .lift { filter: drop-shadow(5px 5px 0 var(--art-shadow, var(--ink))); }
+    .art { color: var(--ink); }
+    .band .art { --art-shadow: #000; color: var(--paper); }
+    .card .art { margin: -.4rem -.4rem .4rem; }
+    .card .art svg { max-height: 9.5rem; }
+    .card .art .lift { filter: drop-shadow(3px 3px 0 var(--ink)); }
     @media (max-width: 800px) { .three { grid-template-columns: 1fr; } }
     @media print { html, body { overflow: visible; height: auto; } .slide { display: flex !important; position: relative; min-height: 100vh; page-break-after: always; } .nav { display: none; } }
   </style>
 </head>
 <body data-sport="skate">
   <script src="../assets/icons.js"></script>
+  <script src="art.js" defer></script>
   <main class="deck" id="deck">
-<section class="slide band on-dark title" data-sport="skate"><div class="in">
+<section class="slide band on-dark title" data-sport="skate"><div class="in split"><div>
   <div class="brandline"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#logo-mark"/></svg><span>Coachbook</span></div>
   <h1 class="display">Pesan pelatih olahraga, dari ombak sampai lapangan</h1>
   <p class="lead">CoachBook: Aplikasi Web Pemesanan Pelatih Olahraga Berbasis Spring Boot dan Thymeleaf</p>
   <p>UAS Pemrograman Java Web dan Enterprise (PG191), Universitas Budi Luhur<br>Aris Kurniawan, NIM 2311510438. Dosen: Achmad Ardiansyah.</p>
   <div class="stickers"><span class="sticker surf">Surf</span><span class="sticker skate tilt">Skate</span><span class="sticker soccer">Soccer</span><span class="sticker swim tilt">Swim</span></div>
-</div></section>
+</div><div class="art" data-art="hero"></div></div></section>
 <section class="slide "><div class="in"><h2 class="display">Masalah dan solusi</h2><p class="lead">Mencari pelatih, mencocokkan jadwal, dan membayar biasanya lewat chat. Jadwal bentrok dan pembayaran tidak jelas statusnya.</p>
 <div class="three">
-<div class="card pad"><b>Pelanggan</b><p>Melihat paket, mencari coach terdekat, memilih jam yang masih kosong, membayar, dan memegang tiket booking.</p></div>
-<div class="card pad"><b>Coach</b><p>Melihat jadwal per hari beserta jam kosongnya, lalu menandai sesi selesai.</p></div>
-<div class="card pad"><b>Admin</b><p>Mengelola master dan transaksi, memeriksa pembayaran, dan menangani pembayaran yang perlu refund.</p></div>
+<div class="card pad"><div class="art" data-art="customer"></div><b>Pelanggan</b><p>Melihat paket, mencari coach terdekat, memilih jam yang masih kosong, membayar, dan memegang tiket booking.</p></div>
+<div class="card pad"><div class="art" data-art="coach"></div><b>Coach</b><p>Melihat jadwal per hari beserta jam kosongnya, lalu menandai sesi selesai.</p></div>
+<div class="card pad"><div class="art" data-art="admin"></div><b>Admin</b><p>Mengelola master dan transaksi, memeriksa pembayaran, dan menangani pembayaran yang perlu refund.</p></div>
 </div>
 <p class="note">Satu aturan inti: <b>satu coach dan satu lapangan tidak bisa dipakai dua sesi di jam yang sama</b>, sekalipun dua orang menekan Simpan di detik yang sama.</p></div></section>
 <section class="slide "><div class="in"><h2 class="display">Syarat UAS dan cara memenuhinya</h2><table class="table"><thead><tr><th>Syarat</th><th>CoachBook</th></tr></thead><tbody>
@@ -170,7 +187,7 @@
 <tr><td>kunci baris + <code>READ COMMITTED</code> (dipakai)</td><td>1 berhasil, 7 ditolak</td></tr>
 <tr><td>kunci baris + <code>REPEATABLE READ</code> (bawaan MySQL)</td><td>8 berhasil (salah)</td></tr>
 <tr><td>tanpa kunci + <code>READ COMMITTED</code></td><td>8 berhasil (salah)</td></tr></tbody></table></div></section>
-<section class="slide diagram"><div class="in"><h2 class="display">Pembayaran: webhook dan satu handler</h2><pre class="mermaid">flowchart TB
+<section class="slide diagram wide"><div class="in"><h2 class="display">Pembayaran: webhook dan satu handler</h2><pre class="mermaid">flowchart LR
   A[mockpay: Bayar atau Gagalkan] --&gt; C[POST /payment/webhook]
   C --&gt; S{tanda tangan sah&lt;br/&gt;dan umur di bawah 5 menit?}
   S --&gt;|tidak| R[401]
@@ -251,40 +268,42 @@
   J-&gt;&gt;DB: payment PENDING lewat batas jadi EXPIRED, lalu booking EXPIRED
   Note over A,DB: hasil bayar datang setelah batal atau hangus
   A-&gt;&gt;DB: booking tidak dihidupkan lagi, payment jadi REFUND_DUE</pre><p class="small">Uang yang sudah masuk tidak pernah hilang dari catatan: setiap pembayaran untuk booking yang batal atau hangus menjadi REFUND_DUE. Pengembalian uangnya dilakukan admin di luar aplikasi. Setiap perubahan status menulis notifikasi setelah commit.</p></div></section>
-<section class="slide " data-sport="surf"><div class="in"><h2 class="display">Demo 1: master</h2><ol class="steps">
+<section class="slide " data-sport="surf"><div class="in split"><div><h2 class="display">Demo 1: master</h2><ol class="steps">
 <li>Masuk sebagai admin, buka <b>Venue</b>: tabel dengan koordinat dan olahraga.</li>
 <li><b>Tambah venue</b>: cari nama tempat, pilih hasilnya, lalu geser pin di peta jika kurang pas.</li>
 <li><b>Coach</b>: ubah jadwal mingguan dengan jam yang bentrok, lihat pesannya, lalu perbaiki.</li>
 <li>Hapus olahraga yang masih punya paket: dialog konfirmasi, lalu pesan "masih dipakai".</li>
-</ol></div></section>
-<section class="slide " data-sport="skate"><div class="in"><h2 class="display">Demo 2: transaksi</h2><ol class="steps">
+</ol></div><div class="art" data-art="demoMaster"></div></div></section>
+<section class="slide " data-sport="skate"><div class="in split"><div><h2 class="display">Demo 2: transaksi</h2><ol class="steps">
 <li><b>Paket latihan</b>: tambah paket dengan tiga kotak ketik (coach, olahraga, venue). Durasi 50 menit ditolak.</li>
 <li><b>Booking</b> sebagai pelanggan: pilih paket, tanggal, jam. Jam terisi tidak bisa dipilih.</li>
 <li><b>Bayar di MockPay</b>: booking menjadi Terkonfirmasi, tiket muncul di Booking saya.</li>
 <li>Admin: <b>Pembayaran</b> memperlihatkan event webhook beserta isi aslinya.</li>
 <li>Coach: <b>Jadwal saya</b>, tandai sesi selesai.</li>
-</ol></div></section>
-<section class="slide " data-sport="soccer"><div class="in"><h2 class="display">Bonus: coach terdekat dengan peta</h2><p>Pilih lapangan acuan; backend menghitung jarak garis lurus (rumus haversine) ke lapangan setiap paket aktif. Satu coach muncul sekali, di lapangan terdekatnya. Peta memakai OpenStreetMap lewat Leaflet; daftar tetap benar jika peta tidak termuat.</p>
-<pre class="code">GET /coach/nearest?venueId=4&amp;sportId=3&amp;limit=8
+</ol></div><div class="art" data-art="demoBooking"></div></div></section>
+<section class="slide " data-sport="soccer"><div class="in split even"><h2 class="display span">Bonus: coach terdekat dengan peta</h2><p class="lead">Pilih lapangan acuan; backend menghitung jarak garis lurus (rumus haversine) ke lapangan setiap paket aktif. Satu coach muncul sekali, di lapangan terdekatnya. Peta memakai OpenStreetMap lewat Leaflet; daftar tetap benar jika peta tidak termuat.</p>
+<div class="art" data-art="nearest"></div>
+<pre class="code span">GET /coach/nearest?venueId=4&amp;sportId=3&amp;limit=8
 { "venue": {...}, "nearest": [ { "coach": {...}, "trainingPackage": {...}, "distanceKm": 4.92 } ] }</pre></div></section>
-<section class="slide "><div class="in"><h2 class="display">Bukti pengujian</h2><table class="table"><thead><tr><th>Jenis</th><th>Isi</th><th>Jumlah</th></tr></thead><tbody>
+<section class="slide "><div class="in split"><h2 class="display span">Bukti pengujian</h2><table class="table"><thead><tr><th>Jenis</th><th>Isi</th><th>Jumlah</th></tr></thead><tbody>
 <tr><td>Unit dan controller</td><td>aturan bisnis, keamanan per peran, parser peta, handler pembayaran</td><td>sekitar 150</td></tr>
 <tr><td>Integrasi dengan MySQL sungguhan (Testcontainers)</td><td>migrasi, seed, balapan 8 permintaan, alur webhook sampai booking terkonfirmasi, webhook tidak lengkap, kedaluwarsa</td><td>sekitar 30</td></tr>
 <tr><td>Frontend (MockMvc)</td><td>halaman, peran, form, pesan kesalahan, login kembali ke halaman asal</td><td>110</td></tr>
 <tr><td>mockpay</td><td>tanda tangan sama dengan openssl, idempotensi tagihan</td><td>15</td></tr>
 </tbody></table>
-<pre class="code">mvn verify                                  # semua modul
+<div class="art" data-art="tests"></div>
+<pre class="code span">mvn verify                                  # semua modul
 slumber request booking_add -p customer      # uji endpoint seperti Postman
 scripts/webhook.sh mp_xxx paid 350000        # webhook bertanda tangan, event ganda, secret salah, timestamp lama</pre></div></section>
-<section class="slide "><div class="in"><h2 class="display">Keamanan yang bisa dijelaskan</h2><table class="table"><thead><tr><th>Ancaman</th><th>Penangkal</th></tr></thead><tbody>
+<section class="slide "><div class="in split"><h2 class="display span">Keamanan yang bisa dijelaskan</h2><table class="table"><thead><tr><th>Ancaman</th><th>Penangkal</th></tr></thead><tbody>
 <tr><td>Memalsukan identitas ke backend</td><td>JWT HS256 dengan secret 32 byte, umur 5 menit, peran dan id di dalam token</td></tr>
 <tr><td>Pelanggan membuka data orang lain</td><td>pemeriksaan kepemilikan di service, bukan hanya di URL; 403 menyebut alasannya</td></tr>
 <tr><td>Webhook palsu atau diputar ulang</td><td>HMAC-SHA256 atas timestamp dan isi, umur maksimal 5 menit</td></tr>
 <tr><td>Event pembayaran diproses dua kali</td><td><code>event_id</code> UNIQUE dan kunci baris</td></tr>
 <tr><td>Dua booking di slot yang sama</td><td>kunci baris coach dan lapangan, isolasi <code>READ COMMITTED</code></td></tr>
 <tr><td>Kebocoran secret</td><td>Vault, tidak pernah di Git; <code>.env</code> di-gitignore</td></tr>
-</tbody></table></div></section>
-<section class="slide diagram"><div class="in"><h2 class="display">Dari commit sampai online</h2><pre class="mermaid">flowchart TB
+</tbody></table><div class="art" data-art="security"></div></div></section>
+<section class="slide diagram"><div class="in"><h2 class="display">Dari commit sampai online</h2><pre class="mermaid">flowchart LR
   A[push ke main di repo coachbook-app] --&gt; B[GitHub Actions: test, build 3 image]
   B --&gt; C[push ghcr.io/arisros/coachbook-*:sha]
   C --&gt; D[update tag di homelab-platform&lt;br/&gt;apps/coachbook/overlays/production]
@@ -292,16 +311,31 @@ scripts/webhook.sh mp_xxx paid 350000        # webhook bertanda tangan, event ga
   E --&gt; F[coachbook-app.arisjirat.com]</pre><p class="small">Image diberi tag commit, tidak pernah <code>latest</code>. ArgoCD menyinkronkan manifest dari repo homelab; rahasia disinkronkan dari Vault.</p></div></section>
 <section class="slide "><div class="in"><h2 class="display">Riwayat commit (1/2)</h2><p class="small">Kode ada di <b>github.com/arisros/coachbook-app</b>.</p><table class="table small commits"><thead><tr><th>Commit</th><th>Tanggal</th><th>Pesan</th></tr></thead><tbody><tr><td>f0d808e</td><td>14 Dec 2026</td><td>docs: plan, architecture and brand direction for coachbook</td></tr><tr><td>62ba5f0</td><td>14 Dec 2026</td><td>docs(site): wireframes for the customer flow, batch 1</td></tr><tr><td>79c2dcb</td><td>14 Dec 2026</td><td>docs: pick customer or coach mode before google login</td></tr><tr><td>cf12c24</td><td>14 Dec 2026</td><td>docs: admin and coach wireframes, coach availability and venue capacity</td></tr><tr><td>376c13e</td><td>14 Dec 2026</td><td>docs: database structure and sequence diagrams for every flow</td></tr><tr><td>f1d4775</td><td>14 Dec 2026</td><td>feat(backend): master data api with flyway, api key and docker compose</td></tr><tr><td>3311523</td><td>14 Dec 2026</td><td>feat(backend): jwt auth with per-role rules instead of the api key</td></tr><tr><td>89c3707</td><td>14 Dec 2026</td><td>feat(backend): training packages linking coach, sport and venue</td></tr><tr><td>5560a36</td><td>15 Dec 2026</td><td>feat(backend): bookings with slots, clash checks and status rules</td></tr><tr><td>20d1853</td><td>15 Dec 2026</td><td>feat(mockpay): simulated payment gateway with signed webhooks</td></tr><tr><td>d439c78</td><td>15 Dec 2026</td><td>feat(backend): payments through mockpay, signed webhook and expiry</td></tr><tr><td>bd59e80</td><td>15 Dec 2026</td><td>feat(backend): nearest coach from a venue by haversine distance</td></tr><tr><td>b2ef97d</td><td>15 Dec 2026</td><td>feat(frontend): thymeleaf layout, google login with mode, roles and demo accounts</td></tr><tr><td>b153da0</td><td>15 Dec 2026</td><td>feat(frontend): admin pages for sport, venue, coach and customer masters</td></tr><tr><td>3945529</td><td>15 Dec 2026</td><td>feat(frontend): admin pages for packages, bookings and payments</td></tr><tr><td>b415329</td><td>15 Dec 2026</td><td>fix(frontend): widen body text to match the display headings and tidy the home and dashboard</td></tr><tr><td>9de303f</td><td>15 Dec 2026</td><td>feat(frontend): customer area with catalog, booking, bill, tickets and profile</td></tr><tr><td>9139731</td><td>15 Dec 2026</td><td>feat(frontend): coach area with day schedule, free time and mark as done</td></tr></tbody></table></div></section>
 <section class="slide "><div class="in"><h2 class="display">Riwayat commit (2/2)</h2><table class="table small commits"><thead><tr><th>Commit</th><th>Tanggal</th><th>Pesan</th></tr></thead><tbody><tr><td>9fe02cc</td><td>15 Dec 2026</td><td>feat(frontend): nearest coach page with an OpenStreetMap map</td></tr><tr><td>ffb9d2e</td><td>15 Dec 2026</td><td>feat: sample bookings, seed profile and a mockpay switch for the online setup</td></tr><tr><td>1366ab0</td><td>15 Dec 2026</td><td>docs: deck, demo script, Q and A and the deploy status</td></tr><tr><td>c2ecd9e</td><td>15 Dec 2026</td><td>docs: prompt for the homelab deploy session</td></tr><tr><td>d7ed7ba</td><td>15 Dec 2026</td><td>feat: sort coaches by visitor location and polish the home page</td></tr><tr><td>3de405c</td><td>15 Dec 2026</td><td>feat(frontend): use Material Symbols icons across the UI</td></tr><tr><td>a44e011</td><td>15 Dec 2026</td><td>fix(frontend): close the corner of the B in the favicon</td></tr><tr><td>03f245b</td><td>15 Dec 2026</td><td>fix(frontend): let new customers book and pay, with clearer days and loading states</td></tr><tr><td>810210b</td><td>15 Dec 2026</td><td>fix(frontend): fit the booking form, login, tickets and tables to small screens</td></tr><tr><td>9a45df7</td><td>15 Dec 2026</td><td>feat: one person per booking, session countdown and directions to the venue</td></tr><tr><td>0d1f89b</td><td>15 Dec 2026</td><td>feat(frontend): introduce the coach and the venue with a map on the booking page</td></tr><tr><td>48a6920</td><td>15 Dec 2026</td><td>fix(frontend): keep the admin sidebar style off the ticket buttons</td></tr><tr><td>f54863b</td><td>18 Dec 2026</td><td>build: add make format and format-check for spotless</td></tr><tr><td>eec0ad9</td><td>18 Dec 2026</td><td>refactor(frontend): rename the backend package to client</td></tr><tr><td>68ee5ed</td><td>18 Dec 2026</td><td>feat(frontend): search a venue by name and pin it on a map in the admin form</td></tr><tr><td>ef3b34e</td><td>18 Dec 2026</td><td>test(backend): book coach Dimas on a day he works</td></tr><tr><td>1895dff</td><td>18 Dec 2026</td><td>fix(frontend): lay out the coach weekly hours and call a place a venue</td></tr><tr><td>23f0ee9</td><td>18 Dec 2026</td><td>fix(frontend): align form fields that sit side by side</td></tr></tbody></table></div></section>
-<section class="slide band on-dark title" data-sport="surf"><div class="in">
+<section class="slide band on-dark title" data-sport="surf"><div class="in split"><div>
   <h1 class="display">Terima kasih</h1>
   <p class="lead">Pertanyaan?</p>
   <p><a href="qna.html">Persiapan tanya jawab</a> &middot; <a href="demo.html">Script demo</a> &middot; <a href="../wireframe/index.html">Wireframe</a> &middot; <a href="../brand/guide.html">Panduan brand</a></p>
-</div></section>
+</div><div class="art" data-art="closing"></div></div></section>
   </main>
   <nav class="nav" aria-label="Navigasi slide"><button id="prev" type="button">&lsaquo; Sebelumnya</button><span id="count"></span><div class="bar"><i id="fill"></i></div><button id="next" type="button">Berikutnya &rsaquo;</button><span>Panah kiri dan kanan, F untuk layar penuh</span></nav>
   <script type="module">
     import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
-    mermaid.initialize({ startOnLoad: false, theme: "neutral", sequence: { useMaxWidth: true }, flowchart: { useMaxWidth: true } });
+    const css = getComputedStyle(document.documentElement);
+    const ink = css.getPropertyValue("--ink").trim(), paper = css.getPropertyValue("--paper").trim(), line = css.getPropertyValue("--line").trim();
+    mermaid.initialize({
+      startOnLoad: false, theme: "base",
+      themeVariables: {
+        fontFamily: getComputedStyle(document.body).fontFamily, fontSize: "15px",
+        background: paper, primaryColor: paper, primaryTextColor: ink, primaryBorderColor: ink, lineColor: ink, secondaryColor: "#e6e6e1", tertiaryColor: paper,
+        actorBkg: ink, actorBorder: ink, actorTextColor: paper, actorLineColor: line, signalColor: ink, signalTextColor: ink,
+        labelBoxBkgColor: ink, labelBoxBorderColor: ink, labelTextColor: paper, loopTextColor: ink,
+        noteBkgColor: "#e6e6e1", noteBorderColor: ink, noteTextColor: ink, activationBkgColor: "#e6e6e1", activationBorderColor: ink,
+        edgeLabelBackground: paper, clusterBkg: paper, clusterBorder: ink,
+      },
+      sequence: { useMaxWidth: true, actorFontWeight: 700, messageFontSize: 15, noteFontSize: 14, actorFontSize: 15 },
+      flowchart: { useMaxWidth: true, curve: "linear" },
+    });
+    await document.fonts.ready;
     // A diagram is drawn when its slide is first shown, because a hidden slide has no size to draw into.
     window.drawDiagrams = async () => {
       for (const node of document.querySelectorAll(".slide.on .mermaid:not([data-processed])")) {
