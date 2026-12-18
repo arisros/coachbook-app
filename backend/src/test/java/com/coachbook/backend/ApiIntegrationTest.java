@@ -279,7 +279,7 @@ class ApiIntegrationTest {
         mvc.perform(post("/booking/add")
                         .header(HttpHeaders.AUTHORIZATION, TestTokens.bearer(Roles.CUSTOMER, Map.of("customerId", 2)))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(bookingJson(4, workday(9), "15:00")))
+                        .content(bookingJson(4, next(DayOfWeek.WEDNESDAY, 9), "15:00")))
                 .andExpect(status().isOk());
 
         mvc.perform(asAdmin(delete("/package/deleteById/4")))
@@ -292,6 +292,15 @@ class ApiIntegrationTest {
     private static LocalDate workday(int daysAhead) {
         LocalDate day = LocalDate.now(ZoneId.of("Asia/Jakarta")).plusDays(daysAhead);
         while (day.getDayOfWeek() == DayOfWeek.SUNDAY) {
+            day = day.plusDays(1);
+        }
+        return day;
+    }
+
+    // For a coach who does not work every weekday, such as Coach Dimas (Wednesday to Sunday).
+    private static LocalDate next(DayOfWeek weekday, int daysAhead) {
+        LocalDate day = LocalDate.now(ZoneId.of("Asia/Jakarta")).plusDays(daysAhead);
+        while (day.getDayOfWeek() != weekday) {
             day = day.plusDays(1);
         }
         return day;
