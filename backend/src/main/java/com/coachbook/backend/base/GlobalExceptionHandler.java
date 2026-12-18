@@ -18,6 +18,8 @@ public class GlobalExceptionHandler {
 
     static final String SERVER_ERROR = "We are having server's problem. Sorry for this inconvenience";
 
+    public static final String ACCESS_DENIED = "You can only access your own data";
+
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     @ExceptionHandler(ServiceException.class)
@@ -43,7 +45,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<Map<String, Status>> handleDenied(AccessDeniedException e) {
-        return body(HttpStatus.FORBIDDEN, "You can only access your own data");
+        return body(HttpStatus.FORBIDDEN, e.getMessage() == null ? ACCESS_DENIED : e.getMessage());
     }
 
     @ExceptionHandler(Exception.class)
