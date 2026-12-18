@@ -182,6 +182,54 @@
   N --&gt;|ya| H{type}
   H --&gt;|payment.paid| I[payment PAID, booking CONFIRMED&lt;br/&gt;catat notifikasi booking.confirmed]
   H --&gt;|payment.failed| J[payment FAILED, booking tetap menunggu&lt;br/&gt;pelanggan bisa bayar ulang]</pre><p class="small">Gateway hanya mengirim webhook bertanda tangan HMAC. Event yang sama diproses sekali dan nominal diperiksa. Jika pemrosesan gagal, transaksi dibatalkan dan mockpay mengirim ulang webhook-nya.</p></div></section>
+<section class="slide diagram wide"><div class="in"><h2 class="display">Pembayaran dari awal sampai akhir</h2><pre class="mermaid">sequenceDiagram
+  participant C as Pelanggan
+  participant F as frontend
+  participant A as backend
+  participant DB as MySQL
+  participant P as mockpay
+  C-&gt;&gt;F: pilih paket, tanggal, jam, lalu Booking
+  F-&gt;&gt;A: POST /booking/add (JWT CUSTOMER)
+  A-&gt;&gt;DB: satu transaksi: kunci coach dan venue, cek bentrok, INSERT booking PENDING_PAYMENT + payment PENDING (batas 15 menit)
+  A-&gt;&gt;P: setelah commit: POST /charges + Idempotency-Key PAY-...
+  P--&gt;&gt;A: providerRef, checkoutUrl
+  A-&gt;&gt;DB: simpan providerRef dan checkoutUrl
+  A--&gt;&gt;F: booking + checkoutUrl
+  F--&gt;&gt;C: halaman tagihan dengan tombol Bayar di MockPay
+  C-&gt;&gt;P: buka checkoutUrl, klik Bayar
+  P-&gt;&gt;A: POST /payment/webhook, X-Timestamp, X-Signature (HMAC)
+  A-&gt;&gt;DB: satu transaksi: kunci payment, simpan payment_event, cek nominal
+  A-&gt;&gt;DB: payment PAID, booking CONFIRMED
+  A--&gt;&gt;P: 200 APPLIED
+  A-&gt;&gt;DB: setelah commit: notification_log booking.confirmed
+  C-&gt;&gt;F: kembali ke tagihan: Terkonfirmasi</pre><p class="small">Booking disimpan dulu, baru tagihan diminta ke mockpay, jadi gateway yang lambat atau mati tidak pernah menahan kunci di database. Idempotency-Key membuat permintaan yang terkirim dua kali tetap menjadi satu tagihan.</p></div></section>
+<section class="slide diagram wide"><div class="in"><h2 class="display">Kalau sesuatu mati</h2><pre class="mermaid">sequenceDiagram
+  participant C as Pelanggan
+  participant F as frontend
+  participant A as backend
+  participant DB as MySQL
+  participant P as mockpay
+  Note over C,P: mockpay mati saat booking
+  A-&gt;&gt;DB: booking dan payment sudah COMMIT
+  A--xP: POST /charges gagal, payment disimpan tanpa checkoutUrl
+  C-&gt;&gt;F: klik Bayar
+  F-&gt;&gt;A: POST /payment/add: minta ulang dengan Idempotency-Key yang sama
+  F--&gt;&gt;C: &quot;Halaman bayar belum siap&quot;, batas 15 menit tetap berjalan
+  Note over C,P: MySQL mati saat booking
+  F-&gt;&gt;A: POST /booking/add
+  A--xDB: menunggu koneksi Hikari (sampai 30 detik)
+  F--&gt;&gt;C: setelah 10 detik: &quot;The backend cannot be reached&quot;, tidak ada yang tersimpan
+  Note over C,P: MySQL mati saat webhook datang
+  P-&gt;&gt;A: webhook
+  A--xDB: transaksi tidak bisa dimulai, bukan 2xx
+  P-&gt;&gt;A: kirim ulang setelah 2, 10, 30 detik dengan event id yang sama
+  C-&gt;&gt;F: setelah MySQL hidup: Cek status
+  F-&gt;&gt;A: POST /payment/checkStatus
+  A-&gt;&gt;P: GET /charges/{providerRef}
+  A-&gt;&gt;DB: handler yang sama: PAID dan CONFIRMED, atau REFUND_DUE jika sudah lewat 15 menit
+  Note over C,P: backend mati saat login
+  F--xA: POST /auth/resolve gagal (503)
+  F--&gt;&gt;C: &quot;CoachBook sedang tidak bisa dihubungi&quot;, bukan &quot;tidak terdaftar&quot;</pre><p class="small">Pola yang sama di setiap kasus: tidak ada data setengah jadi, mencoba lagi aman, dan uang yang sudah masuk selalu tercatat.</p></div></section>
 <section class="slide diagram wide"><div class="in"><h2 class="display">Batal, hangus, dan refund</h2><pre class="mermaid">sequenceDiagram
   participant P as Pelanggan
   participant Ad as Admin
