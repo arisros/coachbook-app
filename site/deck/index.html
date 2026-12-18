@@ -182,6 +182,27 @@
   N --&gt;|ya| H{type}
   H --&gt;|payment.paid| I[payment PAID, booking CONFIRMED&lt;br/&gt;catat notifikasi booking.confirmed]
   H --&gt;|payment.failed| J[payment FAILED, booking tetap menunggu&lt;br/&gt;pelanggan bisa bayar ulang]</pre><p class="small">Gateway hanya mengirim webhook bertanda tangan HMAC. Event yang sama diproses sekali dan nominal diperiksa. Jika pemrosesan gagal, transaksi dibatalkan dan mockpay mengirim ulang webhook-nya.</p></div></section>
+<section class="slide diagram wide"><div class="in"><h2 class="display">Batal, hangus, dan refund</h2><pre class="mermaid">sequenceDiagram
+  participant P as Pelanggan
+  participant Ad as Admin
+  participant A as backend
+  participant J as Job tiap menit
+  participant DB as MySQL
+  Note over P,DB: pelanggan batal sebelum bayar
+  P-&gt;&gt;A: PUT /booking/updateStatus CANCELLED
+  A-&gt;&gt;DB: kunci booking, payment PENDING jadi EXPIRED, booking CANCELLED
+  A--&gt;&gt;P: 200, slot terbuka lagi
+  Note over P,DB: pelanggan mencoba membatalkan booking yang sudah dibayar
+  P-&gt;&gt;A: PUT /booking/updateStatus CANCELLED
+  A--&gt;&gt;P: 403 &quot;Only an admin can cancel a paid booking&quot;
+  Note over P,DB: admin membatalkan booking yang sudah dibayar
+  Ad-&gt;&gt;A: PUT /booking/updateStatus CANCELLED + alasan
+  A-&gt;&gt;DB: payment PAID jadi REFUND_DUE, booking CANCELLED
+  A--&gt;&gt;Ad: 200, muncul di daftar Perlu refund
+  Note over J,DB: tidak dibayar 15 menit
+  J-&gt;&gt;DB: payment PENDING lewat batas jadi EXPIRED, lalu booking EXPIRED
+  Note over A,DB: hasil bayar datang setelah batal atau hangus
+  A-&gt;&gt;DB: booking tidak dihidupkan lagi, payment jadi REFUND_DUE</pre><p class="small">Uang yang sudah masuk tidak pernah hilang dari catatan: setiap pembayaran untuk booking yang batal atau hangus menjadi REFUND_DUE. Pengembalian uangnya dilakukan admin di luar aplikasi. Setiap perubahan status menulis notifikasi setelah commit.</p></div></section>
 <section class="slide " data-sport="surf"><div class="in"><h2 class="display">Demo 1: master</h2><ol class="steps">
 <li>Masuk sebagai admin, buka <b>Venue</b>: tabel dengan koordinat dan olahraga.</li>
 <li><b>Tambah venue</b>: cari nama tempat, pilih hasilnya, lalu geser pin di peta jika kurang pas.</li>
@@ -209,7 +230,7 @@ slumber request booking_add -p customer      # uji endpoint seperti Postman
 scripts/webhook.sh mp_xxx paid 350000        # webhook bertanda tangan, event ganda, secret salah, timestamp lama</pre></div></section>
 <section class="slide "><div class="in"><h2 class="display">Keamanan yang bisa dijelaskan</h2><table class="table"><thead><tr><th>Ancaman</th><th>Penangkal</th></tr></thead><tbody>
 <tr><td>Memalsukan identitas ke backend</td><td>JWT HS256 dengan secret 32 byte, umur 5 menit, peran dan id di dalam token</td></tr>
-<tr><td>Pelanggan membuka data orang lain</td><td>pemeriksaan kepemilikan di service, bukan hanya di URL</td></tr>
+<tr><td>Pelanggan membuka data orang lain</td><td>pemeriksaan kepemilikan di service, bukan hanya di URL; 403 menyebut alasannya</td></tr>
 <tr><td>Webhook palsu atau diputar ulang</td><td>HMAC-SHA256 atas timestamp dan isi, umur maksimal 5 menit</td></tr>
 <tr><td>Event pembayaran diproses dua kali</td><td><code>event_id</code> UNIQUE dan kunci baris</td></tr>
 <tr><td>Dua booking di slot yang sama</td><td>kunci baris coach dan lapangan, isolasi <code>READ COMMITTED</code></td></tr>

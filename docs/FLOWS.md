@@ -145,18 +145,22 @@ flowchart TB
 
 ```mermaid
 sequenceDiagram
-  participant J as Job tiap menit
-  participant A as PaymentService
+  participant J as PaymentExpiryJob (tiap menit)
   participant DB as MySQL
-  J->>A: expireOverdue()
-  A->>DB: payment PENDING dengan expires_at sebelum sekarang
-  loop setiap payment
-    A->>DB: payment EXPIRED, booking EXPIRED (jika belum ada payment PAID)
-    A->>DB: notification_log booking.expired
+  participant L as NotificationListener
+  J->>DB: payment PENDING dengan expires_at sebelum sekarang
+  loop setiap payment, satu transaksi kecil
+    J->>DB: kunci payment, masih PENDING dan lewat batas? payment EXPIRED
+  end
+  J->>DB: booking PENDING_PAYMENT yang semua payment-nya lewat batas
+  loop setiap booking, satu transaksi kecil
+    J->>DB: kunci booking, tidak ada payment yang masih bisa dibayar? booking EXPIRED
+    J-)L: setelah commit: booking.expired
+    L->>DB: notification_log
   end
 ```
 
-Slot jadwal langsung terbuka lagi karena booking `EXPIRED` tidak dihitung saat cek bentrok. Jika hasil bayar datang setelah kedaluwarsa, event dicatat `IGNORED` dan admin melihatnya di daftar pembayaran.
+Setiap baris diperiksa ulang di bawah kuncinya, karena webhook bisa datang di antara pencarian dan perubahan. Slot jadwal langsung terbuka lagi karena booking `EXPIRED` tidak dihitung saat cek bentrok. Jika hasil bayar datang setelah kedaluwarsa, booking tidak dihidupkan lagi: payment menjadi `REFUND_DUE`, event dicatat `IGNORED`, dan admin melihatnya di daftar Perlu refund.
 
 ## 7. Batal dan selesai
 
@@ -178,6 +182,36 @@ stateDiagram-v2
 | Batalkan | pelanggan (miliknya), admin | status PENDING_PAYMENT; admin juga boleh CONFIRMED | `booking.cancelled` |
 | Tandai selesai | coach (sesinya), admin | status CONFIRMED dan jam mulai sudah lewat | `booking.completed` |
 | Hapus | admin | belum pernah ada payment PAID | tidak ada |
+
+Membatalkan juga menutup pembayarannya dalam transaksi yang sama: payment `PENDING` menjadi `EXPIRED`, payment `PAID` menjadi `REFUND_DUE` (uang yang harus dikembalikan admin, tampil sebagai "Perlu refund"). Penolakan dijawab 403 dengan alasannya.
+
+```mermaid
+sequenceDiagram
+  participant P as Pelanggan
+  participant Ad as Admin
+  participant F as frontend
+  participant A as BookingService
+  participant PS as PaymentService
+  participant DB as MySQL
+  P->>F: POST /me/booking/{id}/batal
+  F->>A: PUT /booking/updateStatus/{id}?status=CANCELLED&reason=...
+  A->>DB: SELECT booking FOR UPDATE
+  alt booking milik pelanggan dan belum dibayar
+    A->>PS: closePaymentsOfCancelledBooking
+    PS->>DB: payment PENDING jadi EXPIRED
+    A->>DB: booking CANCELLED, alasan disimpan
+    A-->>F: 200
+  else booking sudah CONFIRMED
+    A-->>F: 403 "Only an admin can cancel a paid booking"
+  end
+  Ad->>F: POST /admin/booking/{id}/status (CANCELLED + alasan)
+  F->>A: PUT /booking/updateStatus/{id}?status=CANCELLED&reason=...
+  A->>DB: SELECT booking FOR UPDATE
+  A->>PS: closePaymentsOfCancelledBooking
+  PS->>DB: payment PAID jadi REFUND_DUE
+  A->>DB: booking CANCELLED
+  A-->>F: 200, booking.cancelled dicatat setelah commit
+```
 
 ## 8. Coach terdekat
 

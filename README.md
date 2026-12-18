@@ -85,7 +85,7 @@ Coach terdekat (`GET /coach/nearest?venueId=4&sportId=3`, boleh dipanggil semua 
 
 Semua nomor (`CUS-0001`, `PKT-20261201-0001`, `BKG-20270109-0001`) diambil dari id baris, jadi dua permintaan bersamaan tidak bisa mendapat nomor yang sama.
 
-Sukses 200 dengan `Status`; kesalahan input 400, token tidak ada atau tidak sah 401, peran tidak boleh 403, error lain 500, semuanya berbentuk `{"status": {"responseCode", "responseMessage"}}`.
+Sukses 200 dengan `Status`; kesalahan input 400, token tidak ada atau tidak sah 401, peran tidak boleh 403 (pesannya menyebut alasan), error lain 500, semuanya berbentuk `{"status": {"responseCode", "responseMessage"}}`.
 
 ## Login dan frontend
 

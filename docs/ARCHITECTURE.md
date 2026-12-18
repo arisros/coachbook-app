@@ -99,7 +99,8 @@ sequenceDiagram
 | umur token (`exp - iat`) paling lama 10 menit | 401, supaya token yang bocor cepat basi |
 | `iss` = `coachbook-frontend`, `aud` berisi `coachbook-backend` | 401 |
 | peran cocok dengan aturan endpoint | 403 |
-| data milik sendiri (misal `customerId` sama dengan id yang diminta) | 403 |
+| data milik sendiri (misal `customerId` sama dengan id yang diminta) | 403 "You can only access your own data" |
+| aturan peran di service (misal hanya admin yang membatalkan booking yang sudah dibayar) | 403 dengan alasannya, misal "Only an admin can cancel a paid booking" |
 
 Frontend membuat token baru untuk setiap panggilan, berumur 5 menit, dari data di sesi. Begitu sesi berakhir, frontend tidak lagi bisa membuat token untuk pengguna itu.
 
@@ -225,7 +226,7 @@ stateDiagram-v2
   PENDING_PAYMENT --> EXPIRED: lewat 15 menit
   PENDING_PAYMENT --> CANCELLED: dibatalkan customer atau admin
   CONFIRMED --> COMPLETED: coach menandai selesai
-  CONFIRMED --> CANCELLED: dibatalkan admin (refund di luar cakupan)
+  CONFIRMED --> CANCELLED: dibatalkan admin, payment PAID jadi REFUND_DUE
   COMPLETED --> [*]
   CANCELLED --> [*]
   EXPIRED --> [*]
