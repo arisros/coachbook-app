@@ -176,6 +176,14 @@ button, input, select, textarea, .btn, .google, .modes a, .modes button, .pick a
 .about p { margin: 0 0 .5rem; font-size: .9rem; }
 .about-facts { display: flex; flex-wrap: wrap; gap: .3rem .9rem; font-weight: 700; }
 .venue-map { height: 15rem; margin-top: 1rem; border: 2px solid var(--ink); border-radius: 4px; background: var(--concrete); display: grid; place-items: center; color: var(--muted); }
+.venue-picker { height: 18rem; margin-top: 0; }
+.place-search { display: flex; gap: .5rem; }
+.place-search .input { flex: 1; min-width: 0; }
+.place-results { list-style: none; margin: .3rem 0 0; padding: 0; border: 2px solid var(--ink); border-radius: 4px; background: #fff; }
+.place-results li + li { border-top: 1px solid var(--concrete); }
+.place-results button { display: block; width: 100%; padding: .55rem .7rem; border: 0; background: none; text-align: left; font: inherit; cursor: pointer; }
+.place-results button:hover, .place-results button:focus-visible { background: var(--accent); }
+.place-results small { display: block; color: var(--muted); font-size: .8rem; }
 @media (max-width: 760px) { .about-grid { grid-template-columns: 1fr; } }
 .step-title { display: flex; align-items: center; gap: .6rem; margin: 0 0 .3rem; font-size: 1.15rem; }
 .step-title span { display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 50%; background: var(--ink); color: var(--paper); font-size: .9rem; }

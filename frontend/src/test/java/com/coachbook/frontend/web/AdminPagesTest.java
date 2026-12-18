@@ -220,6 +220,15 @@ class AdminPagesTest {
     }
 
     @Test
+    void testNewVenueFormOffersAPlaceSearchAndAMapPicker() throws Exception {
+        mvc.perform(get("/admin/venue/baru").session(admin))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("id=\"placeSearch\"")))
+                .andExpect(content().string(containsString("id=\"venuePicker\"")))
+                .andExpect(content().string(containsString("/js/venue-picker.js")));
+    }
+
+    @Test
     void testVenueFormLeavesOutEmptyCoordinates() throws Exception {
         mvc.perform(post("/admin/venue/simpan")
                         .session(admin)
